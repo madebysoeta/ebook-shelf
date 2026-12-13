@@ -13,7 +13,7 @@ function disband(id){
   folder=disbandQuiet(id);
   save();
   render();
-  toast('フォルダ「'+nm+'」を解除しました。',u)
+  toast('フォルダを解除しました:'+nm,u)
 }
 $('#dis').onclick=function(){disband(folder)};
 function curParent(){return ((view==='all'||ctFolderView())&&folder)?folder:''}
@@ -47,7 +47,7 @@ function outTarget(elm,getFid){
     drop:function(e){
       if(!drag||!curParent())return;e.preventDefault();
       var it=drag,fid=getFid(),nm=nameOf(it),u=snap();endDrag();outTo(it,fid);save();render();
-      toast('「'+nm+'」を'+(fid&&fdata[fid]?'「'+fdata[fid].name+'」に':'フォルダの外に')+'出しました。',u);
+      toast((fid&&fdata[fid]?fdata[fid].name+' に':'フォルダの外に')+'出しました:'+nm,u);
     }
   };
   elm._dnd=h;
@@ -186,7 +186,7 @@ var curSeq=[];
 function itemObj(x){return x.t==='b'?(x.b||bookOf(x.id)):fdata[x.id]}
 // ドロップした位置:'b'(前)・'a'(後)・'c'(真ん中:フォルダに入れる/まとめる)。左右(リストは上下)の端の3割ずつを前後とする
 function dropZone(e,card){
-  if(view==='dups')return 'c';
+  if(view==='dups'||view==='read')return 'c';
   var r=card.getBoundingClientRect();
   if(layout==='list'){var y=(e.clientY-r.top)/r.height;return y<.3?'b':y>.7?'a':'c'}
   var x=(e.clientX-r.left)/r.width;return x<.3?'b':x>.7?'a':'c';
@@ -208,7 +208,7 @@ function reorder(src,tgt,after){
     sort='manual';
     try{localStorage.setItem('ebookshelf:sort',sort)}catch(e){}
     sortUi();
-    toast('並べ替えを「自由な並び」にしました。',u)
+    toast('並べ替えを自由な並びにしました。',u)
   }
   save();render();
 }
@@ -227,12 +227,12 @@ function dropOn(tgt){
     moveItem(ddSrc,tgt.id);
     save();
     render();
-    toast('「'+nameOf(ddSrc)+'」を「'+nameOf(tgt)+'」に入れました。',u);
+    toast(nameOf(tgt)+' に入れました:'+nameOf(ddSrc),u);
     return;
   }
-  $('#dd_t').textContent='「'+nameOf(ddSrc)+'」を「'+nameOf(tgt)+'」の上にドロップしました。';
+  $('#dd_t').textContent=nameOf(ddSrc)+' を '+nameOf(tgt)+' の上にドロップしました。';
   $('#dd_n').value='';$('#dd_err').textContent='';
-  $('#dd_in').hidden=!can;$('#dd_in').textContent='「'+nameOf(tgt)+'」の中に入れる';
+  $('#dd_in').hidden=!can;$('#dd_in').textContent=nameOf(tgt)+' の中に入れる';
   dd.showModal();
 }
 function moveItem(it,fid){
@@ -258,9 +258,9 @@ function treeBooks(id){var t=descendants(id);t[id]=1;return books.filter(functio
 // タブ tid に it を落としたときの処理(できないときは null)。処理はお知らせの文を返す
 function tabAct(tid,it){
   var fo=it.t==='f',b=fo?null:bookOf(it.id),f=fo?fdata[it.id]:null;if(!b&&!f)return null;
-  var nm='「'+nameOf(it)+'」';
+  var nm=nameOf(it)+' ';
   // 「すべて」「フォルダなし」には入れられない
-  if(tid==='tabAll'||tid==='tabUnf')return null;
+  if(tid==='tabAll'||tid==='tabUnf'||tid==='tabRead')return null;
   if(tid==='tabFav'){var x=fo?f:b;return x.fav?null:function(){x.fav=true;return nm+'をブックマークしました。'}}
   if(tid==='tabTrash')return function(){
     if(!fo){trashBooks([b.id]);return nm+'をゴミ箱に入れました。'}
@@ -270,7 +270,7 @@ function tabAct(tid,it){
     return 'フォルダ'+nm+'を'+(n?'中の本'+n+'冊と一緒に':'')+'ゴミ箱に入れました。'
   };
   var c=ctab(tid);if(!c)return null;
-  var bs=fo?treeBooks(it.id):[b],tn='「'+tabName(tid)+'」';
+  var bs=fo?treeBooks(it.id):[b],tn=tabName(tid)+' ';
   // 本(フォルダなら中の本)のうち、変わるものだけに set をする
   function each(need,set,msg,j){
     var ch=bs.filter(need);if(!ch.length)return null;
@@ -278,7 +278,7 @@ function tabAct(tid,it){
   }
   if(c.type==='unread')return each(function(x){return x.done},function(x){delete x.done},'未読了にしました。');
   if(c.type==='done')return each(function(x){return !x.done},function(x){x.done=true},'読了済みにしました。');
-  if(c.type==='kind')return each(function(x){return bookKind(x)!==c.v},function(x){x.kind=c.v},'「'+c.v+'」にしました。');
+  if(c.type==='kind')return each(function(x){return bookKind(x)!==c.v},function(x){x.kind=c.v},c.v+' にしました。');
   if(c.type==='author')return c.v?each(function(x){return x.author!==c.v},function(x){x.author=String(c.v)},tn+'にしました。','の著者を'):null;
   if(fo)return null;
   if(c.type==='store')return canStore(b)&&b.store!==c.v?function(){b.store=c.v;b.manual=true;return nm+'のサービスを'+tn+'にしました。'}:null;
@@ -293,7 +293,7 @@ function tabDropTarget(btn){
       if(!drag)return;e.preventDefault();btn.classList.remove('dropt');
       var it=drag,u=snap(),act=tabAct(btn.id,it);endDrag();
       // スマホ・iPad は、入れられないタブで指を離しても呼ばれるので、理由を出す
-      if(!act){toast('「'+tabName(btn.id)+'」タブには入れられません。');return}
+      if(!act){toast(tabName(btn.id)+' タブには入れられません。');return}
       var msg=act();save();render();toast(msg,u)
     }
   };

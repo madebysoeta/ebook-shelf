@@ -139,7 +139,7 @@ function usSort(){
 function usSt(t,bad){note('#us_st',t,bad)}
 function usCheck(){
   if(usChk)return;
-  if(extCaps.indexOf('login')<0){usSt('入っている拡張機能が古いため使えません。chrome://extensions で「電子本棚 更新」の ↻ を押してから、このページを再読み込みしてください。',1);return}
+  if(extCaps.indexOf('login')<0){usSt('入っている拡張機能が古いため使えません。chrome://extensions で 電子本棚 更新 の ↻ を押してから、このページを再読み込みしてください。',1);return}
   usChk=true;$('#us_auto').disabled=true;
   usSt('ログインしているか確かめています…(小さいウィンドウで各サービスのページを開きます。20秒ほどかかります)');
   clearTimeout(usChkT);usChkT=setTimeout(function(){usGot({},'拡張機能から返事がありません')},90000);
@@ -158,7 +158,7 @@ function usGot(st,err){
   });
   usSort();
   if(!n){usSt('確かめられませんでした'+(err?'('+err+')':'')+'。通信できるか確かめて、もう一度押してください。',1);return}
-  usSt(on.length?'ログインしているサービス('+on.join('、')+')をオンにしました。よければ「'+$('#us_ok').textContent+'」を押してください。':'ログインしているサービスが見つかりませんでした。「ログイン ↗」でログインしてから、もう一度押してください。',!on.length)
+  usSt(on.length?'ログインしているサービス('+on.join('、')+')をオンにしました。よければ '+$('#us_ok').textContent+' を押してください。':'ログインしているサービスが見つかりませんでした。ログイン ↗ でログインしてから、もう一度押してください。',!on.length)
 }
 $('#us_auto').onclick=usCheck;
 $('#updSet').onclick=function(){if(!updBusy)openUs(false)};
@@ -251,7 +251,7 @@ function updFinish(cancelled,err){
   var a=updAcc||newAcc(),box=$('#updres');
   updBusy=false;$('#upd').disabled=false;$('#updSet').disabled=false;$('#updStop').hidden=true;
   if(err&&!Object.keys(a.done).length){
-    note('#updmsg','拡張機能との通信に失敗しました:'+err+'(chrome://extensions で「電子本棚 更新」の↻を押してから、このページを再読み込みしてください)',1);
+    note('#updmsg','拡張機能との通信に失敗しました:'+err+'(chrome://extensions で 電子本棚 更新 の↻を押してから、このページを再読み込みしてください)',1);
     box.hidden=true;
     updAcc=null;
     return
@@ -265,14 +265,14 @@ function updFinish(cancelled,err){
   // 止めていないのに結果が来なかったサービスは、入っている拡張機能が古くて対応していない(ジャンプ＋は 1.8.0、ピッコマは 1.9.0、LINE マンガは 1.10.0、BOOK☆WALKER・Reader Store・コミックシーモアは 1.12.0、小説家になろう・カクヨム・ハーメルン・pixiv は 1.13.0、ブックライブ・Google Play ブックス・dブック・漫画全巻ドットコム・DLsite は 1.14.0 から)
   else rest.forEach(function(k){
     a.nFail++;
-    var row=el('div','','⚠ '+NAMES[k]+':入っている拡張機能が古いため読み込めませんでした。chrome://extensions で「電子本棚 更新」の ↻ を押してから、このページを再読み込みしてください');
+    var row=el('div','','⚠ '+NAMES[k]+':入っている拡張機能が古いため読み込めませんでした。chrome://extensions で 電子本棚 更新 の ↻ を押してから、このページを再読み込みしてください');
     row.style.cssText='font-size:14px;color:var(--ko)';
     box.appendChild(row)
   });
   var t=(cancelled?'途中で止めました。':'')+(a.total?a.total+'冊を追加しました。':(cancelled?'':'新しい本はありませんでした。'))+(a.fill?'(登録済みの'+a.fill+'冊の著者・表紙などを更新)':'')+(a.grp?'(シリーズの'+a.grp+'冊をフォルダにまとめました)':'');
   if(a.nSkip.length)t+=' ログインしていない'+a.nSkip.join('・')+'は飛ばしました。';
-  if(cancelled&&rest.length)t+=' 残りの'+rest.map(function(k){return NAMES[k]}).join('・')+'は読み込んでいません。もう一度「ストアから本を読み込む」を押すと、続きも読み込めます。';
-  else if(a.nLogin)t+=' ログインしてから、もう一度「ストアから本を読み込む」を押してください。';
+  if(cancelled&&rest.length)t+=' 残りの'+rest.map(function(k){return NAMES[k]}).join('・')+'は読み込んでいません。もう一度 ストアから本を読み込む ボタンを押すと、続きも読み込めます。';
+  else if(a.nLogin)t+=' ログインしてから、もう一度 ストアから本を読み込む ボタンを押してください。';
   else if(a.nFail)t+=' 時間をおいて、もう一度お試しください。';
   note('#updmsg',t,cancelled||a.nLogin||a.nFail);
   box.hidden=!box.children.length;updAcc=null;
@@ -296,24 +296,24 @@ function updDone(res,err){
   $('#extnag_x').onclick=function(){
     $('#extnag').hidden=true;
     try{localStorage.setItem(KEY,'off')}catch(e){}
-    toast('拡張機能のお知らせを出さないようにしました。入れ方は README の「拡張機能」に書いてあります。')
+    toast('拡張機能のお知らせを出さないようにしました。入れ方は README の 拡張機能 の項目に書いてあります。')
   };
   $('#extnag_go').onclick=function(){
     var ol=$('#extd_steps'),file=location.protocol==='file:',mg=edge?'edge://extensions':'chrome://extensions';
     ol.replaceChildren();
     var li=function(){var x=el('li','');[].forEach.call(arguments,function(a){x.appendChild(typeof a==='string'?document.createTextNode(a):a)});ol.appendChild(x);return x};
-    if(file)li('この本棚のファイル(ebook-shelf.html)と同じフォルダにある「機能」フォルダの中の「extension」フォルダを使います。');
+    if(file)li('この本棚のファイル(ebook-shelf.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
     else{
       var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
-      li(a,'し、右クリックの「すべて展開」で展開します。中の「機能」フォルダにある「extension」フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
+      li(a,'し、右クリックの すべて展開 で展開します。中の 機能 フォルダにある extension フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
     }
     var cp=el('button','btn ghost','コピー');cp.type='button';cp.style.cssText='padding:2px 10px;font-size:12px;margin-left:6px';
     cp.onclick=function(){try{navigator.clipboard.writeText(mg);cp.textContent='コピーしました'}catch(e){}};
     li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
-    li(edge?'左のメニューの「開発者モード」をオンにします。':'右上の「デベロッパー モード」をオンにします。');
-    li(edge?'「展開して読み込み」':'「パッケージ化されていない拡張機能を読み込む」','を押して、「extension」フォルダを選びます。');
-    if(file)li('「電子本棚 更新」の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにします。');
-    li('この本棚を再読み込みすると、「↻ ストアから本を読み込む」ボタンが出ます。');
+    li(edge?'左のメニューの 開発者モード をオンにします。':'右上の デベロッパー モード をオンにします。');
+    li(edge?'展開して読み込み ':'パッケージ化されていない拡張機能を読み込む ','を押して、extension フォルダを選びます。');
+    if(file)li('電子本棚 更新 の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
+    li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
     $('#extd').showModal()
   };
   $('#extd_x').onclick=function(){$('#extd').close()};

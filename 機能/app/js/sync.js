@@ -42,7 +42,7 @@ function saMsg(t,bad){note('#saMsg',t,bad)}
 function saUi(){var c=saConf();$('#saOff').hidden=!!c;$('#saOn').hidden=!c;$('#saBadge').hidden=!c}
 function saShow(){
   var c=saConf();
-  if(c)showCode('同期の合言葉',c.code,'ほかの端末で、この合言葉を入れて「同期する」を押すと、本棚がいつも同じになります。人には教えないでください。')
+  if(c)showCode('同期の合言葉',c.code,'ほかの端末で、この合言葉を入れて 同期する を押すと、本棚がいつも同じになります。人には教えないでください。')
 }
 function saData(){return JSON.stringify({version:2,books:books,folders:fdata,trash:trash,gone:gone})}
 // 本棚を変えたとき(save のたび)に呼ばれる。同期中なら「まだ預けていない変更」として覚え、3秒後に預ける
@@ -108,7 +108,7 @@ function saLost(d){
 // 5冊以上消えるときは、すぐにそろえず確かめる(答えるまで同期を止める)
 function saAsk(r,n){
   saHold=r;
-  $('#sg_msg').textContent='ほかの端末で本棚が変わりました。そろえると、この端末の本棚から'+n+'冊が消えます(ゴミ箱にも残りません)。ほかの端末でゴミ箱を空にしたなど、心当たりがあれば「ほかの端末にそろえる」を、なければ「この端末の本棚を残す」を押してください(この端末の本棚を、ほかの端末にもそろえます)。';
+  $('#sg_msg').textContent='ほかの端末で本棚が変わりました。そろえると、この端末の本棚から'+n+'冊が消えます(ゴミ箱にも残りません)。ほかの端末でゴミ箱を空にしたなど、心当たりがあれば ほかの端末にそろえる を、なければ この端末の本棚を残す を押してください(この端末の本棚を、ほかの端末にもそろえます)。';
   if(!$('#sg').open)$('#sg').showModal();
 }
 $('#sg').addEventListener('cancel',function(e){e.preventDefault()});
@@ -119,7 +119,7 @@ $('#sg_ok').onclick=function(){
 $('#sg_keep').onclick=function(){
   var r=saHold;saHold=null;$('#sg').close();var c=saConf();if(!c)return;
   c.mod=Math.max(Date.now(),(r?r.ver:0)+1);saSet(c);
-  syncRun(false).then(function(){toast('この端末の本棚を、ほかの端末にもそろえました。合言葉を知られた心配があれば、「同期をやめる」から新しい合言葉ではじめ直してください。')});
+  syncRun(false).then(function(){toast('この端末の本棚を、ほかの端末にもそろえました。合言葉を知られた心配があれば、同期をやめる から新しい合言葉ではじめ直してください。')});
 };
 // 同期の本体:サーバーの版と比べて、新しい方にそろえる
 function syncRun(manual){
@@ -154,7 +154,7 @@ function syncRun(manual){
     var c2=saConf();
     if(saEnded){
       saEnded=false;
-      saMsg('ほかの端末で同期をやめたため、この端末の同期も終わりました。この端末の本棚はそのまま残ります。また同期するときは、「同期する」からはじめてください。',1);
+      saMsg('ほかの端末で同期をやめたため、この端末の同期も終わりました。この端末の本棚はそのまま残ります。また同期するときは、同期する ボタンからはじめてください。',1);
       toast('ほかの端末で同期をやめたので、この端末の同期も終わりました。');
       return
     }
@@ -180,7 +180,7 @@ $('#saGo').onclick=function(){
     syncRun(false).then(function(){
       btn.disabled=false;
       var c=saConf();
-      if(c&&c.ver){saMsg('同期をはじめました。合言葉は「合言葉を見る」でいつでも見られます。');saShow()}
+      if(c&&c.ver){saMsg('同期をはじめました。合言葉は 合言葉を見る ボタンでいつでも見られます。');saShow()}
     });
     return;
   }

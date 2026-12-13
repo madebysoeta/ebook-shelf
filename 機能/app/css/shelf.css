@@ -1,4 +1,4 @@
-/* 電子本棚の見た目。色は :root の変数(ライト・ダーク)で決める */
+/* 電子本棚の見た目。色は :root の変数で決める(ライトのみ) */
 :root{
   --bg:#e8edeb;
   --fold:#bec7c4;
@@ -21,48 +21,10 @@
   --ko:#b3202a;
   /* ブックマークの印(塗りつぶし)(表紙の下に出すので、背景との差を 3:1 以上にする) */
   --star:#a86f00;
-  color-scheme:light;
+  color-scheme:only light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px)
-}
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1b1e;
-    --fold:#2b3c3f;
-    --foldmute:#a9bfc3;
-    --foldline:#5f787c;
-    --panel:#172a2e;
-    --ink:#e4efed;
-    --code:#fff;
-    --mute:#8aa4a8;
-    --ctl:#5f787c;
-    --line:#274146;
-    --acc:#e4efed;
-    --accink:#0f1b1e;
-    --k:#e4efed;
-    --ko:#ef6b73;
-    --star:#ffc83d;
-    color-scheme:dark
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0f1b1e;
-  --fold:#2b3c3f;
-  --foldmute:#a9bfc3;
-  --foldline:#5f787c;
-  --panel:#172a2e;
-  --ink:#e4efed;
-  --code:#fff;
-  --mute:#8aa4a8;
-  --ctl:#5f787c;
-  --line:#274146;
-  --acc:#e4efed;
-  --accink:#0f1b1e;
-  --k:#e4efed;
-  --ko:#ef6b73;
-  --star:#ffc83d;
-  color-scheme:dark
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -135,6 +97,8 @@ input[type=search],input[type=text],textarea,select{
 /* ストアの本棚(前は購入一覧)のメニュー:ストアのページへのリンク */
 .menu a{padding:8px 12px;border-radius:6px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .menu a:hover{background:var(--line)}
+.lsg{display:flex;flex-direction:column}
+#lsMenu .mogh{padding:6px 12px 4px}
 .menu .mnote{margin:0;padding:8px 12px;max-width:260px;color:var(--mute);font-size:13px;white-space:normal}
 /* 読み込むサービス選択:サービスのチェックと「ログインする」を1行に */
 .usrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -873,7 +837,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   /* ③ 同期・追加・取り込み・開き方の切り替えを1行に(名前を短くする) */
   .seg{flex-wrap:nowrap}
   .seg button{padding:7px 10px;font-size:13px;white-space:nowrap}
-  .seg .lg{display:none}
+  .seg .lg,#dupChk .lg{display:none}
   /* フォルダを開いたときの「← 上へ」「フォルダを編集」「フォルダを解除」を小さく */
   #crumb{gap:6px}
   #crumb .btn{padding:3px 8px;font-size:12px;border-radius:6px}
@@ -882,14 +846,14 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   #selbar .brk{display:block;flex-basis:100%;height:0}
   #selbar #sn{flex-basis:100%}
 }
-/* 見出し「電子本棚」と、画面の色の切り替えボタン(見出しの右)。Android では購入一覧のボタンもここ(app/js/menus.js の placeLs)。
+/* 見出し「電子本棚」と、使い方の ? ボタン(見出しの右)。
    見出しの下の間をなくし、ボタンと上下の真ん中をそろえる */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;position:relative}
 .hd h1{margin:0 auto 0 0}
-.thm{white-space:nowrap;flex:none}
+.hd .mw{flex:none}
 /* 見出し〜タブの間(UIガイドライン 1・2):
    ・上下の間は、まとまり(見出し/取り込み・お知らせ/同期・追加・取り込み/検索〜タブ)の中は 8px、まとまりの間は 16px
-   ・主なボタンと検索欄は高さ 40px、小さいボタン(画面の色・お知らせの中)は 32px にそろえる */
+   ・主なボタンと検索欄は高さ 40px、小さいボタン(? ・お知らせの中)は 32px にそろえる */
 #bmbar,#updbar,#lsbar,#manage{margin-bottom:16px}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
@@ -898,7 +862,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .stick .tabrow{margin-bottom:0}
 #bmOpen,#lsBtn,#dupChk,#upd,#updSet,#updStop,#tools .btn{min-height:40px;padding-top:7px;padding-bottom:7px;line-height:24px}
 #q{height:40px;padding-top:0;padding-bottom:0}
-.thm,.extnag .btn{min-height:32px;padding:5px 12px;line-height:20px;font-size:13px}
+#helpBtn,.extnag .btn{min-height:32px;padding:5px 12px;line-height:20px;font-size:13px}
 /* 検索欄は左から(PC の幅のとき)。並べ替え〜? は右にそろえる */
 @media(min-width:601px){
   #tools #q{flex:1 1 240px;max-width:360px}

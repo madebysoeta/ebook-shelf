@@ -7,9 +7,9 @@
 // 自分のタブのボタンのIDは 'tc_'+id。表示中の view は 'c:'+id(フォルダのタブだけは「すべて」の中でそのフォルダを開く)
 var TCKEY='ebookshelf:tabcfg';
 // もとからあるタブの名前
-var TBASE={tabAll:'すべて',tabUnf:'フォルダなし',tabFav:'ブックマーク',tabTrash:'ゴミ箱'};
+var TBASE={tabAll:'すべて',tabRead:'最近読んだ本',tabUnf:'フォルダなし',tabFav:'ブックマーク',tabTrash:'ゴミ箱'};
 // もとからあるタブを押したときの view
-var TABVIEW={tabAll:'all',tabUnf:'unfiled',tabFav:'fav',tabTrash:'trash'};
+var TABVIEW={tabAll:'all',tabRead:'read',tabUnf:'unfiled',tabFav:'fav',tabTrash:'trash'};
 // 自分のタブの中身
 var CTYPES={unread:'未読了の本',done:'読了済みの本',store:'サービス',folder:'フォルダ(すべてのフォルダ)',author:'著者',kind:'種類',recent:'最近追加した本'};
 // 「最近追加した本」の日数
@@ -19,7 +19,8 @@ var tcfg=(function(){
   var c=null;
   try{c=JSON.parse(localStorage.getItem(TCKEY)||'null')}catch(e){}
   c=c&&typeof c==='object'?c:{};
-  return {
+  var t={
+    v4:1,
     custom:Array.isArray(c.custom)?c.custom.filter(function(x){return x&&typeof x.id==='string'&&typeof x.name==='string'&&CTYPES[x.type]}):[],
     // 「すべて」は隠せない
     hide:Array.isArray(c.hide)?c.hide.filter(function(x){return typeof x==='string'&&x!=='tabAll'}):[],
@@ -27,7 +28,13 @@ var tcfg=(function(){
     del:Array.isArray(c.del)?c.del.filter(function(x){return TBASE[x]&&x!=='tabAll'}):[],
     names:c.names&&typeof c.names==='object'?c.names:{},
     start:typeof c.start==='string'?c.start:'tabAll'
+  };
+  // 初めのタブを「すべて・最近読んだ本・ブックマーク・ゴミ箱」の4つにした。フォルダなしは1回だけ外す(「タブを追加する」から戻せる)
+  if(!c.v4){
+    if(t.del.indexOf('tabUnf')<0)t.del.push('tabUnf');
+    if(t.start==='tabUnf')t.start='tabAll'
   }
+  return t
 })();
 // 消した、もとからあるタブか
 function tabGone(tid){return tcfg.del.indexOf(tid)>-1}
@@ -99,6 +106,7 @@ tcfg.custom.forEach(function(c){document.querySelector('.tabs').appendChild(mkCt
 function tabsUi(){
   var cnt={
     tabAll:fkids('').length+books.filter(function(b){return !b.fids.length}).length,
+    tabRead:books.filter(function(b){return b.lastRead}).length,
     tabUnf:books.filter(function(b){return !b.fids.length}).length,
     tabFav:books.filter(function(b){return b.fav}).length+Object.keys(fdata).filter(function(i){return fdata[i].fav}).length,
     tabTrash:trash.length
@@ -140,7 +148,7 @@ function drawTabset(){
     // 表示する
     var sw=el('label','chk tsshow'),sc=document.createElement('input');sc.type='checkbox';
     sc.checked=tcfg.hide.indexOf(tid)<0;sc.disabled=tid==='tabAll';
-    sc.setAttribute('aria-label','「'+nm+'」タブを表示する');
+    sc.setAttribute('aria-label',nm+' タブを表示する');
     sc.onchange=function(){
       tcfg.hide=tcfg.hide.filter(function(x){return x!==tid});
       if(!sc.checked){
@@ -160,15 +168,15 @@ function drawTabset(){
     // 最初に開く
     var st=el('label','chk tsstart'),sr=document.createElement('input');sr.type='radio';sr.name='ts_start';
     sr.checked=(tcfg.start||'tabAll')===tid;sr.disabled=tcfg.hide.indexOf(tid)>-1;
-    sr.setAttribute('aria-label','「'+nm+'」を最初に開く');
-    sr.onchange=function(){if(sr.checked){tcfg.start=tid;tcSave();toast('本棚を開いたとき、「'+tabName(tid)+'」タブを最初に出します。')}};
+    sr.setAttribute('aria-label',nm+' を最初に開く');
+    sr.onchange=function(){if(sr.checked){tcfg.start=tid;tcSave();toast('本棚を開いたとき、'+tabName(tid)+' タブを最初に出します。')}};
     st.appendChild(sr);
     li.appendChild(st);
     // 「すべて」以外のタブは消せる(お知らせの「元に戻す」で戻せる。もとからあるタブは「タブを追加する」からも戻せる)
     if(tid==='tabAll')li.appendChild(el('span',''));
     else{
       var db=el('button','unh danger','消す');db.type='button';
-      db.setAttribute('aria-label','「'+nm+'」タブを消す');
+      db.setAttribute('aria-label',nm+' タブを消す');
       db.onclick=function(){
         var old=JSON.stringify(tcfg),nx=b.nextElementSibling?b.nextElementSibling.id:'';
         if(c)tcfg.custom.splice(tcfg.custom.indexOf(c),1);else tcfg.del.push(tid);
@@ -177,7 +185,7 @@ function drawTabset(){
         if(b.getAttribute('aria-selected')==='true'){view='all';folder=''}
         if(c)b.remove();
         tcSave();render();drawTabset();
-        toast('「'+nm+'」タブを消しました。'+(c?'':'「タブを追加する」から戻せます。'),function(){
+        toast(nm+' タブを消しました。'+(c?'':'タブを追加する から戻せます。'),function(){
           tcfg=JSON.parse(old);
           // 自分のタブは、消す前の場所に戻す
           if(c){var bar=document.querySelector('.tabs'),ne=nx&&document.getElementById(nx);bar.insertBefore(mkCtab(c),ne&&ne.parentNode===bar?ne:null)}
@@ -191,7 +199,7 @@ function drawTabset(){
   // 消した、もとからあるタブは、中身の選択肢の最後に「戻す」で出す
   var ks=$('#ts_kind'),kv=ks.value;
   [].slice.call(ks.options).forEach(function(o){if(o.value.indexOf('b:')===0)o.remove()});
-  tcfg.del.forEach(function(t){addOpt(ks,'b:'+t,TBASE[t]+'(消したタブを戻す)')});
+  tcfg.del.forEach(function(t){addOpt(ks,'b:'+t,TBASE[t]+'(もとからあるタブ)')});
   ks.value=kv;if(!ks.value)ks.value='unread';
   tsKind()
 }
@@ -210,7 +218,7 @@ function tsKind(){
     lb.textContent='著者(名前の一部でもよい)';lb.htmlFor='ts_vi'
   }else if(k==='kind'){
     KINDS.forEach(function(x){addOpt(vs,x,x)});
-    lb.textContent='種類(本の ✎ や「選択」→「まとめて編集」で付ける)';lb.htmlFor='ts_vs'
+    lb.textContent='種類(本の ✎ や 選択 → まとめて編集 で付ける)';lb.htmlFor='ts_vs'
   }else if(k==='recent'){
     RDAYS.forEach(function(x){addOpt(vs,x[0],'ここ'+x[1])});vs.value='30';
     lb.textContent='期間';lb.htmlFor='ts_vs'
@@ -226,7 +234,7 @@ $('#ts_add').onclick=function(){
     tcfg.del=tcfg.del.filter(function(x){return x!==t});
     tcSave();err.textContent='';
     goView(TABVIEW[t]);drawTabset();
-    toast('「'+tabName(t)+'」タブを戻しました。');
+    toast(tabName(t)+' タブを戻しました。');
     return
   }
   if(k==='store'||k==='kind'||k==='recent'){v=$('#ts_vs').value;if(!v){err.textContent='サービスを選んでください。';return}}
@@ -238,5 +246,5 @@ $('#ts_add').onclick=function(){
   document.querySelector('.tabs').appendChild(mkCtab(c));
   $('#ts_vi').value='';err.textContent='';
   openCtab(c);drawTabset();
-  toast('「'+c.name+'」タブを作りました。タブをドラッグすると、並びを変えられます。')
+  toast(c.name+' タブを作りました。タブをドラッグすると、並びを変えられます。')
 };

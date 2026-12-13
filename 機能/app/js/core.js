@@ -110,7 +110,7 @@ function bookKind(b){return KINDS.indexOf(b.kind)>-1?b.kind:autoKind(b)}
 // 種類を選ぶ欄の選択肢(先頭は「自動」。本 b を渡すと、自動で見分けた結果も出す)
 function kindOpts(sl,b){
   var a=b?autoKind(b):'';
-  addOpt(sl,'',b?'自動(いまは「'+(a||'なし')+'」)':'自動(サービス・タイトルから見分ける)');
+  addOpt(sl,'',b?'自動(いまは '+(a||'なし')+')':'自動(サービス・タイトルから見分ける)');
   KINDS.forEach(function(k){addOpt(sl,k,k)})
 }
 var HOSTS=[[/kobo\./i,'kobo'],[/books\.rakuten\.co\.jp\/(e-book\/kobo|rk)\//i,'kobo'],[/bookwalker\./i,'bookwalker'],[/ebookjapan\./i,'ebookjapan'],[/honto\./i,'honto'],[/cmoa\./i,'cmoa'],[/dmm\./i,'dmm'],

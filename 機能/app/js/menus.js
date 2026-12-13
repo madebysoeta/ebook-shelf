@@ -1,4 +1,4 @@
-// 画面上の操作:検索、並べ替え・サービス・使い方・表示の切り替えのメニュー、画面の色、タブ
+// 画面上の操作:検索、並べ替え・サービス・使い方・表示の切り替えのメニュー、タブ
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は ebook-shelf.html の <script> の順)
 
 $('#q').oninput=function(e){q=e.target.value.trim().toLowerCase();render()};
@@ -114,27 +114,6 @@ function layUi(){
   [].forEach.call(document.querySelectorAll('#layMenu button'),function(b){b.setAttribute('aria-checked',String(b.dataset.v===v))});
 }
 function layMenu(open){$('#layMenu').hidden=!open;$('#layBtn').setAttribute('aria-expanded',String(open))}
-// 画面の色:自動(端末の設定に合わせる)→ライト→ダーク の順に切り替える
-var THEMES=[['auto','◐ 自動'],['light','☀ ライト'],['dark','☾ ダーク']];
-function thmGet(){
-  try{
-    var t=localStorage.getItem('ebookshelf:theme');
-    return t==='light'||t==='dark'?t:'auto'
-  }catch(e){return 'auto'}
-}
-function thmUi(){var t=thmGet(),l=THEMES.filter(function(x){return x[0]===t})[0];$('#thmBtn').textContent=l[1];$('#thmBtn').setAttribute('aria-label','画面の色:'+l[1].slice(2)+'(押すと切り替え)');
-  if(t==='auto')document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme',t)}
-$('#thmBtn').onclick=function(){
-  var i=THEMES.map(function(x){return x[0]}).indexOf(thmGet()),
-    n=THEMES[(i+1)%3][0];
-  try{
-    if(n==='auto')localStorage.removeItem('ebookshelf:theme');
-    else localStorage.setItem('ebookshelf:theme',n)
-  }catch(e){}
-  thmUi()
-};
-thmUi();
 $('#layBtn').onclick=function(e){e.stopPropagation();var o=$('#layMenu').hidden;closeMenus();layMenu(o)};
 [].forEach.call(document.querySelectorAll('#layMenu button'),function(b){b.onclick=function(e){
   e.stopPropagation();var v=b.dataset.v;
@@ -176,10 +155,14 @@ Object.keys(TABVIEW).forEach(function(t){$('#'+t).onclick=function(){goView(TABV
   var TABKEY='ebookshelf:tabs',bar=document.querySelector('.tabs'),drag=null,timer=0,noClick=false;
   try{
     var ord=JSON.parse(localStorage.getItem(TABKEY)||'null');
-    // 最初の並びを「すべて・フォルダなし…」に変えた(2026-12)。保存した並びでも、1回だけ「フォルダなし」を「すべて」の右に移す
-    if(localStorage.getItem(TABKEY+'v')!=='3'){
-      if(Array.isArray(ord)&&ord.indexOf('tabAll')>-1&&ord.indexOf('tabUnf')>-1){ord=ord.filter(function(x){return x!=='tabUnf'});ord.splice(ord.indexOf('tabAll')+1,0,'tabUnf');localStorage.setItem(TABKEY,JSON.stringify(ord))}
-      localStorage.setItem(TABKEY+'v','3')
+    // 初めの並びを「すべて・最近読んだ本・ブックマーク・ゴミ箱」にした(2026-12)。保存した並びでも、1回だけこの順を先頭にする
+    if(localStorage.getItem(TABKEY+'v')!=='4'){
+      if(Array.isArray(ord)){
+        var base=['tabAll','tabRead','tabFav','tabTrash'];
+        ord=base.concat(ord.filter(function(x){return base.indexOf(x)<0}));
+        localStorage.setItem(TABKEY,JSON.stringify(ord))
+      }
+      localStorage.setItem(TABKEY+'v','4')
     }
     if(Array.isArray(ord)){
       var all=[].slice.call(bar.children),known=ord.map(function(id){return document.getElementById(id)}).filter(function(t){return t&&t.parentNode===bar});
@@ -400,13 +383,19 @@ function lsMenu(open){
     m.replaceChildren();
     if(!ss.length)m.appendChild(el('p','mnote','本棚にまだ本がありません。本を取り込むと、そのサービスの購入済み一覧がここに出ます。'));
     var firsts=[];
-    ss.forEach(function(k){
-      LISTS[k].forEach(function(x,i){
-        var a=el('a','',listName(k,x)+' ↗');if(!i)firsts.push(a);
-        a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('role','menuitem');
-        a.onclick=function(){lsMenu(false)};
-        m.appendChild(a)
-      })
+    // 「読み込むサービス選択」と同じく、ジャンルごとに分けて出す
+    byGenre(ss).forEach(function(g){
+      var box=el('div','lsg');box.setAttribute('role','group');box.setAttribute('aria-label',g[0]);
+      var h=el('p','mogh',g[0]);h.setAttribute('aria-hidden','true');box.appendChild(h);
+      g[1].forEach(function(k){
+        LISTS[k].forEach(function(x,i){
+          var a=el('a','',listName(k,x)+' ↗');if(!i)firsts.push(a);
+          a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('role','menuitem');
+          a.onclick=function(){lsMenu(false)};
+          box.appendChild(a)
+        })
+      });
+      m.appendChild(box)
     })
   }
   m.hidden=!open;$('#lsBtn').setAttribute('aria-expanded',String(open));
@@ -415,13 +404,11 @@ function lsMenu(open){
 $('#lsBtn').onclick=function(e){e.stopPropagation();var o=$('#lsMenu').hidden;closeMenus();lsMenu(o);if(o){var f=$('#lsMenu a');if(f)f.focus()}};
 autoClose('#lsMenu','#lsBtn',lsMenu);
 // メニューのボタンを、見えているほうのバー(拡張機能の「読み込む」か、ブックマークの「取り込む」)に置く。
-// どちらも出ない Android・読み込みの判定の前は、専用のバー(Android の見出しの行には、「重複を調べる」と2つ入りきらない)。
-// 「重複を調べる」は、いつも「ストアの本棚」のすぐ右に置く
+// どちらも出ない Android・読み込みの判定の前は、専用のバー
 function placeLs(){
   var w=$('#lsMw'),u=$('#updbar'),b=$('#bmbar'),l=$('#lsbar');
   if(!u.hidden){u.insertBefore(w,$('#updStop'));l.hidden=true}
   else if(!b.hidden){b.insertBefore(w,$('#bmOpen').nextSibling);l.hidden=true}
   else{l.appendChild(w);l.hidden=false}
-  w.parentNode.insertBefore($('#dupChk'),w.nextSibling)
 }
 placeLs();

@@ -31,13 +31,13 @@ function firstGuide(){
   var syncing=false;try{syncing=!!localStorage.getItem('ebookshelf:sync')}catch(e){}
   var syncBox=function(top){
     if(syncing)return;
-    w.appendChild(el('p','',(navigator.standalone?'ホーム画面から開いた電子本棚は、ブラウザで開いたときとは本棚が別になります。':'')+'ほかの端末(パソコン・スマホなど)でも電子本棚を使っているなら、そちらで出した合言葉を「本棚を同期」に入れると、同じ本棚になり、これからもずっとそろいます。'));
+    w.appendChild(el('p','',(navigator.standalone?'ホーム画面から開いた電子本棚は、ブラウザで開いたときとは本棚が別になります。':'')+'ほかの端末(パソコン・スマホなど)でも電子本棚を使っているなら、そちらで出した合言葉を同期の欄に入れると、同じ本棚になり、これからもずっとそろいます。'));
     var bs=el('button',top?'btn':'btn ghost','ほかの本棚と同期する');bs.type='button';bs.style.marginBottom='16px';
     bs.onclick=function(e){e.stopPropagation();openBak('#saIn')};w.appendChild(bs);
   };
   w.appendChild(el('p','gt','まだ本がありません'));
   if(ext){
-    w.appendChild(el('p','','まずは「ストアから本を読み込む」を押してください。Kindle・楽天Kobo・DMMブックス・honto・少年ジャンプ＋・ピッコマ・LINE マンガで買った本が、まとめて本棚に入ります。'));
+    w.appendChild(el('p','','まずは ストアから本を読み込む ボタンを押してください。Kindle・楽天Kobo・DMMブックス・honto・少年ジャンプ＋・ピッコマ・LINE マンガで買った本が、まとめて本棚に入ります。'));
     var b=el('button','btn','↻ ストアから本を読み込む');
     b.type='button';
     b.onclick=function(e){e.stopPropagation();$('#upd').click()};
@@ -47,7 +47,7 @@ function firstGuide(){
     if(MOBILE){
       // Android の Chrome は取り込み用のブックマークが使いにくいので、ほかの端末で取り込んで同期するのをすすめる
       if(ANDROID){
-        w.appendChild(el('p','','ストアで買った本は、パソコン(拡張機能)やタブレットで取り込み、「本棚を同期」でそろえると、このスマホにも入ります。'));
+        w.appendChild(el('p','','ストアで買った本は、パソコン(拡張機能)やタブレットで取り込み、同期でそろえると、このスマホにも入ります。'));
         syncBox(true);
       }else{
         w.appendChild(el('p','','ストアで買った本は、ブックマークを使って、購入済み一覧からまとめて取り込めます(ブックマークは最初に1回作るだけ)。'));
@@ -55,15 +55,15 @@ function firstGuide(){
         bb.onclick=function(e){e.stopPropagation();$('#bmOpen').click()};w.appendChild(bb);
         syncBox(false);
       }
-      w.appendChild(el('p','','1回だけ同じにするなら、コピー元で「コードを発行」し、ここでそのコードを入力します。'));
+      w.appendChild(el('p','','1回だけ同じにするなら、コピー元でコードを発行し、ここでそのコードを入力します。'));
       var bc=el('button','btn ghost','コードで本棚をコピー');bc.type='button';bc.style.marginBottom='16px';
       bc.onclick=function(e){e.stopPropagation();openBak('#syncIn')};w.appendChild(bc);
-      w.appendChild(el('p','a','紙の本は、下の「＋ 紙書籍」で追加できます。'));
+      w.appendChild(el('p','a','紙の本は、下の ＋ 紙書籍 で追加できます。'));
     }else{
-      w.appendChild(el('p','','買った本は、各ストアの購入済み一覧から取り込めます。紙の本は、下の「＋ 紙書籍」で追加できます。'));
+      w.appendChild(el('p','','買った本は、各ストアの購入済み一覧から取り込めます。紙の本は、下の ＋ 紙書籍 で追加できます。'));
       var b2=el('button','btn','ストアから本を取り込む');b2.type='button';
       b2.onclick=function(e){e.stopPropagation();$('#bmOpen').click()};w.appendChild(b2);
-      w.appendChild(el('p','a','拡張機能「電子本棚 更新」を入れると、ボタン1つでまとめて読み込めるようになります(入れ方は README を見てください)。'));
+      w.appendChild(el('p','a','拡張機能 電子本棚 更新 を入れると、ボタン1つでまとめて読み込めるようになります(入れ方は README を見てください)。'));
     }
   }
   if(!MOBILE){
@@ -97,6 +97,8 @@ function bookCard(b){
     if(/^https?:/i.test(lk[1])){cv.target='_blank';cv.rel='noopener noreferrer'}
     cv.addEventListener('click',function(e){
       b.lastRead=Date.now();save();
+      // 最近読んだ本の並びと数を直す(リンクが開いたあとで描き直す)
+      setTimeout(render,300);
       if(web)return;
       // アプリで開く本は、アプリの検索に貼り付けられるようにタイトルをコピーする
       try{navigator.clipboard.writeText(b.title)}catch(er){}
@@ -105,13 +107,13 @@ function bookCard(b){
       // アプリが入っているかはページから分からないので、起動用リンクを開き、お知らせにストアのボタンを出す(開かなかったときに押してもらう)
       // (自動でストアを開くと、アプリから戻ったときにストアが出てしまうので、iPhone・iPad では自動にしない)
       if(al.direct)toast(an+'アプリを起動します(タイトルはコピー済みなので、アプリの検索欄に貼り付けられます)。開かないときは、アプリを '+sn+' から入れてください。',null,[sn,al.store]);
-      else toast(an+'アプリの '+sn+' のページが開きます。「開く」を押すとアプリが起動します(タイトルはコピー済みです)。');
+      else toast(an+'アプリの '+sn+' のページが開きます。開く を押すとアプリが起動します(タイトルはコピー済みです)。');
     });
   }
   coverArt(cv,b.title,b.img,'35%,36%');
   cv.appendChild(el('div','tag',(NAMES[b.store]||'')+(isApp(b)?'・アプリ':'')));
   // 検索・ブックマークで、フォルダの中の本も並ぶときは、入っているフォルダ名も出す
-  var fl=(b.fids.length&&(q||view==='fav'))?'フォルダ: '+b.fids.map(function(i){return fdata[i]?fdata[i].name:''}).filter(Boolean).join('、'):'';
+  var fl=(b.fids.length&&(q||view==='fav'||view==='read'))?'フォルダ: '+b.fids.map(function(i){return fdata[i]?fdata[i].name:''}).filter(Boolean).join('、'):'';
   // タイトル・著者は、マウスを表紙に乗せたときだけ表紙の下側に重ねて出す(マウスのない端末では表紙の下に出す)
   var ov=el('div','ov');
   ov.appendChild(el('b','',b.title));
@@ -231,7 +233,7 @@ function renderTrash(g){
   if(!trash.length){
     g.className='';
     if(gone.list.length)g.appendChild(goneBox());
-    var em=el('div','empty','ゴミ箱は空です。本やフォルダの「ゴミ箱へ」を押すと、ここに入ります(自動では消えません)。');
+    var em=el('div','empty','ゴミ箱は空です。本やフォルダの ゴミ箱へ を押すと、ここに入ります(自動では消えません)。');
     if(gone.list.length)em.style.marginTop='12px';
     g.appendChild(em);
     return
@@ -272,13 +274,13 @@ function renderTrash(g){
       var u=snap(),ok=restoreTrash(x);
       save();
       render();
-      toast(ok?(fo?'フォルダ「'+nm+'」':'「'+nm+'」')+'を本棚に戻しました。':'「'+nm+'」は本棚にもうあるので、ゴミ箱から消しました。',u)
+      toast(ok?(fo?'フォルダを':'')+'本棚に戻しました:'+nm:'本棚にもうあるので、ゴミ箱から消しました:'+nm,u)
     };
     var db=el('button','unh ico danger','');db.type='button';db.innerHTML=TICO.del;db.title='完全に削除';db.setAttribute('aria-label',nm+' を完全に削除');var arm=false;
     db.onclick=function(){
       if(!arm){
         arm=true;db.classList.add('armed');db.title='もう一度押すと完全に削除';db.setAttribute('aria-label','もう一度押すと '+nm+' を完全に削除');
-        toast('もう一度押すと「'+nm+'」を完全に削除します。');
+        toast('もう一度押すと完全に削除します:'+nm);
         return
       }
       var u=snap();
@@ -286,7 +288,7 @@ function renderTrash(g){
       trash=trash.filter(function(y){return y!==x});
       save();
       render();
-      toast('「'+nm+'」を完全に削除しました。',u)
+      toast('完全に削除しました:'+nm,u)
     };
     meta.appendChild(rb);meta.appendChild(db);card.appendChild(meta);
     g.appendChild(wrapCv(card));
@@ -331,7 +333,7 @@ function goneBox(){
     if(sub)nmw.appendChild(el('small','',sub));
     li.appendChild(nmw);
     var ps=pick(modeOf(gr.list),nm+(gr.name?'('+n+'冊)':'')+' を読み込んだときの扱い',function(m){
-      setMode(gr.list,m,'「'+nm+'」'+(gr.name?'の'+n+'冊':'')+'を「'+GMODE[m]+'」にしました。')
+      setMode(gr.list,m,nm+(gr.name?' の'+n+'冊':'')+' を '+GMODE[m]+' にしました。')
     });
     grps.push([ps,gr.list]);li.appendChild(ps);
     ul.appendChild(li)
@@ -416,6 +418,8 @@ function render(){
   var hit=function(i){return !q||fdata[i].name.toLowerCase().indexOf(q)>-1},
     byName=function(a,b){return fdata[a].name.localeCompare(fdata[b].name,'ja')};
   if(view==='unfiled')items=all.filter(function(b){return !b.fids.length});
+  // 最近読んだ本:表紙を押して開いた本を、並べ替えの設定に関係なく新しく読んだ順に
+  else if(view==='read')items=all.filter(function(b){return b.lastRead}).sort(function(a,b){return b.lastRead-a.lastRead});
   else if(ct&&!ctf){
     // 自分のタブ:条件に合う本。取り込みでシリーズのフォルダにまとめた本は、そのフォルダにまとめて出す(検索中は本を1冊ずつ出す)。
     // フォルダを開くと、その中の、条件に合う本だけを出す
@@ -452,12 +456,13 @@ function render(){
     g.className='';
     if(showNew){g.className=layout;g.appendChild(newTile(newKinds))}
     var msg;
-    if(view==='unfiled')msg=books.some(function(b){return !b.fids.length})?'条件に合う本がありません。':'フォルダに入っていない本はありません。';
-    else if(ct&&!ctf)msg='このタブの条件(「'+ctabDesc(ct)+'」)に合う本がありません。'+(ct.type==='kind'?'本の種類は、本の ✎ か「選択」→「まとめて編集」で付けられます。':'');
+    if(view==='read')msg=books.some(function(b){return b.lastRead})?'条件に合う本がありません。':'まだ読んだ本はありません。本の表紙を押して開くと、新しい順にここに並びます。';
+    else if(view==='unfiled')msg=books.some(function(b){return !b.fids.length})?'条件に合う本がありません。':'フォルダに入っていない本はありません。';
+    else if(ct&&!ctf)msg='このタブの条件('+ctabDesc(ct)+')に合う本がありません。'+(ct.type==='kind'?'本の種類は、本の ✎ か 選択 → まとめて編集 で付けられます。':'');
     else if(view==='fav')msg=(books.some(function(b){return b.fav})||Object.keys(fdata).some(function(i){return fdata[i].fav}))?'条件に合うブックマークがありません。':'ブックマークはまだありません。本やフォルダの表紙の左下のしおりの印を押すと、ここに入ります。';
-    else if(view==='all'&&!folder)msg=(books.length||Object.keys(fdata).length)?'ここに表示できるものがありません。フォルダの中の本は、フォルダを開くと見られます。':'まだ本がありません。「購入済み一覧から取り込む」か「本を追加」で、最初の本を登録しましょう。';
-    else if(folder)msg='このフォルダは空です。左上の「＋ 空フォルダ」でフォルダを作れます。本は、本の ✎ や「選択」から入れられます。';
-    else msg=Object.keys(fdata).length?'条件に合うフォルダがありません。':'まだフォルダがありません。左上の「＋ 空フォルダ」で作れます。';
+    else if(view==='all'&&!folder)msg=(books.length||Object.keys(fdata).length)?'ここに表示できるものがありません。フォルダの中の本は、フォルダを開くと見られます。':'まだ本がありません。購入済み一覧から取り込む か 本を追加 で、最初の本を登録しましょう。';
+    else if(folder)msg='このフォルダは空です。左上の ＋ 空フォルダ でフォルダを作れます。本は、本の ✎ や選択ボタンから入れられます。';
+    else msg=Object.keys(fdata).length?'条件に合うフォルダがありません。':'まだフォルダがありません。左上の ＋ 空フォルダ で作れます。';
     var em=el('div','empty',msg);em.style.gridColumn='1/-1';
     // 本棚がまっさらなときは、最初にやることを案内する
     if(view==='all'&&!folder&&!books.length&&!Object.keys(fdata).length){g.insertBefore(firstGuide(),g.firstChild);return}
@@ -487,12 +492,12 @@ function render(){
     // 左下:フォルダの中(直下)の本のうち、読了済みの冊数(読了済みの本があるときだけ)
     var inb=books.filter(function(b){return inFolder(b,id)}),dn=inb.filter(function(b){return b.done}).length;
     if(dn){var rd=el('span','a rd','✓');rd.appendChild(el('span','rdt',' 読了'));rd.appendChild(document.createTextNode(' '+dn+'/'+inb.length));rd.title='読了 '+dn+'/'+inb.length;meta.appendChild(rd)}
-    if(!selMode)meta.insertBefore(favBtn(!!d.fav,'フォルダ「'+d.name+'」',function(){if(d.fav)delete d.fav;else d.fav=true}),meta.firstChild);
+    if(!selMode)meta.insertBefore(favBtn(!!d.fav,'フォルダ '+d.name,function(){if(d.fav)delete d.fav;else d.fav=true}),meta.firstChild);
     if(!selMode){
       var fe=el('button','ed','✎');
       fe.type='button';
       fe.title='編集';
-      fe.setAttribute('aria-label','フォルダ「'+d.name+'」を編集');
+      fe.setAttribute('aria-label','フォルダ '+d.name+' を編集');
       fe.onclick=function(){openFd(id)};
       meta.appendChild(fe)
     }

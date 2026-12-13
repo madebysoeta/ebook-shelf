@@ -7,7 +7,7 @@ var pd=$('#pd'),pdFolder='',pdFav=false;
 function openPd(fid,fav){
   pdFolder=fdata[fid]?fid:'';pdFav=!!fav;
   $('#p_t').value='';$('#p_a').value='';$('#p_i').value='';$('#p_done').checked=false;$('#p_err').textContent='';
-  $('#p_where').textContent=pdFolder?'フォルダ「'+fdata[pdFolder].name+'」に入れます。':(pdFav?'ブックマークします。':'');
+  $('#p_where').textContent=pdFolder?'このフォルダに入れます:'+fdata[pdFolder].name:(pdFav?'ブックマークします。':'');
   pd.showModal();$('#p_t').focus();
 }
 $('#p_x').onclick=function(){pd.close()};
@@ -26,7 +26,7 @@ $('#p_ok').onclick=function(){
     added:Date.now()
   };
   if($('#p_done').checked)b.done=true;if(pdFav)b.fav=true;
-  function fin(img){b.img=img||'';books.push(b);save();pd.close();render();toast('紙書籍「'+b.title+'」を追加しました。')}
+  function fin(img){b.img=img||'';books.push(b);save();pd.close();render();toast('紙書籍を追加しました:'+b.title)}
   var f=$('#p_i').files[0];if(f)fit(f,fin);else fin('');
 };
 function openFd(id,parent,fav){
@@ -48,7 +48,7 @@ $('#f_del').onclick=function(){
   if(!fdId||!fdata[fdId])return;
   var u=snap(),nm=fdata[fdId].name,sub=descendants(fdId),p=trashFolder(fdId),tx=trash[trash.length-1];
   if(folder===fdId||sub[folder])folder=p;
-  fd.close();save();render();toast('フォルダ「'+nm+'」を中の本'+tx.bks.length+'冊と一緒にゴミ箱に移しました。',u);
+  fd.close();save();render();toast('フォルダと中の本'+tx.bks.length+'冊をゴミ箱に移しました:'+nm,u);
 };
 $('#fedit').onclick=function(){openFd(folder)};
 $('#f_x').onclick=function(){fd.close()};
@@ -156,7 +156,7 @@ $('#sEdit').onclick=function(){
     // サービスは、変えられる本(canStore)を選んでいるときだけ出し、その本だけ変える
     var nc=selIds().filter(function(id){var b=bookOf(id);return b&&canStore(b)}).length;
     $('#b_sw').hidden=!nc;
-    $('#b_sl').textContent=nc<nB?'サービス(「追加」で入れた'+nc+'冊だけ変わります)':'サービス';
+    $('#b_sl').textContent=nc<nB?'サービス(追加で入れた'+nc+'冊だけ変わります)':'サービス';
     var bk=$('#b_k');bk.replaceChildren();addOpt(bk,'~','変更しない');kindOpts(bk);bk.value='~';
     var bf=$('#b_f');bf.replaceChildren();addOpt(bf,'','変更しない');
     allFolders().forEach(function(p){addOpt(bf,p[0],fpath(p[0]))});bf.value='';
@@ -256,7 +256,7 @@ $('#e_rf').onclick=function(){
 $('#e_rm').onclick=function(){rmImg=true;this.hidden=true};
 $('#e_del').onclick=function(){
   var u=snap(),dt=(bookOf(editId)||{}).title||'';
-  trashBooks([editId]);save();ed.close();render();toast('「'+dt+'」をゴミ箱に入れました。',u);
+  trashBooks([editId]);save();ed.close();render();toast('ゴミ箱に入れました:'+dt,u);
 };
 $('#e_ok').onclick=function(){
   var b=bookOf(editId);if(!b)return;
@@ -323,7 +323,7 @@ $('#f').onsubmit=function(e){
     save();
     $('#f').reset();
     render();
-    if(!b.asin&&!b.url)err.textContent='「'+b.title+'」をリンクなしで追加しました。このままでは本は読めません。リンクは「編集」から追加できます。'
+    if(!b.asin&&!b.url)err.textContent='リンクなしで追加しました:'+b.title+'(このままでは本は読めません。リンクは ✎ の編集から追加できます)'
   }
   var file=$('#img').files[0];
   if(file)fit(file,done);else done('');
