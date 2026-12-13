@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261213j">
-<script src="機能/app/js/head.js?v=20261213j"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261213k">
+<script src="機能/app/js/head.js?v=20261213k"></script>
 </head>
 <body>
 <main>
@@ -50,7 +50,7 @@
   </div>
   <!-- パソコンの Chrome・Edge で拡張機能が入っていないとき、入れるようすすめる(機能/app/js/extension.js。「表示しない」で出さなくなる) -->
   <div class="bar extnag" id="extnag" hidden>
-    <span class="a">拡張機能 電子本棚 更新 を入れると、ボタン1回で Kindle・楽天Kobo など19のサービスの本を読み込めます。</span>
+    <span class="a">拡張機能 電子本棚 更新 を入れると、ボタン1回で Kindle・楽天Kobo など21のサービスの本を読み込めます。</span>
     <button class="btn ghost" id="extnag_go" type="button">入れ方を見る</button>
     <button class="btn ghost" id="extnag_x" type="button">表示しない</button>
   </div>
@@ -89,7 +89,7 @@
       <!-- くわしい説明は閉じておく(ドキュメント/UIガイドライン.md 1) -->
       <details class="bk more">
         <summary>くわしく</summary>
-        <p class="a">下のコードをブックマークのURL欄に保存し、Kindleのコンテンツと端末の管理・ブラウザ版Kindleのライブラリ・楽天Koboのマイライブラリ・DMMブックスの本棚・hontoのMy本棚で押すと、全ページ分の本を著者・表紙付きで読み取り、電子本棚が開いて本棚に追加されます(小説家になろうのブックマーク・カクヨムのフォロー中の小説・ハーメルンのお気に入り・pixiv のブックマーク(小説と漫画)・ブックライブのMy本棚・Google Play ブックスのライブラリ・dブックの購入した本・漫画全巻ドットコムの電子書籍本棚・DLsite Play のライブラリ(マンガとノベルだけ)で押すと、登録した作品をまとめて読み取ります。本の商品ページで押すと、その1冊。電子本棚をファイルで開いているときは、読み取った内容がコピーされるので、下の枠に貼り付けます)。以前のコードを保存済みなら、新しいコードに置き換えてください。作り方は、上の ↻ ストアから本を取り込む ボタンでも案内しています。</p>
+        <p class="a">下のコードをブックマークのURL欄に保存し、Kindleのコンテンツと端末の管理・ブラウザ版Kindleのライブラリ・楽天Koboのマイライブラリ・DMMブックスの本棚・hontoのMy本棚で押すと、全ページ分の本を著者・表紙付きで読み取り、電子本棚が開いて本棚に追加されます(小説家になろうのブックマーク・カクヨムのフォロー中の小説・ハーメルンのお気に入り・pixiv のブックマーク(小説と漫画)・ブックライブのMy本棚・Google Play ブックスのライブラリ・dブックの購入した本・漫画全巻ドットコムの電子書籍本棚・DLsite Play のライブラリ(マンガとノベルだけ)・pixivコミックの本棚・ヨドバシ・ドット・コムのご注文履歴(電子書籍だけ)で押すと、登録した作品をまとめて読み取ります。本の商品ページで押すと、その1冊。電子本棚をファイルで開いているときは、読み取った内容がコピーされるので、下の枠に貼り付けます)。以前のコードを保存済みなら、新しいコードに置き換えてください。作り方は、上の ↻ ストアから本を取り込む ボタンでも案内しています。</p>
       </details>
       <textarea id="bm" readonly aria-label="ブックマーク用コード"></textarea>
       <button class="btn ghost" id="bmCopy" type="button" style="margin-top:8px">コードをコピー</button>
@@ -426,17 +426,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261213j"></script>
-<script src="機能/app/js/render.js?v=20261213j"></script>
-<script src="機能/app/js/tabs.js?v=20261213j"></script>
-<script src="機能/app/js/menus.js?v=20261213j"></script>
-<script src="機能/app/js/dnd.js?v=20261213j"></script>
-<script src="機能/app/js/dialogs.js?v=20261213j"></script>
-<script src="機能/app/js/import.js?v=20261213j"></script>
-<script src="機能/app/js/copy.js?v=20261213j"></script>
-<script src="機能/app/js/sync.js?v=20261213j"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261213j"></script>
-<script src="機能/app/js/extension.js?v=20261213j"></script>
-<script src="機能/app/js/main.js?v=20261213j"></script>
+<script src="機能/app/js/core.js?v=20261213k"></script>
+<script src="機能/app/js/render.js?v=20261213k"></script>
+<script src="機能/app/js/tabs.js?v=20261213k"></script>
+<script src="機能/app/js/menus.js?v=20261213k"></script>
+<script src="機能/app/js/dnd.js?v=20261213k"></script>
+<script src="機能/app/js/dialogs.js?v=20261213k"></script>
+<script src="機能/app/js/import.js?v=20261213k"></script>
+<script src="機能/app/js/copy.js?v=20261213k"></script>
+<script src="機能/app/js/sync.js?v=20261213k"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261213k"></script>
+<script src="機能/app/js/extension.js?v=20261213k"></script>
+<script src="機能/app/js/main.js?v=20261213k"></script>
 </body>
 </html>

@@ -199,7 +199,8 @@ var LISTS={
   unext:[['トップページ','https://video.unext.jp/book/genre/top']],dbook:[['購入した本','https://dbook.docomo.ne.jp/my/holdbooks/']],bookpass:[['トップページ','https://bookpass.auone.jp/']],
   kinoppy:[['トップページ','https://k-kinoppy.jp/']],ameba:[['トップページ','https://dokusho-ojikan.jp/']],jumpplus:[['購入済み雑誌','https://shonenjumpplus.com/my/bookshelf'],['購入済みコミックス','https://shonenjumpplus.com/my/bookshelf/volume']],magapoke:[['トップページ','https://pocket.shonenmagazine.com/']],
   narou:[['ブックマーク','https://syosetu.com/favnovelmain/list/']],kakuyomu:[['フォロー中の小説','https://kakuyomu.jp/my/antenna/works/all']],hameln:[['お気に入り','https://syosetu.org/?mode=favo']],pixiv:[['ブックマーク','https://www.pixiv.net/bookmark.php']],
-  mangazenkan:[['電子書籍本棚','https://www.mangazenkan.com/mypage/mybooks/']],dlsite:[['ライブラリ(DLsite Play)','https://play.dlsite.com/'],['購入履歴','https://www.dlsite.com/home/mypage/userbuy']]
+  mangazenkan:[['電子書籍本棚','https://www.mangazenkan.com/mypage/mybooks/']],dlsite:[['ライブラリ(DLsite Play)','https://play.dlsite.com/'],['購入履歴','https://www.dlsite.com/home/mypage/userbuy']],
+  pixivcomic:[['本棚','https://comic.pixiv.net/store/bookshelf']],yodobashi:[['ご注文履歴','https://order.yodobashi.com/yc/orderhistory/index.html']]
 };
 // スマホの 本の開き方 でサービス名を押したときに開く、そのサービスのマイ本棚(Kindle はブラウザ版のライブラリ。ほかは LISTS の最初)
 function myShelf(k){
@@ -209,7 +210,7 @@ function myShelf(k){
 // 購入済み一覧ページ x([名前, URL])の表示名(「楽天Koboのマイライブラリ」など)
 function listName(k,x){return /ブラウザ版/.test(x[0])?x[0].replace('のライブラリ',''):NAMES[k]+'の'+x[0]}
 // ブックマークで購入済み一覧をまとめて読み取れるサービス
-var BM_FULL=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite'];
+var BM_FULL=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi'];
 // ゴミ箱タブ:いちばん上(タブのすぐ下)に「完全に削除した本」(読み込んだときの扱いを本ごとに選ぶ)、
 // その下にゴミ箱の本・フォルダ(新しく捨てた順)。UIの決まりは ドキュメント/UIガイドライン.md
 var goneOpen=false;

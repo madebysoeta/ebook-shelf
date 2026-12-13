@@ -59,7 +59,7 @@ function ebsBookmarklet(S){
   }
   function prog(){document.title='取得中 '+o.length+'件…'}
   function dom(){
-    var PP=[[/(^|\.)ebookjapan\.yahoo\.co\.jp$/,/\/books\/\d+\//],[/(^|\.)bookwalker\.jp$/,/^\/de[0-9a-f]{8}-[0-9a-f-]{27}\/?$/],[/(^|\.)cmoa\.jp$/,/^\/title\/\d+\/?$/],[/(^|\.)honto\.jp$/,/^\/ebook\/pd_\d+\.html$/],[/(^|\.)booklive\.jp$/,/^\/product\/index\/title_id\/\d+/],[/^www\.dlsite\.com$/,/\/work\/=\/product_id\/[A-Z]{2}\d+\.html$/],[/(^|\.)piccoma\.com$/,/^\/web\/product\/\d+\/?$/],[/(^|\.)mechacomic\.jp$/,/^\/books\/\d+\/?$/],[/^(ncode|novel18)\.syosetu\.com$/,/^\/n\d+[a-z]+\/?$/i],[/^kakuyomu\.jp$/,/^\/works\/\d+\/?$/],[/^syosetu\.org$/,/^\/novel\/\d+\/?$/]],
+    var PP=[[/(^|\.)ebookjapan\.yahoo\.co\.jp$/,/\/books\/\d+\//],[/(^|\.)bookwalker\.jp$/,/^\/de[0-9a-f]{8}-[0-9a-f-]{27}\/?$/],[/(^|\.)cmoa\.jp$/,/^\/title\/\d+\/?$/],[/(^|\.)honto\.jp$/,/^\/ebook\/pd_\d+\.html$/],[/(^|\.)booklive\.jp$/,/^\/product\/index\/title_id\/\d+/],[/^www\.dlsite\.com$/,/\/work\/=\/product_id\/[A-Z]{2}\d+\.html$/],[/(^|\.)piccoma\.com$/,/^\/web\/product\/\d+\/?$/],[/(^|\.)mechacomic\.jp$/,/^\/books\/\d+\/?$/],[/^(ncode|novel18)\.syosetu\.com$/,/^\/n\d+[a-z]+\/?$/i],[/^kakuyomu\.jp$/,/^\/works\/\d+\/?$/],[/^syosetu\.org$/,/^\/novel\/\d+\/?$/],[/^comic\.pixiv\.net$/,/^\/store\/variants\/[\w-]+\/?$/],[/^www\.yodobashi\.com$/,/^\/(ec\/)?product\/\d+\/?/]],
       pp=null;
     PP.forEach(function(x){if(x[0].test(H))pp=x[1]});
     var m1=P.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/);
@@ -68,6 +68,7 @@ function ebsBookmarklet(S){
         t=(og&&og.content)||document.title;
       t=t.replace(/\s+-\s+(カクヨム|ハーメルン|小説家になろう)$/,'');
       if(H==='kakuyomu.jp')t=t.replace(/\s*（[^（）]*）$/,'');
+      if(H==='www.yodobashi.com')t=t.replace(/^ヨドバシ\.com\s*-\s*/,'').replace(/\s*通販【[^】]*】\s*$/,'').replace(/\s*\[電子書籍\]\s*$/,'').replace(/（[^（）0-9０-９]*）$/,'');
       t=t.replace(/^Amazon\.co\.jp\s*[:：]\s*/,'').replace(/\s*eBook\s*[:：].*$/,'').replace(/\s*[|｜].*$/,'').replace(/\s*[:：]\s*Kindleストア.*$/,'');
       add(t,m1?m1[1]:'',m1?'':L.origin+P)
     }else{
@@ -1143,6 +1144,104 @@ function ebsBookmarklet(S){
       setTimeout(yp,(o.length||ys)?700:500)
     };
     yp();
+  }else if(H==='comic.pixiv.net'&&!/^\/store\/variants\//.test(P)){
+    // pixivコミックの本棚(どのページで押してもよい):画面が使う /api/app/store/bookshelf/products?order=desc&sort=added_at&page=N を読む
+    // (data.products に作品ごとの key・image_url、data.next_page_number が次のページ。X-Requested-With: pixivcomic が要る)。
+    // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&page=N で、持っている巻(data.variants の sku・title・cover_url)を1冊ずつ取り出す。
+    // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の title か name。なければ1冊目の題名)でフォルダにまとめる
+    var xo={credentials:'include',headers:{'X-Requested-With':'pixivcomic'}},
+      xl=[],
+      xi=0;
+    var xg=function(x,ks){for(var i=0;i<ks.length;i++){var v=x&&x[ks[i]];if(v)return v}return ''};
+    var xd=function(j){return j&&j.data?j.data:j};
+    var xe=function(){
+      document.title=T;
+      if(o.length)out();else alert('本棚の本を読み取れませんでした。pixivコミックにログインしてから、本棚のページで押してください。')
+    };
+    var xv=function(){
+      if(xi>=xl.length){xe();return}
+      var x=xl[xi++],k=xg(x,['key','id']),vs=[],sn='',sa='';
+      var nx=function(p){
+        prog();
+        fetch('/api/app/store/bookshelf/products/'+encodeURIComponent(k)+'/variants?order=asc&page='+p,xo).then(js).then(function(j){
+          var d=xd(j),pr=d&&d.product,it=d&&d.variants;
+          if(pr){sn=sn||xg(pr,['title','name']);sa=sa||au(xg(pr,['author_name','authorName','authors','author']))}
+          (Array.isArray(it)?it:[]).forEach(function(v){var s=xg(v,['sku']);if(s)vs.push({t:de(xg(v,['title','name'])),s:s,i:im(xg(v,['cover_url','coverUrl','image_url','imageUrl'])),a:au(xg(v,['author_name','authorName','authors']))})});
+          var n2=xg(d,['next_page_number','nextPageNumber']);
+          if(n2&&p<100)setTimeout(function(){nx(n2)},250);else fin()
+        })['catch'](fin)
+      };
+      var fin=function(){
+        var xm=im(xg(x,['image_url','imageUrl']));
+        vs.forEach(function(y){add(y.t,'','https://comic.pixiv.net/store/variants/'+y.s,y.a||sa,y.i||xm,vs.length>1?{series:de(sn)||vs[0].t,simg:xm}:null)});
+        setTimeout(xv,250)
+      };
+      if(k)nx(1);else xv()
+    };
+    var xp=function(p){
+      prog();
+      fetch('/api/app/store/bookshelf/products?order=desc&sort=added_at&page='+p,xo).then(js).then(function(j){
+        var d=xd(j),ps=d&&d.products;
+        if(!Array.isArray(ps)){if(p===1){xe();return}throw 0}
+        ps.forEach(function(x){xl.push(x)});
+        var n2=xg(d,['next_page_number','nextPageNumber']);
+        if(n2&&p<200)setTimeout(function(){xp(n2)},300);else xv()
+      })['catch'](function(){if(p===1)xe();else xv()})
+    };
+    xp(1);
+  }else if(H==='order.yodobashi.com'&&P.indexOf('/yc/orderhistory')===0){
+    // ヨドバシ・ドット・コムのご注文履歴:電子書籍は、注文の行に お読みいただけるようになりました と出るので、それがある行の商品だけを読み取る(紙の本・家電などは入れない)。
+    // 商品名(商品のページへのリンクの中の strong。最後の span が商品名、前は出版社)から [電子書籍] と（出版社）を除く。リンクは https://www.yodobashi.com/product/商品番号/。表紙は行の画像。
+    // 全期間を読むため、画面の 検索 と同じく、検索のフォーム(#js_i_search_form)を ご注文時期 全てのご注文(selectedPeriod=1)・全ての商品(selectedCategory=-1)にして search=search で送る。
+    // 次のページは、ページ送りのフォーム(#js_i_page_form)を paging=next で送る(次へのリンク #js_i_page_next_action があるあいだ)。送れなければ、表示中のページだけを読む
+    var yk={};
+    var yr=function(d){
+      [].forEach.call(d.querySelectorAll('span, td, p'),function(e){
+        if(e.children.length||e.textContent.trim()!=='お読みいただけるようになりました')return;
+        var fr=e.closest('.orderDetailFrame')||e.closest('table');
+        if(!fr)return;
+        [].forEach.call(fr.querySelectorAll('a[href*="/product/"]'),function(a){
+          var m=(a.getAttribute('href')||'').match(/\/product\/(\d+)/),
+            st=a.querySelector('strong');
+          if(!m||!st||yk[m[1]])return;
+          yk[m[1]]=1;
+          var sp=[].filter.call(st.querySelectorAll('span'),function(x){return x.textContent.trim()}),
+            t=(sp.length?sp[sp.length-1]:st).textContent.replace(/\s+/g,' ').trim().replace(/\s*\[電子書籍\]\s*$/,'').replace(/（[^（）0-9０-９]*）$/,''),
+            ie=fr.querySelector('a[href*="/product/'+m[1]+'"] img'),
+            iu='';
+          try{iu=ie?im(new URL(ie.getAttribute('src')||'',L.origin).href):''}catch(x){}
+          add(t,'','https://www.yodobashi.com/product/'+m[1]+'/','',iu)
+        })
+      })
+    };
+    var ye=function(){
+      document.title=T;
+      if(o.length)out();else alert('電子書籍が見つかりませんでした。ご注文履歴で、お読みいただけるようになりました と出ている電子書籍だけを読み取ります。')
+    };
+    var ys=function(f,k,v){
+      var fd=new FormData(f);
+      if(k)fd.set(k,v);
+      return fetch(f.getAttribute('action')||L.href,{method:'POST',body:fd,credentials:'include'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new DOMParser().parseFromString(t,'text/html')})
+    };
+    var yn=0;
+    var yp=function(d){
+      prog();
+      yr(d);
+      var f=d.getElementById('js_i_page_form');
+      if(f&&d.getElementById('js_i_page_next_action')&&yn<100){
+        yn++;
+        setTimeout(function(){ys(f,'paging','next').then(yp,ye)},400)
+      }else ye()
+    };
+    var sf=document.getElementById('js_i_search_form');
+    if(sf){
+      var fd0=new FormData(sf);
+      fd0.set('selectedPeriod','1');
+      fd0.set('selectedCategory','-1');
+      fd0.set('search','search');
+      prog();
+      fetch(sf.getAttribute('action')||L.href,{method:'POST',body:fd0,credentials:'include'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){yp(new DOMParser().parseFromString(t,'text/html'))})['catch'](function(){yr(document);ye()})
+    }else{yr(document);ye()}
   }else dom();
 }
 // ブックマークのコード。改行は %0A にして残す(javascript: のアドレスは、開くときに %xx が元の文字に戻る)

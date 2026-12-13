@@ -38,6 +38,10 @@ const SITES = {
   // DLsite(1.14.0 から。1.14.1 から DLsite Play のライブラリ):ログインしていなければログイン画面に移る。ページは後から組み立てられるので、
   // 枠(dom)は確かめない(作品が1つも見つからなければ、読み取りのときにログインが必要と返す)
   dlsite: { url: 'https://play.dlsite.com/', ok: (u) => u.startsWith('https://play.dlsite.com/') },
+  // pixivコミック(1.15.0 から):本棚のページはログインしていなくても開くので、枠は確かめない(本棚の API が読めなければ、読み取りのときにログインが必要と返す)
+  pixivcomic: { url: 'https://comic.pixiv.net/store/bookshelf', ok: (u) => u.startsWith('https://comic.pixiv.net/') },
+  // ヨドバシ(1.15.0 から):ご注文履歴。ログインしていなければログイン画面に移る
+  yodobashi: { url: 'https://order.yodobashi.com/yc/orderhistory/index.html', ok: (u) => u.startsWith('https://order.yodobashi.com/yc/orderhistory'), dom: '.ecPersonalPage' },
 };
 
 // 購入済み一覧のページを開けている(ログインしている)か。アドレスで調べ、dom があればその枠がページにあるか、
@@ -1136,6 +1140,80 @@ async function grab(s) {
         d = await getDoc(nl.getAttribute('href'));
       }
       note = '本のみ(マンガ・ノベル)。ゲーム・音声など' + skip + '件は除く';
+    } else if (s === 'pixivcomic') {
+      // pixivコミック(1.15.0 から):画面が使う /api/app/store/bookshelf/products?order=desc&sort=added_at&page=N を読む
+      // (data.products に作品ごとの key・image_url、data.next_page_number が次のページ。X-Requested-With: pixivcomic が要る)。
+      // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&page=N で、持っている巻(data.variants の sku・title・cover_url)を1冊ずつ取り出す。
+      // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の title か name。なければ1冊目の題名)でフォルダにまとめる
+      const opt = { credentials: 'include', headers: { 'X-Requested-With': 'pixivcomic' } };
+      const g = (x, ks) => { for (const k of ks) { const v = x && x[k]; if (v) return v; } return ''; };
+      const dd = (j) => (j && j.data ? j.data : j);
+      const ps = [];
+      for (let pg = 1; pg && pg <= 200;) {
+        let d;
+        try { d = dd(await js(await fetch('/api/app/store/bookshelf/products?order=desc&sort=added_at&page=' + pg, opt))); } catch (e) { if (pg === 1) return { ok: false, err: 'login', items: o }; throw e; }
+        if (!d || !Array.isArray(d.products)) { if (pg === 1) return { ok: false, err: 'login', items: o }; break; }
+        ps.push(...d.products);
+        pg = +g(d, ['next_page_number', 'nextPageNumber']) || 0;
+        await sleep(300);
+      }
+      let nser = 0;
+      for (const x of ps) {
+        const k = g(x, ['key', 'id']), xm = im(g(x, ['image_url', 'imageUrl'])), vs = [];
+        let sn = '', sa = '';
+        if (!k) continue;
+        for (let pg = 1; pg && pg <= 100;) {
+          let d;
+          try { d = dd(await js(await fetch('/api/app/store/bookshelf/products/' + encodeURIComponent(k) + '/variants?order=asc&page=' + pg, opt))); } catch (e) { break; }
+          const pr = d && d.product;
+          if (pr) { sn = sn || g(pr, ['title', 'name']); sa = sa || au(g(pr, ['author_name', 'authorName', 'authors', 'author'])); }
+          ((d && d.variants) || []).forEach((v) => { const sk = g(v, ['sku']); if (sk) vs.push({ t: tt(g(v, ['title', 'name'])), u: 'https://comic.pixiv.net/store/variants/' + sk, img: im(g(v, ['cover_url', 'coverUrl', 'image_url', 'imageUrl'])), a: au(g(v, ['author_name', 'authorName', 'authors'])) }); });
+          pg = +g(d, ['next_page_number', 'nextPageNumber']) || 0;
+          await sleep(250);
+        }
+        if (vs.length > 1) nser++;
+        vs.forEach((y) => o.push(Object.assign({ title: y.t, asin: '', url: y.u, author: y.a || sa, img: y.img || xm }, vs.length > 1 ? { series: tt(sn) || vs[0].t, simg: xm } : {})));
+      }
+      note = ps.length + '作品・' + o.length + '冊(シリーズ' + nser + '作品は巻ごと)';
+    } else if (s === 'yodobashi') {
+      // ヨドバシ(1.15.0 から):ご注文履歴。電子書籍は、注文の行に お読みいただけるようになりました と出るので、それがある行の商品だけを読み取る(紙の本・家電などは入れない)。
+      // 商品名(商品のページへのリンクの中の strong。最後の span が商品名、前は出版社)から [電子書籍] と（出版社）を除く。リンクは https://www.yodobashi.com/product/商品番号/。表紙は行の画像。
+      // 全期間を読むため、画面の 検索 と同じく、検索のフォーム(#js_i_search_form)を ご注文時期 全てのご注文(selectedPeriod=1)・全ての商品(selectedCategory=-1)にして search=search で送る。
+      // 次のページは、ページ送りのフォーム(#js_i_page_form)を paging=next で送る(次へのリンク #js_i_page_next_action があるあいだ)。送れなければ、開いたページだけを読む
+      const z = {};
+      let all = true;
+      const rd = (d) => d.querySelectorAll('span, td, p').forEach((e) => {
+        if (e.children.length || e.textContent.trim() !== 'お読みいただけるようになりました') return;
+        const fr = e.closest('.orderDetailFrame') || e.closest('table');
+        if (!fr) return;
+        fr.querySelectorAll('a[href*="/product/"]').forEach((a) => {
+          const m = (a.getAttribute('href') || '').match(/\/product\/(\d+)/), st = a.querySelector('strong');
+          if (!m || !st || z[m[1]]) return;
+          z[m[1]] = 1;
+          const sp = [...st.querySelectorAll('span')].filter((x) => x.textContent.trim());
+          const t = tt((sp.length ? sp[sp.length - 1] : st).textContent).replace(/\s*\[電子書籍\]\s*$/, '').replace(/（[^（）0-9０-９]*）$/, '');
+          o.push({ title: t, asin: '', url: 'https://www.yodobashi.com/product/' + m[1] + '/', author: '', img: pic(fr.querySelector('a[href*="/product/' + m[1] + '"] img')) });
+        });
+      });
+      const post = async (f, set) => {
+        const fd = new FormData(f);
+        Object.keys(set).forEach((k) => fd.set(k, set[k]));
+        const r = await fetch(f.getAttribute('action') || location.href, { method: 'POST', body: fd, credentials: 'include' });
+        if (!r.ok) throw new Error('ご注文履歴が ' + r.status + ' を返しました');
+        return new DOMParser().parseFromString(await r.text(), 'text/html');
+      };
+      const sf = document.getElementById('js_i_search_form');
+      let d = null;
+      try { if (sf) d = await post(sf, { selectedPeriod: '1', selectedCategory: '-1', search: 'search' }); } catch (e) { d = null; }
+      if (!d) { all = false; rd(document); }
+      for (let pg = 1; d && pg <= 100; pg++) {
+        rd(d);
+        const f = d.getElementById('js_i_page_form');
+        if (!f || !d.getElementById('js_i_page_next_action')) break;
+        await sleep(400);
+        d = await post(f, { paging: 'next' });
+      }
+      note = (all ? '全期間' : '最近のご注文') + 'のうち、電子書籍(お読みいただけるようになりました と出ているもの)だけ';
     }
     return { ok: true, items: o, note };
   } catch (e) {

@@ -63,6 +63,8 @@ var NAMES={
   pixiv:'pixiv',
   mangazenkan:'漫画全巻ドットコム',
   dlsite:'DLsite',
+  pixivcomic:'pixivコミック',
+  yodobashi:'ヨドバシ',
   paper:'紙書籍',
   other:'その他'
 };
@@ -70,7 +72,7 @@ var NAMES={
 // 上の決まりから順に調べ、最初に当てはまった種類にする(漫画のレーベル名が入っていれば、ほかの決まりより先に漫画)
 var KINDS=['漫画','小説','ライトノベル','雑誌','実用書','写真集','その他'],
   // 漫画のサービス
-  KAUTO={linemanga:1,piccoma:1,mechacomic:1,kmanga:1,ameba:1,jumpplus:1,magapoke:1,mangazenkan:1},
+  KAUTO={linemanga:1,piccoma:1,mechacomic:1,kmanga:1,ameba:1,jumpplus:1,magapoke:1,mangazenkan:1,pixivcomic:1},
   // 小説のサービス(Web小説の投稿サイト)
   KNOVS={narou:1,kakuyomu:1,hameln:1},
   // ライトノベルのレーベル名
@@ -118,8 +120,8 @@ var HOSTS=[[/kobo\./i,'kobo'],[/books\.rakuten\.co\.jp\/(e-book\/kobo|rk)\//i,'k
   [/^https?:\/\/manga\.line\.me\//i,'linemanga'],[/^https?:\/\/([\w-]+\.)*piccoma\.com\//i,'piccoma'],[/^https?:\/\/([\w-]+\.)*mechacomic\.jp\//i,'mechacomic'],[/^https?:\/\/comic\.k-manga\.jp\//i,'kmanga'],
   [/^https?:\/\/([\w-]+\.)*papy\.co\.jp\//i,'renta'],[/^https?:\/\/([\w-]+\.)*unext\.jp\//i,'unext'],[/^https?:\/\/dbook\.docomo\.ne\.jp\//i,'dbook'],[/^https?:\/\/bookpass\.auone\.jp\//i,'bookpass'],
   [/^https?:\/\/([\w-]+\.)*(k-kinoppy\.jp|kinokuniya\.co\.jp\/f\/dsg-08-EK)/i,'kinoppy'],[/^https?:\/\/([\w-]+\.)*dokusho-ojikan\.jp\//i,'ameba'],[/^https?:\/\/([\w-]+\.)*shonenjumpplus\.com\//i,'jumpplus'],[/^https?:\/\/pocket\.shonenmagazine\.com\//i,'magapoke'],
-  [/^https?:\/\/([\w-]+\.)*syosetu\.com\//i,'narou'],[/^https?:\/\/([\w-]+\.)*kakuyomu\.jp\//i,'kakuyomu'],[/^https?:\/\/([\w-]+\.)*syosetu\.org\//i,'hameln'],[/^https?:\/\/([\w-]+\.)*pixiv\.net\//i,'pixiv'],
-  [/^https?:\/\/([\w-]+\.)*mangazenkan\.com\//i,'mangazenkan'],[/^https?:\/\/([\w-]+\.)*dlsite\.com\//i,'dlsite'],
+  [/^https?:\/\/([\w-]+\.)*syosetu\.com\//i,'narou'],[/^https?:\/\/([\w-]+\.)*kakuyomu\.jp\//i,'kakuyomu'],[/^https?:\/\/([\w-]+\.)*syosetu\.org\//i,'hameln'],[/^https?:\/\/comic\.pixiv\.net\//i,'pixivcomic'],[/^https?:\/\/([\w-]+\.)*pixiv\.net\//i,'pixiv'],
+  [/^https?:\/\/([\w-]+\.)*mangazenkan\.com\//i,'mangazenkan'],[/^https?:\/\/([\w-]+\.)*dlsite\.com\//i,'dlsite'],[/^https?:\/\/([\w-]+\.)*yodobashi\.com\//i,'yodobashi'],
   [/amazon\./i,'kindle']];
 // 前は「その他」になっていた本も、新しく見分けられるようになったサービスにする(自分で選んだものはそのまま)
 books.forEach(function(b){if(b&&b.store==='other'&&!b.manual&&b.url)b.store=storeOf(b)});
@@ -311,8 +313,8 @@ function usedStores(){
 var TOP_MAX=7;
 // サービスのジャンルごとのまとまり(対応サービス一覧と同じ分け方)。「本の開き方」「読み込むサービス選択」で使う。ここにないサービスは「そのほか」に入る
 var UGRP=[
-  ['電子書籍ストア',['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','booklive','gplay','dbook','mangazenkan','dlsite']],
-  ['マンガ',['piccoma','linemanga']],
+  ['電子書籍ストア',['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','booklive','gplay','dbook','mangazenkan','dlsite','yodobashi']],
+  ['マンガ',['piccoma','linemanga','pixivcomic']],
   ['出版社のマンガアプリ',['jumpplus']],
   ['Web小説・イラスト',['narou','kakuyomu','hameln','pixiv']]
 ];
@@ -483,6 +485,18 @@ var APPS={
     ios:'https://apps.apple.com/jp/app/id337248563',
     pkg:'jp.pxv.android',
     def:'web'
+  },
+  pixivcomic:{
+    name:'pixivコミック',
+    ios:'https://apps.apple.com/jp/app/id975414811',
+    pkg:'jp.pxv.android.manga',
+    def:'web'
+  },
+  // ヨドバシの電子書籍は、専用アプリ Doly でしか読めない。決めていなければアプリを起動にする(起動できるリンクは公開されていないので、App Store・Google Play のページの 開く で起動)
+  yodobashi:{
+    name:'Doly',
+    ios:'https://apps.apple.com/jp/app/id963714665',
+    pkg:'com.yodobashi.doly'
   }
 };
 // 「本の開き方」に出すサービス:アプリがあるサービス(APPS)と、まとめて取り込めるサービス(アプリがないものは「ブラウザで読む」だけ)
