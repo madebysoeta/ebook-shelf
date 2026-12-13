@@ -391,6 +391,9 @@ html.popopen body *{pointer-events:none}
 html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #toast *,html.popopen dialog,html.popopen dialog *{pointer-events:auto}
 /* 本の開き方:サービス名と、2つから選ぶボタン(中身はラジオボタン。選んだほうを塗る)。
    名前の幅は一番長い「少年ジャンプ＋」(7文字)に合わせ、ボタンの位置をそろえる。412px 幅のスマホでも名前とボタンが1行に入る大きさにする */
+.mohelpd{background:none;border:0;border-radius:0;padding:0;margin:2px 0 0}
+.mohelpd summary{font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;padding:4px 0;width:max-content}
+.mohelpd[open] summary{margin-bottom:4px}
 .mohelp{margin:0;padding-left:1.2em}
 .mohelp li{margin:2px 0}
 #moq{margin-top:10px}
