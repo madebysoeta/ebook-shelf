@@ -94,11 +94,8 @@ input[type=search],input[type=text],textarea,select{
   position:relative
 }
 .menu button:hover{background:var(--line)}
-/* ストアの本棚(前は購入一覧)のメニュー:ストアのページへのリンク */
 .menu a{padding:8px 12px;border-radius:6px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .menu a:hover{background:var(--line)}
-.lsg{display:flex;flex-direction:column}
-#lsMenu .mogh{padding:6px 12px 4px}
 .menu .mnote{margin:0;padding:8px 12px;max-width:260px;color:var(--mute);font-size:13px;white-space:normal}
 /* 読み込むサービス選択:サービスのチェックと「ログインする」を1行に */
 .usrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -107,6 +104,8 @@ input[type=search],input[type=text],textarea,select{
 #us_l{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;max-height:min(372px,60vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:0 10px 10px}
 .usgh{position:sticky;top:0;z-index:1;margin:0 0 6px;padding:8px 0 4px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
 .usgl{display:flex;flex-direction:column;gap:8px}
+/* いちばん上の 選択中(オンにしたサービス) */
+.uson .usgh{color:var(--ink)}
 /* 「ログイン中のサービスをオンにする」と、確かめた結果(サービスの横の「ログイン中」「未ログイン」) */
 .usauto{margin:0 0 12px}
 #us_st{margin:6px 0 0;font-size:13px}
@@ -400,12 +399,14 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 .mog{display:flex;flex-direction:column;gap:8px}
 .mogh{position:sticky;top:0;z-index:1;margin:0;padding:4px 0;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
 /* 枠の中をスクロールするとき(capScroll)は、右端に出るスクロールバーがボタンに重ならないよう、右に余白をあける */
-.mobl.scr,#lsMenu.scr{padding-right:14px}
+.mobl.scr{padding-right:14px}
 /* 7つより多いときの枠の中のスクロール(capScroll)が、端まで来ても画面全体をスクロールしないように */
-.mobl,#lsMenu{overscroll-behavior:contain}
+.mobl{overscroll-behavior:contain}
 /* サービス名の欄は同じ幅(狭い画面ではそろって縮み、長い名前は折り返す)。ボタンは縮めない */
 .morow{display:flex;align-items:center;gap:8px}
 .mon{flex:0 1 9em;min-width:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+/* サービス名は押せる(そのサービスを開く)。ボタンの枠は出さず、下線で押せると分かるようにする */
+button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-size:13px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
 .morow .mopt{flex:none}
 /* 狭い画面で「コミックシーモア」が1行に収まるよう、文字の間とボタンの左右を少し詰める */
 .morow .mon{letter-spacing:0}
@@ -854,13 +855,13 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 /* 見出し〜タブの間(UIガイドライン 1・2):
    ・上下の間は、まとまり(見出し/取り込み・お知らせ/同期・追加・取り込み/検索〜タブ)の中は 8px、まとまりの間は 16px
    ・主なボタンと検索欄は高さ 40px、小さいボタン(? ・お知らせの中)は 32px にそろえる */
-#bmbar,#updbar,#lsbar,#manage{margin-bottom:16px}
+#bmbar,#updbar,#manage{margin-bottom:16px}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-top:8px;margin-top:-8px;margin-bottom:16px}
 .stick .tabrow{margin-bottom:0}
-#bmOpen,#lsBtn,#dupChk,#upd,#updSet,#updStop,#tools .btn{min-height:40px;padding-top:7px;padding-bottom:7px;line-height:24px}
+#bmOpen,#dupChk,#upd,#updSet,#updStop,#tools .btn{min-height:40px;padding-top:7px;padding-bottom:7px;line-height:24px}
 #q{height:40px;padding-top:0;padding-bottom:0}
 #helpBtn,.extnag .btn{min-height:32px;padding:5px 12px;line-height:20px;font-size:13px}
 /* 検索欄は左から(PC の幅のとき)。並べ替え〜? は右にそろえる */

@@ -307,7 +307,7 @@ function usedStores(){
   books.forEach(function(b){m[b.store]=1});
   return Object.keys(NAMES).filter(function(k){return m[k]})
 }
-// 「本の開き方」「ストアの本棚」に、スクロールせずに見えるサービスの数
+// 「本の開き方」に、スクロールせずに見えるサービスの数
 var TOP_MAX=7;
 // サービスのジャンルごとのまとまり(対応サービス一覧と同じ分け方)。「本の開き方」「読み込むサービス選択」で使う。ここにないサービスは「そのほか」に入る
 var UGRP=[

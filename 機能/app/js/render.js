@@ -201,6 +201,11 @@ var LISTS={
   narou:[['ブックマーク','https://syosetu.com/favnovelmain/list/']],kakuyomu:[['フォロー中の小説','https://kakuyomu.jp/my/antenna/works/all']],hameln:[['お気に入り','https://syosetu.org/?mode=favo']],pixiv:[['ブックマーク','https://www.pixiv.net/bookmark.php']],
   mangazenkan:[['電子書籍本棚','https://www.mangazenkan.com/mypage/mybooks/']],dlsite:[['ライブラリ(DLsite Play)','https://play.dlsite.com/'],['購入履歴','https://www.dlsite.com/home/mypage/userbuy']]
 };
+// スマホの 本の開き方 でサービス名を押したときに開く、そのサービスのマイ本棚(Kindle はブラウザ版のライブラリ。ほかは LISTS の最初)
+function myShelf(k){
+  if(k==='kindle')return LISTS.kindle[1][1];
+  return LISTS[k]?LISTS[k][0][1]:''
+}
 // 購入済み一覧ページ x([名前, URL])の表示名(「楽天Koboのマイライブラリ」など)
 function listName(k,x){return /ブラウザ版/.test(x[0])?x[0].replace('のライブラリ',''):NAMES[k]+'の'+x[0]}
 // ブックマークで購入済み一覧をまとめて読み取れるサービス

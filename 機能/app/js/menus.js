@@ -53,7 +53,8 @@ if(MOBILE){
     byGenre(ks).forEach(function(gr){
       var sec=el('div','mog');sec.appendChild(el('p','mogh',gr[0]));ml.appendChild(sec);
       gr[1].forEach(function(k){
-        var row=el('div','morow'),nm=el('span','mon',NAMES[k]);nm.id='mo_'+k;row.appendChild(nm);
+        var row=el('div','morow'),nm=el('button','mon',NAMES[k]);nm.type='button';nm.id='mo_'+k;row.appendChild(nm);
+        nm.title=NAMES[k]+'を開く';nm.onclick=function(){moGo(k)};
         var g=el('div','mopt');g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby','mo_'+k);
         rows.push(row);
         if(!APPS[k]){
@@ -87,6 +88,18 @@ if(MOBILE){
     $('#moq').value='';$('#mo_none').hidden=true;
     capScroll(ml,rows)
   };
+  // サービス名を押したとき:アプリを起動にしていればアプリを起動、ブラウザで読むにしていれば、そのサービスのマイ本棚(購入済み一覧)を開く
+  var moGo=function(k){
+    if(mMode(k)==='app'&&APPS[k]){
+      var al=appLink(k),an=APPS[k].name,sn=ANDROID?'Google Play':'App Store';
+      if(/^https?:/i.test(al.href))window.open(al.href,'_blank','noopener');else location.href=al.href;
+      if(al.direct)toast(an+'アプリを起動します。開かないときは、アプリを '+sn+' から入れてください。',null,[sn,al.store]);
+      else toast(an+'アプリの '+sn+' のページを開きます。開く を押すとアプリが起動します。');
+      return
+    }
+    var u=myShelf(k);
+    if(u)window.open(u,'_blank','noopener');else toast(NAMES[k]+'のマイ本棚のページは登録されていません。')
+  };
   drawMob();
   $('#manage').addEventListener('toggle',function(){if(this.open)drawMob()});
   sm.addEventListener('click',drawMob);
@@ -102,7 +115,7 @@ if(MOBILE){
 }
 // 使い方(? ボタン)
 function helpMenu(open){$('#helpBox').hidden=!open;$('#helpBtn').setAttribute('aria-expanded',String(open))}
-function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false);lsMenu(false)}
+function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false)}
 $('#helpBtn').onclick=function(e){e.stopPropagation();var o=$('#helpBox').hidden;closeMenus();helpMenu(o)};
 autoClose('#helpBox','#helpBtn',helpMenu);
 // 表示の切り替え:表紙を並べる(grid。大きさは小・中・大) / リスト(list)。ボタンを押すとメニューから選ぶ
@@ -372,43 +385,3 @@ if(MOBILE)(function(){
   document.addEventListener('touchend',onEnd,{passive:true});
   document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
-
-// 「ストアの本棚 ▾」(前は「購入一覧 ▾」):各ストアの購入済み一覧ページを開くメニュー(前は「購入一覧」タブ)。
-// 本棚に本があるサービスだけ、本の多い順に出す(topStores)。7つより多いときは、残りはメニューの中のスクロールで見せる(capScroll)
-function lsStores(){return topStores(Object.keys(NAMES).filter(function(k){return LISTS[k]}))}
-function lsMenu(open){
-  var m=$('#lsMenu');
-  if(open){
-    var ss=lsStores();
-    m.replaceChildren();
-    if(!ss.length)m.appendChild(el('p','mnote','本棚にまだ本がありません。本を取り込むと、そのサービスの購入済み一覧がここに出ます。'));
-    var firsts=[];
-    // 「読み込むサービス選択」と同じく、ジャンルごとに分けて出す
-    byGenre(ss).forEach(function(g){
-      var box=el('div','lsg');box.setAttribute('role','group');box.setAttribute('aria-label',g[0]);
-      var h=el('p','mogh',g[0]);h.setAttribute('aria-hidden','true');box.appendChild(h);
-      g[1].forEach(function(k){
-        LISTS[k].forEach(function(x,i){
-          var a=el('a','',listName(k,x)+' ↗');if(!i)firsts.push(a);
-          a.href=x[1];a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('role','menuitem');
-          a.onclick=function(){lsMenu(false)};
-          box.appendChild(a)
-        })
-      });
-      m.appendChild(box)
-    })
-  }
-  m.hidden=!open;$('#lsBtn').setAttribute('aria-expanded',String(open));
-  if(open)capScroll(m,firsts)
-}
-$('#lsBtn').onclick=function(e){e.stopPropagation();var o=$('#lsMenu').hidden;closeMenus();lsMenu(o);if(o){var f=$('#lsMenu a');if(f)f.focus()}};
-autoClose('#lsMenu','#lsBtn',lsMenu);
-// メニューのボタンを、見えているほうのバー(拡張機能の「読み込む」か、ブックマークの「取り込む」)に置く。
-// どちらも出ない Android・読み込みの判定の前は、専用のバー
-function placeLs(){
-  var w=$('#lsMw'),u=$('#updbar'),b=$('#bmbar'),l=$('#lsbar');
-  if(!u.hidden){u.insertBefore(w,$('#updStop'));l.hidden=true}
-  else if(!b.hidden){b.insertBefore(w,$('#bmOpen').nextSibling);l.hidden=true}
-  else{l.appendChild(w);l.hidden=false}
-}
-placeLs();

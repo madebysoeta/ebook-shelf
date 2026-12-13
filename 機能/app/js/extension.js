@@ -36,7 +36,6 @@ window.addEventListener('message',function(e){
     $('#updbar').hidden=false;
     $('#bmbar').hidden=true;
     $('#extnag').hidden=true;
-    placeLs();
     if(was&&!books.length)render()
   }
   if(e.data.type==='result')updDone(e.data.results||{},e.data.error||'');
@@ -89,15 +88,9 @@ function openUs(then){
     def=cur||usedStores().filter(function(k){return UPD.indexOf(k)>-1}),
     box=$('#us_l');
   box.replaceChildren();
-  // ジャンルごと(byGenre)に見出しと、サービスの行を入れる箱(usg)を作る
-  byGenre(UPD).forEach(function(g){
-    var sec=el('div','usg');
-    sec.appendChild(el('p','usgh',g[0]));
-    var gl=el('div','usgl');
-    sec.appendChild(gl);
-    box.appendChild(sec);
-    g[1].forEach(function(k){usRow(gl,k,def)});
-  });
+  // サービスの行を作っておき、usSort で 選択中 と ジャンルごと(byGenre)の箱に分けて入れる
+  usRows={};
+  UPD.forEach(function(k){usRows[k]=usRow(k,def)});
   usSort();
   $('#us_err').textContent='';$('#us_ok').textContent=then?'保存して読み込む':'保存';
   if(!usChk)usSt('');
@@ -105,8 +98,9 @@ function openUs(then){
   $('#us').showModal();
   box.scrollTop=0
 }
-// サービスの1行(チェックとサービス名・本棚にある冊数、「ログイン ↗」)を box に足す
-function usRow(box,k,def){
+// サービスの1行(チェックとサービス名・本棚にある冊数、「ログイン ↗」)を作って返す
+var usRows={};
+function usRow(k,def){
   var lb=el('label','');
   lb.style.cssText='display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0';
   var c=document.createElement('input');
@@ -123,14 +117,21 @@ function usRow(box,k,def){
     a.setAttribute('aria-label',NAMES[k]+'にログインする(新しいタブで開く)');
     row.appendChild(a)
   }
-  box.appendChild(row);
+  return row
 }
-// ジャンルごとに、オンにしたサービスを上に並べる(オン・オフそれぞれの中は UPD の順)。開いたときと「ログイン中のサービスをオンにする」のあとだけ並べ直す
-// (チェックを押したその場では動かさない。押した行が動くと、続けて押しにくいため)
+// オンにしたサービスは、いちばん上の 選択中 にまとめ、それ以外はジャンルごと(byGenre)に分ける(どちらも中は UPD の順)。
+// 開いたときと「ログイン中のサービスをオンにする」のあとだけ並べ直す(チェックを押したその場では動かさない。押した行が動くと、続けて押しにくいため)
 function usSort(){
-  [].forEach.call($('#us_l').querySelectorAll('.usgl'),function(box){
-    var rows=[].slice.call(box.children);
-    rows.filter(function(r){return r.querySelector('input').checked}).concat(rows.filter(function(r){return !r.querySelector('input').checked})).forEach(function(r){box.appendChild(r)})
+  var box=$('#us_l'),on=UPD.filter(function(k){return usRows[k].querySelector('input').checked}),
+    off=UPD.filter(function(k){return on.indexOf(k)<0});
+  box.replaceChildren();
+  (on.length?[['選択中',on]]:[]).concat(byGenre(off)).forEach(function(g,i){
+    var sec=el('div','usg'+(i===0&&on.length?' uson':''));
+    sec.appendChild(el('p','usgh',g[0]));
+    var gl=el('div','usgl');
+    g[1].forEach(function(k){gl.appendChild(usRows[k])});
+    sec.appendChild(gl);
+    box.appendChild(sec)
   })
 }
 // 「ログイン中のサービスをオンにする」(拡張機能 1.11.0 から):拡張機能が、各サービスの購入済み一覧ページを
