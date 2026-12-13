@@ -1,7 +1,7 @@
 // 編集画面など:フォルダ・紙書籍・本の編集、選んだものをまとめて編集・ゴミ箱に入れる、本の手動追加、表紙画像
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は ebook-shelf.html の <script> の順)
 
-var fd=$('#fd'),fdId='',fdRm=false;
+var fd=$('#fd'),fdId='',fdRm=false,fdPick='';
 // 紙書籍の追加:サービスは「紙書籍」(リンクなし)。開いているフォルダの中に入れ、ブックマークタブならブックマークする
 var pd=$('#pd'),pdFolder='',pdFav=false;
 function openPd(fid,fav){
@@ -30,7 +30,7 @@ $('#p_ok').onclick=function(){
   var f=$('#p_i').files[0];if(f)fit(f,fin);else fin('');
 };
 function openFd(id,parent,fav){
-  fdId=id||'';fdRm=false;
+  fdId=id||'';fdRm=false;fdPick='';
   // ブックマーク:作るときは、ブックマークタブで作ったらはじめから入れておく
   $('#f_fav').checked=id?!!fdata[id].fav:!!fav;
   $('#fd_title').textContent=id?'フォルダの編集':'空のフォルダを作成';
@@ -41,6 +41,7 @@ function openFd(id,parent,fav){
   sl.value=id?(fdata[id].parent||''):(parent||'');
   $('#f_i').value='';$('#f_err').textContent='';$('#f_rm').hidden=!(id&&fdata[id].img);
   $('#f_del').hidden=!id;
+  drawPick();
   fd.showModal();
 }
 // フォルダをゴミ箱に入れる:1回押すと、中のフォルダ・本ごとゴミ箱へ(お知らせの「元に戻す」で戻せる)
@@ -52,7 +53,29 @@ $('#f_del').onclick=function(){
 };
 $('#fedit').onclick=function(){openFd(folder)};
 $('#f_x').onclick=function(){fd.close()};
-$('#f_rm').onclick=function(){fdRm=true;this.hidden=true};
+// 中の本(中のフォルダの本も)の表紙から、フォルダの表紙を選ぶ。同じ表紙は1つにまとめ、多すぎるときは先頭の60冊分。
+// 押すと選んだ印が付き、保存で表紙になる(ファイルを選んだときは、そちらが優先)
+function drawPick(){
+  var box=$('#f_pk'),seen={},cur=fdId&&fdata[fdId]?fdata[fdId].img:'';
+  box.replaceChildren();
+  var bs=fdId?sorted(treeBooks(fdId)).filter(function(b){if(!b.img||seen[b.img])return false;seen[b.img]=1;return true}).slice(0,60):[];
+  $('#f_pkw').hidden=!bs.length;
+  bs.forEach(function(b){
+    var t=el('button','fpk');t.type='button';t.setAttribute('role','radio');
+    t.setAttribute('aria-label',b.title+' の表紙にする');t.title=b.title;
+    var im=document.createElement('img');im.alt='';im.loading='lazy';im.src=b.img;t.appendChild(im);
+    var on=fdPick?fdPick===b.img:cur===b.img;
+    t.setAttribute('aria-checked',String(on));
+    t.onclick=function(){
+      fdPick=b.img;fdRm=false;$('#f_i').value='';$('#f_rm').hidden=false;
+      [].forEach.call(box.children,function(x){x.setAttribute('aria-checked',String(x===t))})
+    };
+    box.appendChild(t)
+  })
+}
+$('#f_rm').onclick=function(){fdRm=true;fdPick='';this.hidden=true;[].forEach.call($('#f_pk').children,function(x){x.setAttribute('aria-checked','false')})};
+// ファイルを選んだら、中の本の表紙の選択は外す
+$('#f_i').addEventListener('change',function(){if(this.files[0]){fdPick='';[].forEach.call($('#f_pk').children,function(x){x.setAttribute('aria-checked','false')})}});
 $('#f_ok').onclick=function(){
   var nv=$('#f_n').value.trim();if(!nv){$('#f_err').textContent='フォルダ名を入力してください。';return}
   var f=$('#f_i').files[0],par=$('#f_p').value;
@@ -69,7 +92,7 @@ $('#f_ok').onclick=function(){
     }
     save();fd.close();render();
   }
-  if(f)fit(f,fin);else fin('');
+  if(f)fit(f,fin);else fin(fdPick);
 };
 $('#selBtn').onclick=function(){selMode=!selMode;sel={};selF={};selT={};render()};
 function selIds(){return Object.keys(sel)}
