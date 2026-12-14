@@ -518,7 +518,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 #cd{width:min(340px,88vw);text-align:center}
-#bmd{width:min(500px,92vw)}
+/* 取り込みの くわしく の中の、ブックマークの作り方とストアのリンク */
+.bmd{margin:4px 0 10px}
 #bmd_ls{display:flex;flex-wrap:wrap;gap:6px}
 #bmd_ls .btn{padding:5px 10px;font-size:13px;text-decoration:none}
 #cd .row{justify-content:center}
@@ -878,6 +879,8 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .ql{font-size:12px;line-height:1.2;white-space:nowrap}
 /* 狭い画面(スマホ):5つが1行に入るよう、幅を等分して名前を少し小さく(はみ出してもスクロールバーは出さない) */
 .qa{scrollbar-width:none}
+/* ストアから本を読み込む の行に置いたとき(拡張機能があるとき) */
+.qa.inbar{margin:0 0 0 8px}
 @media(max-width:600px){
   .qa{gap:2px}
   .qb{flex:1 1 0;min-width:0}
@@ -895,11 +898,13 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 html.touch .pconly,html:not(.touch) .mobonly{display:none}
 /* 対応サービス(丸いボタン):ジャンルごと。1行にサービス名と ログイン ↗。枠の中をスクロール(ジャンルの見出しは上に残る) */
 .svcl{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-height:min(460px,60vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
-.lsg{display:flex;flex-direction:column;gap:6px}
-.lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px}
+/* 広い画面では、スマホの1行と同じくらいの幅の列に分けて並べる(枠いっぱいに使う) */
+.lsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 28px}
+.lsg .mogh{grid-column:1/-1}
+.lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .lsn{font-size:14px;color:var(--ink)}
 .lsc{font-size:12px;color:var(--mute);margin-left:4px}
-.lsrow a.btn{flex:none;padding:3px 10px;font-size:13px;border-radius:8px;text-decoration:none}
+.lsrow a.btn{flex:none;min-width:104px;padding:5px 14px;font-size:13px;border-radius:8px;text-decoration:none;text-align:center}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */

@@ -531,16 +531,20 @@ function mobStores(){
 var MKEY='ebookshelf:mopen';
 function mOpen(){try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return {}}}
 // PC でアプリで開けるのは、PC 版のアプリがあるサービスだけ(PCAPPS)。初めはブラウザで読む。
-// href:起動のリンク(Kindle for PC。本を直接開くリンクは効かない)。ないもの(Doly)は、タイトルをコピーしてアプリで開くよう知らせる。dl:アプリを入れるページ
+// href:起動のリンク(Kindle for PC は kindle:。本を直接開くリンクは効かない)。ないものは、タイトルをコピーしてアプリで開くよう知らせる。dl:アプリを入れるページ。
+// Doly(Windows 版)は起動のリンクを登録しないので、電子本棚の登録ファイル(setup。doly: で Doly を起動する。最初に1回開く)で登録して doly: で起動する
 var KPC='kindle://home/?action=refresh',
-  PCAPPS={kindle:{name:'Kindle for PC',href:KPC},yodobashi:{name:'Doly',dl:'https://doly.jp/'}};
+  PCAPPS={kindle:{name:'Kindle for PC',href:KPC},yodobashi:{name:'Doly',href:'doly:',dl:'https://doly.jp/',setup:'機能/doly/doly-link.reg'}};
+// 起動したときのお知らせ(c:タイトルをコピーしたときの一言)。登録が要るアプリは、起動しないときのために登録ファイルのボタンを付ける
+function pcToast(pa,c){
+  if(pa.href)toast(pa.name+'を起動します。'+c+(pa.setup?'起動しないときは、最初に1回だけ、登録ファイルを開いて '+pa.name+' を起動できるようにしてください。':''),null,pa.setup?['登録ファイル',pa.setup]:null);
+  else toast(pa.name+'を開いて読んでください(起動用のリンクがないため)。'+c+'開いていないときは、パソコン版の '+pa.name+' を入れてください。',null,pa.dl?[pa.name+'を入れる',pa.dl]:null)
+}
 function appOk(st){return MOBILE?!!APPS[st]:!!PCAPPS[st]}
 // PC 版のアプリで開く(pa:PCAPPS の1つ。t:コピーした本のタイトル)
 function pcOpen(pa,t){
   if(pa.href)location.href=pa.href;
-  var c=t?'タイトルをコピーしたので、アプリの検索欄に貼り付けられます。':'';
-  if(pa.href)toast(pa.name+'を起動します。'+c);
-  else toast(pa.name+'を開いて読んでください(起動用のリンクがないため)。'+c+'開いていないときは、パソコン版の '+pa.name+' を入れてください。',null,pa.dl?[pa.name+'を入れる',pa.dl]:null)
+  pcToast(pa,t?'タイトルをコピーしたので、アプリの検索欄に貼り付けられます。':'')
 }
 function mMode(st){var a=APPS[st],v=mOpen()[st];return !appOk(st)?'web':v==='app'||v==='web'?v:MOBILE?(a.def||'app'):'web'}
 function mApp(b){return !!(APPS[b.store]&&(b.asin||b.url)&&mMode(b.store)==='app')}

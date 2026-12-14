@@ -46,6 +46,12 @@ function manOpen(p){
   e.stopPropagation();
   manOpen(b.getAttribute('aria-expanded')==='true'?'':b.dataset.p)
 }});
+// 拡張機能があれば(ストアから本を読み込む の行が出ていれば)、丸いボタンをその行の ⚙ の右に置く。なければ専用の行
+function placeQa(){
+  var q=$('#qa'),u=$('#updbar');
+  if(!u.hidden){if(q.parentNode!==u)u.insertBefore(q,$('#updStop'));q.classList.add('inbar')}
+}
+placeQa();
 $('#manX').onclick=function(){var p=document.querySelector('.qb[aria-expanded=true]');manOpen('');if(p)p.focus()};
 // 本の開き方(スマホ・タブレットも PC も)。PC でアプリで開けるのは、PC 版のアプリがある Kindle・ヨドバシ(PCAPPS・appOk)
 var ml=$('#mobl'),drawMob,moGo;

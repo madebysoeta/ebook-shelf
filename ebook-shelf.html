@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214b">
-<script src="機能/app/js/head.js?v=20261214b"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214c">
+<script src="機能/app/js/head.js?v=20261214c"></script>
 </head>
 <body>
 <main>
@@ -44,7 +44,7 @@
     </div>
   </div>
 
-  <!-- 拡張機能がないとき:ブックマークでストアから取り込む -->
+  <!-- 前の、拡張機能がないときの ストアから本を取り込む ボタン。今はどの端末でも出さない(取り込みは丸いボタンの 取り込み から。案内の画面のボタンが押す) -->
   <div class="bar" id="bmbar" hidden>
     <button class="btn" id="bmOpen" type="button">↻ ストアから本を取り込む</button>
   </div>
@@ -62,12 +62,12 @@
     <div id="updres" style="flex-basis:100%;display:flex;flex-direction:column;gap:6px" hidden></div>
   </div>
 
-  <!-- 本の開き方・同期・追加・取り込み・対応サービスは、丸いボタンで開く(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
-  <div class="qa" id="qa" role="group" aria-label="本の開き方・同期・追加・取り込み・対応サービス">
+  <!-- 取り込み・本の開き方・同期・追加・対応サービスは、丸いボタンで開く(拡張機能があれば、ストアから本を読み込む の隣に置く。機能/app/js/menus.js の placeQa)(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
+  <div class="qa" id="qa" role="group" aria-label="取り込み・本の開き方・同期・追加・対応サービス">
+    <button class="qb" type="button" data-p="imp" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="ql">取り込み</span></button>
     <button class="qb" type="button" data-p="mob" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ql">本の開き方</span></button>
     <button class="qb" type="button" data-p="bak" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span><span class="ql">同期</span></button>
     <button class="qb" type="button" data-p="add" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ql">追加</span></button>
-    <button class="qb" type="button" data-p="imp" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="ql">取り込み</span></button>
     <button class="qb" type="button" data-p="svc" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="ql">対応サービス</span></button>
   </div>
   <div id="manage" class="manp" role="region" aria-labelledby="manT" hidden>
@@ -88,9 +88,17 @@
       <summary>ブックマークで取り込む(全ページまとめて)</summary>
       <p class="a">下のコードをブックマークに保存し、各ストアの購入済み一覧で押すと、全ページ分の本を取り込めます。</p>
       <!-- くわしい説明は閉じておく(ドキュメント/UIガイドライン.md 1) -->
-      <details class="bk more">
+      <details class="bk more" id="bmMore">
         <summary>くわしく</summary>
-        <p class="a">下のコードをブックマークのURL欄に保存し、Kindleのコンテンツと端末の管理・ブラウザ版Kindleのライブラリ・楽天Koboのマイライブラリ・DMMブックスの本棚・hontoのMy本棚で押すと、全ページ分の本を著者・表紙付きで読み取り、電子本棚が開いて本棚に追加されます(小説家になろうのブックマーク・カクヨムのフォロー中の小説・ハーメルンのお気に入り・pixiv のブックマーク(小説と漫画)・ブックライブのMy本棚・Google Play ブックスのライブラリ・dブックの購入した本・漫画全巻ドットコムの電子書籍本棚・DLsite Play のライブラリ(マンガとノベルだけ)・pixivコミックの本棚・ヨドバシ・ドット・コムのご注文履歴(電子書籍だけ)・ebookjapan の本棚(表紙を押すと本が読めます)で押すと、登録した作品をまとめて読み取ります。本の商品ページで押すと、その1冊。電子本棚をファイルで開いているときは、読み取った内容がコピーされるので、下の枠に貼り付けます)。以前のコードを保存済みなら、新しいコードに置き換えてください。作り方は、上の ↻ ストアから本を取り込む ボタンでも案内しています。</p>
+        <!-- 取り込み用のブックマークの作り方(端末ごとの手順。機能/app/js/bookmarklet.js)と、各ストアの購入済み一覧へのリンク(前はタブレットなどで ストアから本を取り込む を押すと出た画面) -->
+        <div class="bmd" id="bmd">
+          <p class="a" style="margin:0 0 4px"><b>① 最初に1回:取り込み用のブックマークを作る</b></p>
+          <ol id="bmd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
+          <div class="row" style="margin-top:6px"><a class="btn" id="bmd_drag" href="#">📚 電子本棚に取り込む</a><button class="btn ghost" id="bmd_cp" type="button">コードをコピー</button></div>
+          <p class="a" style="margin:14px 0 4px"><b>② ストアの購入済み一覧を開いて、ブックマークを押す</b></p>
+          <div id="bmd_ls"></div>
+          <p class="a" style="margin:10px 0 0">全ページ分を読み取ると電子本棚が開き、まだない本が追加されます(ストアにログインしている必要があります)。</p>
+        </div>
       </details>
       <textarea id="bm" readonly aria-label="ブックマーク用コード"></textarea>
       <button class="btn ghost" id="bmCopy" type="button" style="margin-top:8px">コードをコピー</button>
@@ -366,16 +374,6 @@
   </div>
 </dialog>
 <!-- ストアから本を取り込む(ブックマーク)の使い方 -->
-<dialog id="bmd" aria-label="ストアから本を取り込む">
-  <p class="t" style="margin:0 0 6px">ストアから本を取り込む</p>
-  <p class="a" style="margin:0 0 4px"><b>① 最初に1回:取り込み用のブックマークを作る</b></p>
-  <ol id="bmd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
-  <div class="row" style="margin-top:6px"><a class="btn" id="bmd_drag" href="#">📚 電子本棚に取り込む</a><button class="btn ghost" id="bmd_cp" type="button">コードをコピー</button></div>
-  <p class="a" style="margin:14px 0 4px"><b>② ストアの購入済み一覧を開いて、ブックマークを押す</b></p>
-  <div id="bmd_ls"></div>
-  <p class="a" style="margin:10px 0 0">全ページ分を読み取ると電子本棚が開き、まだない本が追加されます(ストアにログインしている必要があります)。</p>
-  <div class="row"><button class="btn ghost" id="bmd_x" type="button">閉じる</button></div>
-</dialog>
 <!-- 拡張機能の入れ方(機能/app/js/extension.js が、ブラウザと本棚の開き方に合わせて手順を書く) -->
 <dialog id="extd" aria-label="拡張機能の入れ方">
   <p class="t" style="margin:0 0 6px">拡張機能 電子本棚 更新 の入れ方</p>
@@ -433,17 +431,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261214b"></script>
-<script src="機能/app/js/render.js?v=20261214b"></script>
-<script src="機能/app/js/tabs.js?v=20261214b"></script>
-<script src="機能/app/js/menus.js?v=20261214b"></script>
-<script src="機能/app/js/dnd.js?v=20261214b"></script>
-<script src="機能/app/js/dialogs.js?v=20261214b"></script>
-<script src="機能/app/js/import.js?v=20261214b"></script>
-<script src="機能/app/js/copy.js?v=20261214b"></script>
-<script src="機能/app/js/sync.js?v=20261214b"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261214b"></script>
-<script src="機能/app/js/extension.js?v=20261214b"></script>
-<script src="機能/app/js/main.js?v=20261214b"></script>
+<script src="機能/app/js/core.js?v=20261214c"></script>
+<script src="機能/app/js/render.js?v=20261214c"></script>
+<script src="機能/app/js/tabs.js?v=20261214c"></script>
+<script src="機能/app/js/menus.js?v=20261214c"></script>
+<script src="機能/app/js/dnd.js?v=20261214c"></script>
+<script src="機能/app/js/dialogs.js?v=20261214c"></script>
+<script src="機能/app/js/import.js?v=20261214c"></script>
+<script src="機能/app/js/copy.js?v=20261214c"></script>
+<script src="機能/app/js/sync.js?v=20261214c"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261214c"></script>
+<script src="機能/app/js/extension.js?v=20261214c"></script>
+<script src="機能/app/js/main.js?v=20261214c"></script>
 </body>
 </html>
