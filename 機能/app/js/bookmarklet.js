@@ -29,7 +29,7 @@ function ebsBookmarklet(S){
       return
     }
     try{
-      navigator.clipboard.writeText(j).then(function(){alert(o.length+'件の候補をコピーしました')},function(){prompt('コピーしてください',j)})
+      navigator.clipboard.writeText(j).then(function(){alert(o.length+'件の候補をコピーしました。電子本棚の 取り込み の枠に貼り付けてください')},function(){prompt('コピーしてください',j)})
     }catch(e){prompt('コピーしてください',j)}
   }
   function add(t,a,u,au,im,x){
@@ -1331,14 +1331,8 @@ var BMC=(function(){
   var shelf=location.href.split('#')[0].split('?')[0].replace(/'/g,'%27');
   return 'javascript:'+('('+code+")('"+shelf+"')").replace(/%/g,'%25').replace(/\n/g,'%0A');
 })();
-$('#bm').value=BMC;
 // Android(スマホ)の Chrome ではブックマークで取り込めないので、この欄は出さない
 if(ANDROID)$('#bmSec').hidden=true;
-$('#bmCopy').onclick=function(){
-  var t=$('#bm');
-  t.select();
-  try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}
-};
 // ブックマークから渡された本(#ebs-import=z:圧縮してbase64 / j:そのまま)を本棚に追加する
 function b64u(t){
   t=t.replace(/-/g,'+').replace(/_/g,'/');
@@ -1361,9 +1355,9 @@ hashImport();window.addEventListener('hashchange',hashImport);
 // 取り込みの欄の くわしく:ブックマークの作り方(端末ごと)と、各ストアの購入済み一覧へのリンクを出す
 (function(){
   var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  var steps=IOS?['下の コードをコピー を押す','この電子本棚のページのまま、共有ボタン → ブックマークを追加。名前を 📚 電子本棚に取り込む にして保存する(ほかのページを開いているときに追加すると、そのページのブックマークになります)','ブックマークの一覧 → 編集 → いま追加したブックマークを選び、アドレスを全部消して、コピーしたコードを貼り付けて保存する','使うときは、ストアの購入済み一覧で、ブックマークの一覧から 📚 電子本棚に取り込む を押す']
-    :ANDROID?['下の コードをコピー を押す','この電子本棚のページのまま、右上の ⋮ → ☆ でブックマークに追加する','⋮ → ブックマーク → いま追加したブックマークの右の ⋮ → 編集 を開く。名前を ebs 📚電子本棚に取り込む に、URL を(全部消してから)コピーしたコードに置き換えて、← で戻る','使うときは、ストアの購入済み一覧を開き、アドレス欄(画面のいちばん上の、books.rakuten.co.jp… などページのアドレスが書いてある細長い欄。見えないときは、ページを少し下に引っぱると出ます)をタップする。アドレスが選ばれた状態になるので、そのまま ebs と打つ。下に出る候補のうち ☆ 付きの ebs 📚電子本棚に取り込む を押す','※ この端末のブラウザは、ブックマークの一覧から押しても動きません(ブラウザの決まり)。アドレス欄から呼び出すので、打ちやすい ebs を名前の先頭にしています']
-    :['下の 📚 電子本棚に取り込む ボタンを、ブックマークバーにドラッグする(バーが出ていなければ Ctrl+Shift+B)'];
+  var steps=IOS?['下の コードをコピー を押す','この電子本棚のページのまま、共有ボタン → ブックマークを追加。名前を ブックマークで取り込む にして保存する(ほかのページを開いているときに追加すると、そのページのブックマークになります)','ブックマークの一覧 → 編集 → いま追加したブックマークを選び、アドレスを全部消して、コピーしたコードを貼り付けて保存する','使うときは、ストアの購入済み一覧で、ブックマークの一覧から ブックマークで取り込む を押す']
+    :ANDROID?['下の コードをコピー を押す','この電子本棚のページのまま、右上の ⋮ → ☆ でブックマークに追加する','⋮ → ブックマーク → いま追加したブックマークの右の ⋮ → 編集 を開く。名前を ebs ブックマークで取り込む に、URL を(全部消してから)コピーしたコードに置き換えて、← で戻る','使うときは、ストアの購入済み一覧を開き、アドレス欄(画面のいちばん上の、books.rakuten.co.jp… などページのアドレスが書いてある細長い欄。見えないときは、ページを少し下に引っぱると出ます)をタップする。アドレスが選ばれた状態になるので、そのまま ebs と打つ。下に出る候補のうち ☆ 付きの ebs ブックマークで取り込む を押す','※ この端末のブラウザは、ブックマークの一覧から押しても動きません(ブラウザの決まり)。アドレス欄から呼び出すので、打ちやすい ebs を名前の先頭にしています']
+    :['下の ブックマークで取り込む ボタンを、ブックマークバーにドラッグする(バーが出ていなければ Ctrl+Shift+B)'];
   var ol=$('#bmd_steps');steps.forEach(function(t){ol.appendChild(el('li','',t))});
   var PWA=!!navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   if(PWA){
@@ -1375,6 +1369,8 @@ hashImport();window.addEventListener('hashchange',hashImport);
   a.href=BMC;
   a.hidden=MOBILE;
   a.onclick=function(e){e.preventDefault();toast('このボタンは、ブックマークバーにドラッグして使います。')};
+  // コードをコピー はスマホ・タブレット用(手順でブックマークのアドレスに貼り付ける)。パソコンはボタンをドラッグするだけなので出さない
+  $('#bmd_cp').hidden=!(IOS||ANDROID);
   $('#bmd_cp').onclick=function(){copyBtn(this,BMC)};
   // ② のストアの購入済み一覧へのボタン:対応サービスの一覧と同じ形(svcGrid)。1つのサービスに2つ以上のページ(ブラウザ版Kindle・
   // 少年ジャンプ＋の購入済みコミックスなど)があれば行を分ける(トップページは出さない)。同じタブで開く(ホーム画面のアプリでは新しいタブ)。
