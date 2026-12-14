@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214e">
-<script src="機能/app/js/head.js?v=20261214e"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214f">
+<script src="機能/app/js/head.js?v=20261214f"></script>
 </head>
 <body>
 <main>
@@ -103,7 +103,10 @@
       <!-- ブックマークのコードの欄とコピーのボタンは なくした(コードは くわしく の ① のボタンで作る) -->
       <p class="a">登録済みの本(同じサービスで同じタイトルの本も含む)は自動で除かれ、著者・表紙が空の本には補われます。</p>
     </details>
-    <p class="a">各ストアの購入済み一覧ページで全体を選んでコピーし(パソコンは Ctrl+A → Ctrl+C)、下の枠に貼り付けます。ブックマークを押して 候補をコピーしました と出たときも、コピーした内容を下の枠に貼り付けてください。</p>
+    <ul class="a pzh">
+      <li>ブックマークを押して 候補をコピーしました と出たときも、コピーした内容を下の枠に貼り付けてください。</li>
+      <li>各ストアの購入済み一覧ページで全体を選んでコピーし(パソコンは Ctrl+A → Ctrl+C)、下の枠に貼り付けます。</li>
+    </ul>
     <div class="pz" id="pz" contenteditable="true" role="textbox" aria-label="コピーした内容の貼り付け欄"></div>
     <p class="a" id="lstMsg" role="status"></p>
     <div id="cands"></div>
@@ -430,17 +433,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261214e"></script>
-<script src="機能/app/js/render.js?v=20261214e"></script>
-<script src="機能/app/js/tabs.js?v=20261214e"></script>
-<script src="機能/app/js/menus.js?v=20261214e"></script>
-<script src="機能/app/js/dnd.js?v=20261214e"></script>
-<script src="機能/app/js/dialogs.js?v=20261214e"></script>
-<script src="機能/app/js/import.js?v=20261214e"></script>
-<script src="機能/app/js/copy.js?v=20261214e"></script>
-<script src="機能/app/js/sync.js?v=20261214e"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261214e"></script>
-<script src="機能/app/js/extension.js?v=20261214e"></script>
-<script src="機能/app/js/main.js?v=20261214e"></script>
+<script src="機能/app/js/core.js?v=20261214f"></script>
+<script src="機能/app/js/render.js?v=20261214f"></script>
+<script src="機能/app/js/tabs.js?v=20261214f"></script>
+<script src="機能/app/js/menus.js?v=20261214f"></script>
+<script src="機能/app/js/dnd.js?v=20261214f"></script>
+<script src="機能/app/js/dialogs.js?v=20261214f"></script>
+<script src="機能/app/js/import.js?v=20261214f"></script>
+<script src="機能/app/js/copy.js?v=20261214f"></script>
+<script src="機能/app/js/sync.js?v=20261214f"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261214f"></script>
+<script src="機能/app/js/extension.js?v=20261214f"></script>
+<script src="機能/app/js/main.js?v=20261214f"></script>
 </body>
 </html>

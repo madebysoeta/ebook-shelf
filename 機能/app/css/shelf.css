@@ -102,12 +102,15 @@ input[type=search],input[type=text],textarea,select{
 .menu a:hover{background:var(--line)}
 .menu .mnote{margin:0;padding:8px 12px;max-width:260px;color:var(--mute);font-size:13px;white-space:normal}
 /* 読み込むサービス選択:サービスのチェックと「ログインする」を1行に */
-.usrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.usrow .btn{padding:4px 12px;font-size:13px;text-decoration:none;flex:none}
-/* サービスの一覧:ジャンルごとに分け、8サービスほど見える高さにして、残りはスクロールで見る。ジャンルの見出しは上に残す */
-#us_l{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;max-height:min(372px,60vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:0 10px 10px}
+.usrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+/* ログインのボタンは対応サービスの一覧(.lsrow)と同じ形 */
+.usrow .btn{flex:none;min-width:104px;padding:5px 14px;font-size:13px;border-radius:8px;text-decoration:none;text-align:center}
+/* 対応サービスの一覧と同じく、広い画面では画面を広くし、サービスを2〜3列に並べて一覧しやすくする(スマホは1列) */
+dialog#us{width:min(960px,94vw)}
+/* サービスの一覧:ジャンルごとに分け、決まった高さにして、残りはスクロールで見る。ジャンルの見出しは上に残す */
+#us_l{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;max-height:min(520px,60vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:0 10px 10px}
 .usgh{position:sticky;top:0;z-index:1;margin:0 0 6px;padding:8px 0 4px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
-.usgl{display:flex;flex-direction:column;gap:8px}
+.usgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px 28px}
 /* いちばん上の 選択中(オンにしたサービス) */
 .uson .usgh{color:var(--ink)}
 /* 「ログイン中のサービスをオンにする」と、確かめた結果(サービスの横の「ログイン中」「未ログイン」) */
@@ -400,6 +403,9 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 .mohelpd[open] summary{margin-bottom:4px}
 .mohelp{margin:0;padding-left:1.2em}
 .mohelp li{margin:2px 0}
+/* 取り込みの欄の貼り付けの説明(箇条書き) */
+.pzh{margin:0 0 8px;padding-left:1.2em}
+.pzh li{margin:2px 0}
 #moq{margin-top:10px}
 .mobl{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-height:min(460px,60vh);overflow-y:auto;padding-right:6px}
 /* ジャンルごとのまとまり(読み込むサービス選択と同じ分け方)。ジャンルの見出しは、スクロールしても上に残す */
@@ -432,7 +438,8 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
 .mopt label:has(input:disabled){cursor:default}
 /* スマホ:枠の中のスクロールにしたぶん狭くなるので、サービス名(コミックシーモアなど)が1行に収まるよう、右の余白とボタンの左右を詰める */
 @media (max-width:600px){
-  .mobl{padding-right:0}
+  /* 枠の中をスクロールするときのバーが ブラウザで読む に重ならないよう、右に余白をあける */
+  .mobl{padding-right:12px}
   .morow{gap:6px}
   .morow .mopt span{padding:4px 5px}
 }
