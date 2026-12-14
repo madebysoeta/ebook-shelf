@@ -83,9 +83,10 @@ input[type=search],input[type=text],textarea,select{
   flex-direction:column
 }
 .menu.left{left:0;right:auto}
-.menu.help{width:min(340px,86vw);padding:12px 16px;font-size:13px;line-height:1.6;color:var(--ink);cursor:default}
+.menu.help{width:min(400px,90vw);padding:12px 16px;font-size:13px;line-height:1.6;color:var(--ink);cursor:default}
 .menu.help .t{margin:0 0 6px}
-.menu.help ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.menu.help ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.menu.help .hh{margin:10px 0 2px;font-weight:700;font-size:12px;color:var(--mute)}
 .menu button{
   background:none;
   border:0;

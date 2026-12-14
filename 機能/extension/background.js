@@ -63,6 +63,31 @@ async function isOk(s, tabId, url) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// 拡張機能のアイコンを押すと、電子本棚を開く(1.17.0 から)。
+// 本棚のページ(content.js)が開くたびに、そのタブとアドレスを覚えておき、まだ開いていればそのタブに移る。
+// 開いていなければ、最後に開いた本棚のアドレス(なければ GitHub Pages の本棚)を新しいタブで開く
+const SHELF_URL = 'https://setukhk-design.github.io/ebook-shelf/ebook-shelf.html';
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'ebs-here' || !sender.tab) return;
+  const url = String(sender.url || '').split('#')[0];
+  chrome.storage.local.set({ ebsShelf: { tab: sender.tab.id, win: sender.tab.windowId, url } });
+});
+chrome.action.onClicked.addListener(async () => {
+  const { ebsShelf: s } = await chrome.storage.local.get('ebsShelf');
+  if (s && s.tab != null) {
+    try {
+      const r = await chrome.tabs.sendMessage(s.tab, { type: 'ebs-ping' });
+      if (r && r.ok) {
+        const t = await chrome.tabs.update(s.tab, { active: true });
+        await chrome.windows.update(t.windowId, { focused: true });
+        return;
+      }
+    } catch (e) { /* タブが閉じた・別のページに移った */ }
+  }
+  const url = (s && s.url) || SHELF_URL;
+  try { await chrome.tabs.create({ url }); } catch (e) { await chrome.tabs.create({ url: SHELF_URL }); }
+});
+
 // 前の版のページ向け:全部終わってからまとめて返す
 chrome.runtime.onMessage.addListener((msg, sender, send) => {
   if (!msg || msg.type !== 'ebs-update') return;
