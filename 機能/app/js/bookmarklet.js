@@ -1352,7 +1352,7 @@ function hashImport(){
   }).catch(function(){toast('取り込めませんでした。もう一度、ストアのページでブックマークを押してください。')});
 }
 hashImport();window.addEventListener('hashchange',hashImport);
-// 取り込みの欄の くわしく:ブックマークの作り方(端末ごと)と、各ストアの購入済み一覧へのリンクを出す
+// 取り込みの欄の ブックマークで取り込む:ブックマークの作り方(端末ごと)と、各ストアの購入済み一覧へのリンクを出す
 (function(){
   var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var steps=IOS?['下の コードをコピー を押す','この電子本棚のページのまま、共有ボタン → ブックマークを追加。名前を ブックマークで取り込む にして保存する(ほかのページを開いているときに追加すると、そのページのブックマークになります)','ブックマークの一覧 → 編集 → いま追加したブックマークを選び、アドレスを全部消して、コピーしたコードを貼り付けて保存する','使うときは、ストアの購入済み一覧で、ブックマークの一覧から ブックマークで取り込む を押す']
@@ -1373,27 +1373,26 @@ hashImport();window.addEventListener('hashchange',hashImport);
   $('#bmd_cp').hidden=!(IOS||ANDROID);
   $('#bmd_cp').onclick=function(){copyBtn(this,BMC)};
   // ② のストアの購入済み一覧へのボタン:対応サービスの一覧と同じ形(svcGrid)。1つのサービスに2つ以上のページ(ブラウザ版Kindle・
-  // 少年ジャンプ＋の購入済みコミックスなど)があれば行を分ける(トップページは出さない)。同じタブで開く(ホーム画面のアプリでは新しいタブ)。
-  // 冊数が変わるので、くわしく を開くたびに作り直す
+  // 少年ジャンプ＋の購入済みコミックスなど)があれば行を分ける(トップページは出さない)。ほかのログインのボタンと同じく新しいタブで開く。
+  // 冊数が変わるので、ブックマークで取り込む を開くたびに作り直す
   function drawBmLs(){
     svcGrid($('#bmd_ls'),Object.keys(LISTS).filter(function(k){return BM_FULL.indexOf(k)>-1||usedStores().indexOf(k)>-1}),function(k){
       var xs=LISTS[k].filter(function(x,i){return !i||x[0]!=='トップページ'});
       return xs.map(function(x,i){
-        var l=el('a','btn ghost',PWA?'ログイン ↗':'ログイン');
-        l.href=x[1];
-        if(PWA){l.target='_blank';l.rel='noopener noreferrer'}
+        var l=el('a','btn ghost','ログイン ↗');
+        l.href=x[1];l.target='_blank';l.rel='noopener noreferrer';
         var nm=i?listName(k,x):NAMES[k];
-        l.setAttribute('aria-label',(xs.length>1?listName(k,x):NAMES[k]+'の'+x[0])+'を開く');
+        l.setAttribute('aria-label',(xs.length>1?listName(k,x):NAMES[k]+'の'+x[0])+'を開く(新しいタブで開く)');
         return [nm,l]
       })
     })
   }
   drawBmLs();
-  $('#bmMore').addEventListener('toggle',function(){if(this.open)drawBmLs()});
-  // ストアから本を取り込む(案内の画面のボタンが押す。ボタンの行 bmbar は出さない):取り込みの欄を開き、ブックマークの くわしく を開く
+  $('#bmSec').addEventListener('toggle',function(){if(this.open)drawBmLs()});
+  // ストアから本を取り込む(案内の画面のボタンが押す。ボタンの行 bmbar は出さない):取り込みの欄を開き、ブックマークで取り込む を開く
   $('#bmOpen').onclick=function(){
     $('#bmd_cp').textContent='コードをコピー';
-    manOpen('imp');$('#bmSec').open=true;$('#bmMore').open=true;
-    $('#bmMore').scrollIntoView({behavior:'smooth',block:'start'})
+    manOpen('imp');$('#bmSec').open=true;
+    $('#bmSec').scrollIntoView({behavior:'smooth',block:'start'})
   };
 })();
