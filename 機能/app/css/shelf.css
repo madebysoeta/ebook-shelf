@@ -554,6 +554,9 @@ dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 /* フォルダを開いたときの上のボタン・編集画面などのボタンは小さめに */
 dialog .row .btn{padding:6px 12px;font-size:13px}
 #crumb .btn{padding:5px 11px;font-size:13px;border-radius:7px}
+/* フォルダを閉じる ✕ は、ボタンが2行になる狭い画面でも右上に(右に場所をあけておく) */
+#crumb{position:relative;padding-right:46px}
+#crumb #fclose{position:absolute;top:0;right:0;font-size:15px;padding:3px 10px;line-height:1.4}
 /* 選択モードのボタンも小さめに。今の状態(N冊選択中)を先頭に出す。スマホでは状態を1行目、最初の3つのボタンを2行目、残りを3行目に */
 #selbar{gap:8px}
 #selbar #sn{color:var(--ink);font-weight:700;font-size:14px}
@@ -740,6 +743,9 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 /* 「タブを追加する」と「閉じる」は、同じ幅で横に並べる */
 .tabset .row{flex-wrap:nowrap}
 .tabset .row .btn{flex:1 1 0;min-width:0}
+/* 読み込むサービス選択の 保存・閉じる も、タブの設定と同じく横いっぱいに等分する */
+#us .row{flex-wrap:nowrap}
+#us .row .btn{flex:1 1 0;min-width:0}
 /* スマホでは窓を一回り小さくする(幅・余白・行の高さ・列の幅を詰める) */
 @media(max-width:600px){
   #tabset{width:min(340px,86vw);padding:14px}

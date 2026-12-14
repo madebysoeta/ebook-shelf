@@ -190,6 +190,8 @@ autoClose('#layMenu','#layBtn',layMenu);
 layUi();
 // 自分のタブでシリーズのフォルダを開いているときは、タブの一覧に戻る
 $('#back').onclick=function(){folder=(view.indexOf('c:')===0&&!ctFolderView()||!fdata[folder])?'':(fdata[folder].parent||'');render()};
+// フォルダを閉じる(右上の ✕):いちばん外(タブの一覧)に戻る。スクロールの位置は開く前に戻る(placeScroll)
+$('#fclose').onclick=function(){folder='';render()};
 // 押した瞬間にメニュー(並べ替え・表示など)が開いていたか(閉じる処理より先に調べる)
 var menuWasOpen=false;
 document.addEventListener('click',function(){menuWasOpen=[].some.call(document.querySelectorAll('.menu'),function(m){return !m.hidden})},true);

@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214f">
-<script src="機能/app/js/head.js?v=20261214f"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214g">
+<script src="機能/app/js/head.js?v=20261214g"></script>
 </head>
 <body>
 <main>
@@ -292,6 +292,8 @@
     <span id="bc"></span>
     <button class="btn ghost" id="fedit" type="button">フォルダを編集</button>
     <button class="btn ghost" id="dis" type="button">フォルダを解除</button>
+    <!-- フォルダを閉じて、フォルダの外(本棚の一覧)に戻る(右上の ✕) -->
+    <button class="btn ghost ico mx" id="fclose" type="button" aria-label="フォルダを閉じる" title="フォルダを閉じる">✕</button>
   </div>
 
   <div class="bar" id="dupbar" hidden style="border:1px solid var(--ko);border-radius:10px;padding:8px 12px;margin-bottom:12px"><span id="dupmsg" style="color:var(--ko);font-size:14px"></span><button class="btn ghost" id="dupbtn" type="button" style="margin-left:auto;padding:5px 12px;font-size:13px"></button></div>
@@ -359,7 +361,7 @@
   <p class="err" id="us_err" role="alert"></p>
   <div class="row">
     <button class="btn" id="us_ok" type="button">保存</button>
-    <button class="btn ghost" id="us_x" type="button">キャンセル</button>
+    <button class="btn ghost" id="us_x" type="button">閉じる</button>
   </div>
 </dialog>
 <dialog id="pd" aria-label="紙書籍を追加">
@@ -433,17 +435,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261214f"></script>
-<script src="機能/app/js/render.js?v=20261214f"></script>
-<script src="機能/app/js/tabs.js?v=20261214f"></script>
-<script src="機能/app/js/menus.js?v=20261214f"></script>
-<script src="機能/app/js/dnd.js?v=20261214f"></script>
-<script src="機能/app/js/dialogs.js?v=20261214f"></script>
-<script src="機能/app/js/import.js?v=20261214f"></script>
-<script src="機能/app/js/copy.js?v=20261214f"></script>
-<script src="機能/app/js/sync.js?v=20261214f"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261214f"></script>
-<script src="機能/app/js/extension.js?v=20261214f"></script>
-<script src="機能/app/js/main.js?v=20261214f"></script>
+<script src="機能/app/js/core.js?v=20261214g"></script>
+<script src="機能/app/js/render.js?v=20261214g"></script>
+<script src="機能/app/js/tabs.js?v=20261214g"></script>
+<script src="機能/app/js/menus.js?v=20261214g"></script>
+<script src="機能/app/js/dnd.js?v=20261214g"></script>
+<script src="機能/app/js/dialogs.js?v=20261214g"></script>
+<script src="機能/app/js/import.js?v=20261214g"></script>
+<script src="機能/app/js/copy.js?v=20261214g"></script>
+<script src="機能/app/js/sync.js?v=20261214g"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261214g"></script>
+<script src="機能/app/js/extension.js?v=20261214g"></script>
+<script src="機能/app/js/main.js?v=20261214g"></script>
 </body>
 </html>
