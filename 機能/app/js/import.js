@@ -283,7 +283,6 @@ $('#imp').onclick=function(){
         added:(+b.added||Date.now()-nn),
         lastRead:(+b.lastRead||0)
       };
-      if(a&&b.app===true)nb.app=true;
       if(b.done===true)nb.done=true;
       if(b.fav===true)nb.fav=true;
       if(b.grp===true)nb.grp=true;

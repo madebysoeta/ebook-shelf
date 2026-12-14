@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214a">
-<script src="機能/app/js/head.js?v=20261214a"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214b">
+<script src="機能/app/js/head.js?v=20261214b"></script>
 </head>
 <body>
 <main>
@@ -54,12 +54,6 @@
     <button class="btn ghost" id="extnag_go" type="button">入れ方を見る</button>
     <button class="btn ghost" id="extnag_x" type="button">表示しない</button>
   </div>
-  <!-- 対応サービスの一覧(ジャンルごと。ログインもできる)。読み込む・取り込むボタンの隣に置く(見えているほうのバーに 機能/app/js/menus.js が移す。どちらも出ないときは下の lsbar) -->
-  <div class="bar" id="lsbar" hidden></div>
-  <div class="mw" id="lsMw">
-    <button class="btn ghost" id="lsBtn" type="button" aria-haspopup="true" aria-expanded="false">対応サービス ▾</button>
-    <div class="menu left lsmenu" id="lsMenu" role="dialog" aria-label="対応サービス" hidden></div>
-  </div>
   <div class="bar" id="updbar" hidden>
     <button class="btn" id="upd" type="button">↻ ストアから本を読み込む</button>
     <button class="btn ghost" id="updSet" type="button" title="読み込むサービスを選ぶ"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 読み込むサービス選択</button>
@@ -68,12 +62,13 @@
     <div id="updres" style="flex-basis:100%;display:flex;flex-direction:column;gap:6px" hidden></div>
   </div>
 
-  <!-- 本の開き方・同期・追加・取り込みは、丸いボタンで開く(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
-  <div class="qa" id="qa" role="group" aria-label="本の開き方・同期・追加・取り込み">
+  <!-- 本の開き方・同期・追加・取り込み・対応サービスは、丸いボタンで開く(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
+  <div class="qa" id="qa" role="group" aria-label="本の開き方・同期・追加・取り込み・対応サービス">
     <button class="qb" type="button" data-p="mob" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ql">本の開き方</span></button>
     <button class="qb" type="button" data-p="bak" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span><span class="ql">同期</span></button>
     <button class="qb" type="button" data-p="add" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ql">追加</span></button>
     <button class="qb" type="button" data-p="imp" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="ql">取り込み</span></button>
+    <button class="qb" type="button" data-p="svc" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="ql">対応サービス</span></button>
   </div>
   <div id="manage" class="manp" role="region" aria-labelledby="manT" hidden>
     <div class="manh"><p class="t2" id="manT"></p><button class="btn ghost ico mx" id="manX" type="button" aria-label="閉じる">✕</button></div>
@@ -159,6 +154,12 @@
     </details>
     </section>
 
+    <section class="mp" data-p="svc" hidden>
+    <!-- 対応サービス:電子本棚が対応しているサービスをジャンルごとに。ログイン ↗ でそのサービスの本棚のページ(ログインしていなければログイン画面)を開く(機能/app/js/menus.js の drawSvc) -->
+    <p class="a">電子本棚が対応しているサービスです。ログイン ↗ で、そのサービスの本棚のページを開きます(ログインしていなければログイン画面になります)。</p>
+    <div id="svcl" class="svcl"></div>
+    </section>
+
     <section class="mp" data-p="mob" hidden>
     <!-- 本の開き方:サービスごとに、表紙を押したときアプリを起動するかブラウザで読むかを選ぶ(選ぶとすぐ保存) -->
     <div class="sync">
@@ -170,7 +171,7 @@
         <li>サービス名を押すと、選んだ開き方でそのサービスを開きます(ブラウザで読むならマイ本棚)。</li>
         <li>タイトルがコピーされるので検索欄に貼り付けて検索できます。</li>
         <li class="mobonly">サービスによってはApp Store、Google Playのアプリのページが開きます。</li>
-        <li class="pconly">パソコンでアプリを起動できるのは Kindle(Kindle for PC)だけです。ほかのサービスはブラウザで読みます。</li>
+        <li class="pconly">パソコンでアプリで開けるのは、パソコン版のアプリがある Kindle(Kindle for PC)とヨドバシ(Doly)です。ほかのサービスはブラウザで読みます。Doly は起動用のリンクがないので、タイトルをコピーして、Doly で開くよう案内します。</li>
       </ul>
       </details>
       <input type="search" id="moq" placeholder="サービス名で探す" aria-label="サービス名で探す" autocomplete="off">
@@ -306,7 +307,6 @@
   <p class="warn" id="e_note" hidden>⚠ リンクが空のままだと、このままでは本は読めません。</p>
   <div class="ckrow"><label><input type="checkbox" id="e_done">読了済み</label></div>
   <div class="ckrow"><label><input type="checkbox" id="e_fav">ブックマーク</label></div>
-  <div id="e_appw" class="ckrow"><label><input type="checkbox" id="e_app">Kindleアプリで開く(ブラウザで Back to library と出て読めない本)</label></div>
   <label for="e_s">サービス</label><select id="e_s"></select><p class="a" id="e_sv" hidden style="margin:0 0 10px"></p>
   <label for="e_k">種類(種類ごとのタブで使う)</label><select id="e_k"></select>
   <label for="e_i">表紙画像(選ぶと差し替え)</label>
@@ -433,17 +433,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261214a"></script>
-<script src="機能/app/js/render.js?v=20261214a"></script>
-<script src="機能/app/js/tabs.js?v=20261214a"></script>
-<script src="機能/app/js/menus.js?v=20261214a"></script>
-<script src="機能/app/js/dnd.js?v=20261214a"></script>
-<script src="機能/app/js/dialogs.js?v=20261214a"></script>
-<script src="機能/app/js/import.js?v=20261214a"></script>
-<script src="機能/app/js/copy.js?v=20261214a"></script>
-<script src="機能/app/js/sync.js?v=20261214a"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261214a"></script>
-<script src="機能/app/js/extension.js?v=20261214a"></script>
-<script src="機能/app/js/main.js?v=20261214a"></script>
+<script src="機能/app/js/core.js?v=20261214b"></script>
+<script src="機能/app/js/render.js?v=20261214b"></script>
+<script src="機能/app/js/tabs.js?v=20261214b"></script>
+<script src="機能/app/js/menus.js?v=20261214b"></script>
+<script src="機能/app/js/dnd.js?v=20261214b"></script>
+<script src="機能/app/js/dialogs.js?v=20261214b"></script>
+<script src="機能/app/js/import.js?v=20261214b"></script>
+<script src="機能/app/js/copy.js?v=20261214b"></script>
+<script src="機能/app/js/sync.js?v=20261214b"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261214b"></script>
+<script src="機能/app/js/extension.js?v=20261214b"></script>
+<script src="機能/app/js/main.js?v=20261214b"></script>
 </body>
 </html>

@@ -868,7 +868,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 /* 見出し〜タブの間(UIガイドライン 1・2):
    ・上下の間は、まとまり(見出し/取り込み・お知らせ/同期・追加・取り込み/検索〜タブ)の中は 8px、まとまりの間は 16px
    ・主なボタンと検索欄は高さ 40px、小さいボタン(? ・お知らせの中)は 32px にそろえる */
-#bmbar,#updbar,#lsbar,#manage{margin-bottom:16px}
+#bmbar,#updbar,#manage{margin-bottom:16px}
 /* 本の開き方・同期・追加・取り込みの丸いボタン(下に名前)。開いているボタンは塗る */
 .qa{display:flex;flex-wrap:nowrap;gap:12px;margin:0 0 16px;overflow-x:auto;padding:2px}
 .qb{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;padding:0;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
@@ -876,6 +876,13 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .qb:hover .qi{background:var(--line)}
 .qb[aria-expanded="true"] .qi{background:var(--k);border-color:var(--k);color:var(--accink)}
 .ql{font-size:12px;line-height:1.2;white-space:nowrap}
+/* 狭い画面(スマホ):5つが1行に入るよう、幅を等分して名前を少し小さく(はみ出してもスクロールバーは出さない) */
+.qa{scrollbar-width:none}
+@media(max-width:600px){
+  .qa{gap:2px}
+  .qb{flex:1 1 0;min-width:0}
+  .ql{font-size:11px}
+}
 .qb[aria-expanded="true"] .ql{font-weight:700}
 .qb:focus-visible{outline:none}
 .qb:focus-visible .qi{outline:2px solid var(--k);outline-offset:2px}
@@ -886,15 +893,13 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .manh .mx{min-height:32px;padding:2px 10px;font-size:15px;line-height:1.6}
 /* PC だけ・スマホとタブレットだけの説明 */
 html.touch .pconly,html:not(.touch) .mobonly{display:none}
-/* 対応サービス(読み込む・取り込むボタンの隣のメニュー):ジャンルごと。1行にサービス名と ログイン ↗ */
-.lsmenu .mnote{max-width:none}
-.lsmenu{width:min(380px,92vw);max-height:min(460px,70vh);overflow-y:auto;overscroll-behavior:contain}
-.lsg{display:flex;flex-direction:column}
-#lsMenu .mogh{padding:6px 12px 4px}
-.lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 4px 3px 12px}
+/* 対応サービス(丸いボタン):ジャンルごと。1行にサービス名と ログイン ↗。枠の中をスクロール(ジャンルの見出しは上に残る) */
+.svcl{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-height:min(460px,60vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+.lsg{display:flex;flex-direction:column;gap:6px}
+.lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px}
 .lsn{font-size:14px;color:var(--ink)}
 .lsc{font-size:12px;color:var(--mute);margin-left:4px}
-.menu .lsrow a.btn{flex:none;padding:3px 10px;font-size:13px;border-radius:8px;text-decoration:none}
+.lsrow a.btn{flex:none;padding:3px 10px;font-size:13px;border-radius:8px;text-decoration:none}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */

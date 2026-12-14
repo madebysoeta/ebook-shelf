@@ -36,7 +36,6 @@ window.addEventListener('message',function(e){
     $('#updbar').hidden=false;
     $('#bmbar').hidden=true;
     $('#extnag').hidden=true;
-    placeLs();
     if(was&&!books.length)render()
   }
   if(e.data.type==='result')updDone(e.data.results||{},e.data.error||'');

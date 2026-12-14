@@ -530,9 +530,18 @@ function mobStores(){
 // スマホでの開き方(サービスごとに 'app' か 'web')。決めていなければ、そのサービスの def(なければアプリを起動)
 var MKEY='ebookshelf:mopen';
 function mOpen(){try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return {}}}
-// PC では、アプリを起動できるのは Kindle(Kindle for PC)だけ。初めはブラウザで読む
-var KPC='kindle://home/?action=refresh';
-function appOk(st){return MOBILE?!!APPS[st]:st==='kindle'}
+// PC でアプリで開けるのは、PC 版のアプリがあるサービスだけ(PCAPPS)。初めはブラウザで読む。
+// href:起動のリンク(Kindle for PC。本を直接開くリンクは効かない)。ないもの(Doly)は、タイトルをコピーしてアプリで開くよう知らせる。dl:アプリを入れるページ
+var KPC='kindle://home/?action=refresh',
+  PCAPPS={kindle:{name:'Kindle for PC',href:KPC},yodobashi:{name:'Doly',dl:'https://doly.jp/'}};
+function appOk(st){return MOBILE?!!APPS[st]:!!PCAPPS[st]}
+// PC 版のアプリで開く(pa:PCAPPS の1つ。t:コピーした本のタイトル)
+function pcOpen(pa,t){
+  if(pa.href)location.href=pa.href;
+  var c=t?'タイトルをコピーしたので、アプリの検索欄に貼り付けられます。':'';
+  if(pa.href)toast(pa.name+'を起動します。'+c);
+  else toast(pa.name+'を開いて読んでください(起動用のリンクがないため)。'+c+'開いていないときは、パソコン版の '+pa.name+' を入れてください。',null,pa.dl?[pa.name+'を入れる',pa.dl]:null)
+}
 function mMode(st){var a=APPS[st],v=mOpen()[st];return !appOk(st)?'web':v==='app'||v==='web'?v:MOBILE?(a.def||'app'):'web'}
 function mApp(b){return !!(APPS[b.store]&&(b.asin||b.url)&&mMode(b.store)==='app')}
 // アプリを起動するリンク。href:押したときに開くリンク、store:ストアのページ、direct:アプリを直接起動するか。
@@ -578,13 +587,13 @@ function wrapCv(card){
   return card;
 }
 // アプリで開く本か(表紙の右上などに「・アプリ」と出す)
-function isApp(b){return MOBILE?mApp(b):!!(b.asin&&(b.app||mMode('kindle')==='app'))}
+// どのサービスも、本の開き方(サービスごと)で決める(前の、編集で Kindle の本ごとに選ぶ「Kindleアプリで開く」はなくした)
+function isApp(b){return mApp(b)}
 // 表紙を押したときに開くもの [名前, リンク, アプリの起動(appLink。スマホでアプリで開くときだけ)]。リンクがなければ null
 function link(b){
   if(MOBILE&&mApp(b)){var al=appLink(b.store);return [APPS[b.store].name+'アプリを起動',al.href,al]}
-  // ブラウザ版で読めない本は、Kindleアプリを起動する(本を直接開くリンクは今のKindle for PCでは効かないため)
-  // 本の開き方で Kindle をアプリを起動にしたときも同じ
-  if(b.asin&&(b.app||mMode('kindle')==='app')&&!MOBILE)return ['Kindleアプリで開く',KPC];
+  // PC:本の開き方で アプリで開く にしたサービス(PC 版のアプリがあるもの)
+  if(!MOBILE&&mApp(b)){var pa=PCAPPS[b.store];return [pa.name+'で開く',pa.href||'#',{pc:pa}]}
   if(b.asin)return ['ブラウザで読む','https://read.amazon.co.jp/?asin='+b.asin];
   var dm=(b.url||'').match(/^https:\/\/book\.dmm\.com\/product\/\d+\/([a-z0-9_]+)\/?(?:[?#]|$)/i);
   if(dm)return ['ブラウザで読む',dmmRead(dm[1])];

@@ -100,7 +100,9 @@ function bookCard(b){
       if(web)return;
       // アプリで開く本は、アプリの検索に貼り付けられるようにタイトルをコピーする
       try{navigator.clipboard.writeText(b.title)}catch(er){}
-      if(!al){toast('Kindleアプリを起動します。タイトルをコピーしたので、アプリの検索欄に貼り付けてください。');return}
+      if(!al)return;
+      // PC 版のアプリ:起動用のリンクがなければ、ページは移らずに、アプリで開くよう知らせる
+      if(al.pc){if(!al.pc.href)e.preventDefault();toast((al.pc.href?al.pc.name+'を起動します。':al.pc.name+'を開いて読んでください(起動用のリンクがないため)。')+'タイトルをコピーしたので、アプリの検索欄に貼り付けられます。',null,!al.pc.href&&al.pc.dl?[al.pc.name+'を入れる',al.pc.dl]:null);return}
       var an=APPS[b.store].name,sn=ANDROID?'Google Play':'App Store';
       // アプリが入っているかはページから分からないので、起動用リンクを開き、お知らせにストアのボタンを出す(開かなかったときに押してもらう)
       // (自動でストアを開くと、アプリから戻ったときにストアが出てしまうので、iPhone・iPad では自動にしない)

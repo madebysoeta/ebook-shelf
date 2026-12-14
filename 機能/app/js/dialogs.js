@@ -227,15 +227,12 @@ $('#b_ok').onclick=function(){
 };
 
 $('#e_l').oninput=function(){
-  $('#e_note').hidden=!!this.value.trim()||$('#e_s').value==='paper';
-  $('#e_appw').hidden=MOBILE||!asinOf(this.value)
+  $('#e_note').hidden=!!this.value.trim()||$('#e_s').value==='paper'
 };
 var ed=$('#ed');
 function openEd(b){
   editId=b.id;
   $('#e_t').value=b.title;$('#e_a').value=b.author||'';$('#e_l').value=b.asin||b.url||'';
-  $('#e_app').checked=!!b.app;
-  $('#e_appw').hidden=MOBILE||!b.asin;
   $('#e_done').checked=!!b.done;
   $('#e_fav').checked=!!b.fav;
   var fl=$('#e_fl');fl.replaceChildren();var af=allFolders();
@@ -293,8 +290,7 @@ $('#e_ok').onclick=function(){
   b.fids=collectFids();
   b.asin=a;
   b.url=u;
-  if(a&&$('#e_app').checked)b.app=true;
-  else delete b.app;
+  delete b.app;
   if($('#e_done').checked)b.done=true;
   else delete b.done;
   if($('#e_fav').checked)b.fav=true;
