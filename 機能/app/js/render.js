@@ -111,7 +111,7 @@ function bookCard(b){
     });
   }
   coverArt(cv,b.title,b.img,'35%,36%');
-  cv.appendChild(el('div','tag',(NAMES[b.store]||'')+(isApp(b)?'・アプリ':'')));
+  cv.appendChild(el('div','tag',NAMES[b.store]||''));
   // 検索・ブックマークで、フォルダの中の本も並ぶときは、入っているフォルダ名も出す
   var fl=(b.fids.length&&(q||view==='fav'||view==='read'))?'フォルダ: '+b.fids.map(function(i){return fdata[i]?fdata[i].name:''}).filter(Boolean).join('、'):'';
   // タイトル・著者は、マウスを表紙に乗せたときだけ表紙の下側に重ねて出す(マウスのない端末では表紙の下に出す)
@@ -126,7 +126,7 @@ function bookCard(b){
   if(b.author)info.appendChild(el('p','a',b.author));
   if(fl)info.appendChild(el('p','a',fl));
   // リスト表示では、サービス名も出し、タイトルなどを押しても表紙と同じく開く
-  info.appendChild(el('p','a sv',(NAMES[b.store]||'')+(isApp(b)?'・アプリで開く':'')));
+  info.appendChild(el('p','a sv',NAMES[b.store]||''));
   info.onclick=function(e){if(layout==='list'){e.stopPropagation();cv.click()}};
   card.appendChild(info);
   var meta=el('div','meta');

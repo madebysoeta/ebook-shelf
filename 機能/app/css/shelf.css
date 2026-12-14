@@ -37,7 +37,8 @@ body{
   color:var(--ink);
   font:400 15px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif
 }
-main{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+/* 画面が広いとき(全画面表示など)は、本棚も画面に合わせて広くする(表紙の列が増える)。普通の幅では 1040px */
+main{max-width:max(1040px,90vw);margin:0 auto;padding:28px 18px 60px}
 h1{font:700 32px/1.2 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;margin:0 0 4px;letter-spacing:.04em}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 button,input,select,textarea{font:inherit;color:inherit}

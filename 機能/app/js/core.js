@@ -590,7 +590,7 @@ function wrapCv(card){
   var w=el('div','cw');card.insertBefore(w,cv);w.appendChild(cv);
   return card;
 }
-// アプリで開く本か(表紙の右上などに「・アプリ」と出す)
+// アプリで開く本か(表紙の右上のサービス名には、アプリかどうかは出さない)
 // どのサービスも、本の開き方(サービスごと)で決める(前の、編集で Kindle の本ごとに選ぶ「Kindleアプリで開く」はなくした)
 function isApp(b){return mApp(b)}
 // 表紙を押したときに開くもの [名前, リンク, アプリの起動(appLink。スマホでアプリで開くときだけ)]。リンクがなければ null

@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214g">
-<script src="機能/app/js/head.js?v=20261214g"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261214h">
+<script src="機能/app/js/head.js?v=20261214h"></script>
 </head>
 <body>
 <main>
@@ -97,6 +97,8 @@
           <div class="row" style="margin-top:6px"><a class="btn" id="bmd_drag" href="#">ブックマークで取り込む</a><button class="btn ghost" id="bmd_cp" type="button">コードをコピー</button></div>
           <p class="a" style="margin:14px 0 4px"><b>② ストアの購入済み一覧を開いて、ブックマークを押す</b></p>
           <div id="bmd_ls" class="svcl"></div>
+          <p class="a" style="margin:14px 0 4px"><b>③ 下の枠にコピーした内容を貼り付ける</b></p>
+          <p class="a" style="margin:0">ブックマークを押して 候補をコピーしました と出たときは、この欄の下の枠に貼り付けると、取り込む本の候補が出ます。</p>
           <p class="a" style="margin:10px 0 0">全ページ分を読み取ると電子本棚が開き、まだない本が追加されます(ストアにログインしている必要があります)。</p>
         </div>
       </details>
@@ -104,8 +106,8 @@
       <p class="a">登録済みの本(同じサービスで同じタイトルの本も含む)は自動で除かれ、著者・表紙が空の本には補われます。</p>
     </details>
     <ul class="a pzh">
-      <li>ブックマークを押して 候補をコピーしました と出たときも、コピーした内容を下の枠に貼り付けてください。</li>
-      <li>各ストアの購入済み一覧ページで全体を選んでコピーし(パソコンは Ctrl+A → Ctrl+C)、下の枠に貼り付けます。</li>
+      <li>ブックマークを押して 候補をコピーしました と出た後、コピーした内容を下の枠に貼り付けてください。</li>
+      <li>または各ストアの購入済み一覧ページで全体を選んでコピーし(パソコンは Ctrl+A → Ctrl+C)、下の枠に貼り付けてください。</li>
     </ul>
     <div class="pz" id="pz" contenteditable="true" role="textbox" aria-label="コピーした内容の貼り付け欄"></div>
     <p class="a" id="lstMsg" role="status"></p>
@@ -435,17 +437,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261214g"></script>
-<script src="機能/app/js/render.js?v=20261214g"></script>
-<script src="機能/app/js/tabs.js?v=20261214g"></script>
-<script src="機能/app/js/menus.js?v=20261214g"></script>
-<script src="機能/app/js/dnd.js?v=20261214g"></script>
-<script src="機能/app/js/dialogs.js?v=20261214g"></script>
-<script src="機能/app/js/import.js?v=20261214g"></script>
-<script src="機能/app/js/copy.js?v=20261214g"></script>
-<script src="機能/app/js/sync.js?v=20261214g"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261214g"></script>
-<script src="機能/app/js/extension.js?v=20261214g"></script>
-<script src="機能/app/js/main.js?v=20261214g"></script>
+<script src="機能/app/js/core.js?v=20261214h"></script>
+<script src="機能/app/js/render.js?v=20261214h"></script>
+<script src="機能/app/js/tabs.js?v=20261214h"></script>
+<script src="機能/app/js/menus.js?v=20261214h"></script>
+<script src="機能/app/js/dnd.js?v=20261214h"></script>
+<script src="機能/app/js/dialogs.js?v=20261214h"></script>
+<script src="機能/app/js/import.js?v=20261214h"></script>
+<script src="機能/app/js/copy.js?v=20261214h"></script>
+<script src="機能/app/js/sync.js?v=20261214h"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261214h"></script>
+<script src="機能/app/js/extension.js?v=20261214h"></script>
+<script src="機能/app/js/main.js?v=20261214h"></script>
 </body>
 </html>
