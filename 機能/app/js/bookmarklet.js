@@ -1376,15 +1376,24 @@ hashImport();window.addEventListener('hashchange',hashImport);
   a.hidden=MOBILE;
   a.onclick=function(e){e.preventDefault();toast('このボタンは、ブックマークバーにドラッグして使います。')};
   $('#bmd_cp').onclick=function(){copyBtn(this,BMC)};
-  var ls=$('#bmd_ls');
-  Object.keys(LISTS).filter(function(k){return BM_FULL.indexOf(k)>-1||usedStores().indexOf(k)>-1}).forEach(function(k){
-    LISTS[k].forEach(function(x){
-      var l=el('a','btn ghost',listName(k,x));
-      l.href=x[1];
-      if(PWA){l.target='_blank';l.rel='noopener noreferrer'}
-      ls.appendChild(l)
+  // ② のストアの購入済み一覧へのボタン:対応サービスの一覧と同じ形(svcGrid)。1つのサービスに2つ以上のページ(ブラウザ版Kindle・
+  // 少年ジャンプ＋の購入済みコミックスなど)があれば行を分ける(トップページは出さない)。同じタブで開く(ホーム画面のアプリでは新しいタブ)。
+  // 冊数が変わるので、くわしく を開くたびに作り直す
+  function drawBmLs(){
+    svcGrid($('#bmd_ls'),Object.keys(LISTS).filter(function(k){return BM_FULL.indexOf(k)>-1||usedStores().indexOf(k)>-1}),function(k){
+      var xs=LISTS[k].filter(function(x,i){return !i||x[0]!=='トップページ'});
+      return xs.map(function(x,i){
+        var l=el('a','btn ghost',PWA?'ログイン ↗':'ログイン');
+        l.href=x[1];
+        if(PWA){l.target='_blank';l.rel='noopener noreferrer'}
+        var nm=i?listName(k,x):NAMES[k];
+        l.setAttribute('aria-label',(xs.length>1?listName(k,x):NAMES[k]+'の'+x[0])+'を開く');
+        return [nm,l]
+      })
     })
-  });
+  }
+  drawBmLs();
+  $('#bmMore').addEventListener('toggle',function(){if(this.open)drawBmLs()});
   // ストアから本を取り込む(案内の画面のボタンが押す。ボタンの行 bmbar は出さない):取り込みの欄を開き、ブックマークの くわしく を開く
   $('#bmOpen').onclick=function(){
     $('#bmd_cp').textContent='コードをコピー';

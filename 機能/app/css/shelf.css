@@ -401,16 +401,18 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 .mohelp{margin:0;padding-left:1.2em}
 .mohelp li{margin:2px 0}
 #moq{margin-top:10px}
-.mobl{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.mobl{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-height:min(460px,60vh);overflow-y:auto;padding-right:6px}
 /* ジャンルごとのまとまり(読み込むサービス選択と同じ分け方)。ジャンルの見出しは、スクロールしても上に残す */
-.mog{display:flex;flex-direction:column;gap:8px}
+/* 対応サービスの一覧(.lsg)と同じく、広い画面では枠の幅に合わせて2〜3列に並べる(スマホは1列) */
+.mog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 28px}
+.mog .mogh{grid-column:1/-1}
 .mogh{position:sticky;top:0;z-index:1;margin:0;padding:4px 0;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
 /* 枠の中をスクロールするとき(capScroll)は、右端に出るスクロールバーがボタンに重ならないよう、右に余白をあける */
 .mobl.scr{padding-right:14px}
 /* 7つより多いときの枠の中のスクロール(capScroll)が、端まで来ても画面全体をスクロールしないように */
 .mobl{overscroll-behavior:contain}
 /* サービス名の欄は同じ幅(狭い画面ではそろって縮み、長い名前は折り返す)。ボタンは縮めない */
-.morow{display:flex;align-items:center;gap:8px}
+.morow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .mon{flex:0 1 9em;min-width:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 /* サービス名は押せる(そのサービスを開く)。ボタンの枠は出さず、下線で押せると分かるようにする */
 button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-size:13px;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(20,52,59,.3);text-underline-offset:0;cursor:pointer;min-height:32px}
@@ -428,6 +430,12 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
 /* アプリがないサービスの「アプリなし」(押せない) */
 .mopt input:disabled+span{opacity:.55;font-weight:400}
 .mopt label:has(input:disabled){cursor:default}
+/* スマホ:枠の中のスクロールにしたぶん狭くなるので、サービス名(コミックシーモアなど)が1行に収まるよう、右の余白とボタンの左右を詰める */
+@media (max-width:600px){
+  .mobl{padding-right:0}
+  .morow{gap:6px}
+  .morow .mopt span{padding:4px 5px}
+}
 /* 同期の欄:小見出し(コピーの「送る」「置き換える」)・入力欄の下の補足・「同期中」の印 */
 .sync .t3{margin:10px 0 4px;font-weight:700;font-size:13px;color:var(--ink)}
 .sync .hint{margin:6px 0 0}
@@ -520,8 +528,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #cd{width:min(340px,88vw);text-align:center}
 /* 取り込みの くわしく の中の、ブックマークの作り方とストアのリンク */
 .bmd{margin:4px 0 10px}
-#bmd_ls{display:flex;flex-wrap:wrap;gap:6px}
-#bmd_ls .btn{padding:5px 10px;font-size:13px;text-decoration:none}
+/* ② のストアの一覧は対応サービスの一覧(.svcl)と同じ形 */
 #cd .row{justify-content:center}
 .bigcode{
   display:block;
@@ -899,7 +906,7 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 /* 対応サービス(丸いボタン):ジャンルごと。1行にサービス名と ログイン ↗。枠の中をスクロール(ジャンルの見出しは上に残る) */
 .svcl{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-height:min(460px,60vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
 /* 広い画面では、スマホの1行と同じくらいの幅の列に分けて並べる(枠いっぱいに使う) */
-.lsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 28px}
+.lsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px 28px}
 .lsg .mogh{grid-column:1/-1}
 .lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .lsn{font-size:14px;color:var(--ink)}

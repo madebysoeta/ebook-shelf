@@ -60,7 +60,7 @@ var ml=$('#mobl'),drawMob,moGo;
   // 選ぶとすぐ保存し、お知らせの「元に戻す」で戻せる。
   // 本棚に本があるサービスだけを、ジャンルごと(byGenre。読み込むサービス選択と同じ分け方)に、ジャンルの中は本の多い順に出す(topStores)。
   // アプリがないサービス(なろう・カクヨム・ハーメルン)は「ブラウザで読む」だけ(「アプリなし」は押せない)。
-  // 7つより多いときは、残りは枠の中のスクロールで見せる(capScroll)。本は増えたり減ったりするので、開くたびに作り直す
+  // 対応サービスの一覧と同じく、広い画面では2〜3列に並べ、枠の中をスクロールして見せる(.mog・.mobl)。本は増えたり減ったりするので、開くたびに作り直す
   drawMob=function(){
     ml.replaceChildren();
     var ks=topStores(mobStores()),rows=[];
@@ -101,8 +101,7 @@ var ml=$('#mobl'),drawMob,moGo;
         row.appendChild(g);sec.appendChild(row);
       });
     });
-    $('#moq').value='';$('#mo_none').hidden=true;
-    capScroll(ml,rows)
+    $('#moq').value='';$('#mo_none').hidden=true
   };
   // サービス名を押したとき:アプリを起動にしていればアプリを起動、ブラウザで読むにしていれば、そのサービスのマイ本棚(購入済み一覧)を開く。
   // PC は PC 版のアプリ(PCAPPS)。起動用のリンクがなければ、そのアプリで開くよう知らせる
@@ -130,21 +129,32 @@ var ml=$('#mobl'),drawMob,moGo;
 })();
 // 対応サービス(丸いボタン):対応しているサービス(LISTS があるもの)を、ジャンルごと(byGenre)に一覧にする。
 // 1行に サービス名(本棚にある冊数)と ログイン ↗(そのサービスの本棚のページ。ログインしていなければログイン画面になる)
-function drawSvc(){
-  var m=$('#svcl');m.replaceChildren();
+// サービスの一覧の形(対応サービスと、取り込みの くわしく の ② で同じ形にする)。
+// ジャンルごと(byGenre)に、1行に サービス名(本棚にある冊数)と右にボタン。広い画面では枠の幅に合わせて2〜3列(.lsg)。
+// rows(k) は [名前, ボタン] の配列を返す(1つのサービスに2つ以上のページがあれば、2行め以降は冊数を出さない)
+function svcGrid(m,keys,rows){
+  m.replaceChildren();
   var n={};books.forEach(function(b){n[b.store]=(n[b.store]||0)+1});
-  byGenre(Object.keys(NAMES).filter(function(k){return LISTS[k]})).forEach(function(g){
+  byGenre(keys).forEach(function(g){
     var box=el('div','lsg');box.setAttribute('role','group');box.setAttribute('aria-label',g[0]);
     var h=el('p','mogh',g[0]);h.setAttribute('aria-hidden','true');box.appendChild(h);
     g[1].forEach(function(k){
-      var row=el('div','lsrow'),nm=el('span','lsn',NAMES[k]);
-      if(n[k])nm.appendChild(el('span','lsc','(本棚に'+n[k]+'冊)'));
-      row.appendChild(nm);
-      var a=storeLink(k,'ログイン ↗');
-      if(a){a.setAttribute('aria-label',NAMES[k]+'にログインする(新しいタブで開く)');row.appendChild(a)}
-      box.appendChild(row)
+      rows(k).forEach(function(r,i){
+        var row=el('div','lsrow'),nm=el('span','lsn',r[0]);
+        if(!i&&n[k])nm.appendChild(el('span','lsc','(本棚に'+n[k]+'冊)'));
+        row.appendChild(nm);
+        if(r[1])row.appendChild(r[1]);
+        box.appendChild(row)
+      })
     });
     m.appendChild(box)
+  })
+}
+function drawSvc(){
+  svcGrid($('#svcl'),Object.keys(NAMES).filter(function(k){return LISTS[k]}),function(k){
+    var a=storeLink(k,'ログイン ↗');
+    if(a)a.setAttribute('aria-label',NAMES[k]+'にログインする(新しいタブで開く)');
+    return [[NAMES[k],a]]
   })
 }
 // 使い方(? ボタン)
