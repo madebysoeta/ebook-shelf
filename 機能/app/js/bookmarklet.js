@@ -58,6 +58,42 @@ function ebsBookmarklet(S){
     return ''
   }
   function prog(){document.title='取得中 '+o.length+'件…'}
+  // ebookjapan で使う:x の中の物をたどって、f(物) が true を返したら、その中はたどらない
+  function ejv(x,f,d){
+    d=d||0;
+    if(!x||typeof x!=='object'||d>30||x.nodeType||x.window===x)return;
+    if(f(x))return;
+    if(Array.isArray(x)){for(var i=0;i<x.length;i++)ejv(x[i],f,d+1);return}
+    for(var k in x){if(Object.prototype.hasOwnProperty.call(x,k))try{ejv(x[k],f,d+1)}catch(e){}}
+  }
+  // ebookjapan のページのデータ:ページを移ったあとのデータ($nuxt.payload)、ストア($pinia)、最初に開いたページのデータ(__NUXT_DATA__ を元の形に戻したもの)
+  function ejd(){
+    var r=[];
+    try{var gp=document.getElementById('__nuxt').__vue_app__.config.globalProperties;r.push(gp.$nuxt.payload);r.push(gp.$pinia.state.value)}catch(e){}
+    try{
+      var a=JSON.parse(document.getElementById('__NUXT_DATA__').textContent),c={};
+      var g=function(i){
+        if(typeof i!=='number'||i<0||i>=a.length)return null;
+        if(i in c)return c[i];
+        var v=a[i],w,k;
+        if(Array.isArray(v)){
+          if(typeof v[0]==='string'){c[i]=null;return c[i]=typeof v[1]==='number'?g(v[1]):null}
+          c[i]=w=[];
+          for(k=0;k<v.length;k++)w.push(g(v[k]));
+          return w
+        }
+        if(v&&typeof v==='object'){c[i]=w={};for(k in v)w[k]=g(v[k]);return w}
+        return v
+      };
+      r.push(g(0))
+    }catch(e){}
+    return r
+  }
+  // ebookjapan の表紙:imageFileName を表紙の画像の置き場所につなげる
+  function ejm(f){
+    if(typeof f!=='string'||!f)return '';
+    return /^https:\/\//.test(f)?f:'https://cache2-ebookjapan.akamaized.net/contents/thumb/l/'+f
+  }
   function dom(){
     var PP=[[/(^|\.)ebookjapan\.yahoo\.co\.jp$/,/\/books\/\d+\//],[/(^|\.)bookwalker\.jp$/,/^\/de[0-9a-f]{8}-[0-9a-f-]{27}\/?$/],[/(^|\.)cmoa\.jp$/,/^\/title\/\d+\/?$/],[/(^|\.)honto\.jp$/,/^\/ebook\/pd_\d+\.html$/],[/(^|\.)booklive\.jp$/,/^\/product\/index\/title_id\/\d+/],[/^www\.dlsite\.com$/,/\/work\/=\/product_id\/[A-Z]{2}\d+\.html$/],[/(^|\.)piccoma\.com$/,/^\/web\/product\/\d+\/?$/],[/(^|\.)mechacomic\.jp$/,/^\/books\/\d+\/?$/],[/^(ncode|novel18)\.syosetu\.com$/,/^\/n\d+[a-z]+\/?$/i],[/^kakuyomu\.jp$/,/^\/works\/\d+\/?$/],[/^syosetu\.org$/,/^\/novel\/\d+\/?$/],[/^comic\.pixiv\.net$/,/^\/store\/variants\/[\w-]+\/?$/],[/^www\.yodobashi\.com$/,/^\/(ec\/)?product\/\d+\/?/]],
       pp=null;
@@ -68,6 +104,7 @@ function ebsBookmarklet(S){
         t=(og&&og.content)||document.title;
       t=t.replace(/\s+-\s+(カクヨム|ハーメルン|小説家になろう)$/,'');
       if(H==='kakuyomu.jp')t=t.replace(/\s*（[^（）]*）$/,'');
+      if(H==='ebookjapan.yahoo.co.jp'){var eh=document.querySelector('h1.book-main__heading');if(eh&&eh.textContent.trim())t=eh.textContent}
       if(H==='www.yodobashi.com')t=t.replace(/^ヨドバシ\.com\s*-\s*/,'').replace(/\s*通販【[^】]*】\s*$/,'').replace(/\s*\[電子書籍\]\s*$/,'').replace(/（[^（）0-9０-９]*）$/,'');
       t=t.replace(/^Amazon\.co\.jp\s*[:：]\s*/,'').replace(/\s*eBook\s*[:：].*$/,'').replace(/\s*[|｜].*$/,'').replace(/\s*[:：]\s*Kindleストア.*$/,'');
       add(t,m1?m1[1]:'',m1?'':L.origin+P)
@@ -1147,8 +1184,8 @@ function ebsBookmarklet(S){
   }else if(H==='comic.pixiv.net'&&!/^\/store\/variants\//.test(P)){
     // pixivコミックの本棚(どのページで押してもよい):画面が使う /api/app/store/bookshelf/products?order=desc&sort=added_at&page=N を読む
     // (data.products に作品ごとの key・image_url、data.next_page_number が次のページ。X-Requested-With: pixivcomic が要る)。
-    // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&page=N で、持っている巻(data.variants の sku・title・cover_url)を1冊ずつ取り出す。
-    // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の title か name。なければ1冊目の題名)でフォルダにまとめる
+    // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&sort=display_order&page=N で、持っている巻(data.product.variants の sku・title・cover_url)を1冊ずつ取り出す。
+    // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の name か title。なければ1冊目の題名)でフォルダにまとめる
     var xo={credentials:'include',headers:{'X-Requested-With':'pixivcomic'}},
       xl=[],
       xi=0;
@@ -1163,10 +1200,10 @@ function ebsBookmarklet(S){
       var x=xl[xi++],k=xg(x,['key','id']),vs=[],sn='',sa='';
       var nx=function(p){
         prog();
-        fetch('/api/app/store/bookshelf/products/'+encodeURIComponent(k)+'/variants?order=asc&page='+p,xo).then(js).then(function(j){
-          var d=xd(j),pr=d&&d.product,it=d&&d.variants;
-          if(pr){sn=sn||xg(pr,['title','name']);sa=sa||au(xg(pr,['author_name','authorName','authors','author']))}
-          (Array.isArray(it)?it:[]).forEach(function(v){var s=xg(v,['sku']);if(s)vs.push({t:de(xg(v,['title','name'])),s:s,i:im(xg(v,['cover_url','coverUrl','image_url','imageUrl'])),a:au(xg(v,['author_name','authorName','authors']))})});
+        fetch('/api/app/store/bookshelf/products/'+encodeURIComponent(k)+'/variants?order=asc&sort=display_order&page='+p,xo).then(js).then(function(j){
+          var d=xd(j),pr=d&&d.product,it=(pr&&pr.variants)||(d&&d.variants);
+          if(pr){sn=sn||xg(pr,['name','title']);sa=sa||au(xg(pr,['author_name','authorName','authors','author']))}
+          (Array.isArray(it)?it:[]).forEach(function(v){var s=xg(v,['sku']);if(s)vs.push({t:de(xg(v,['title','name'])),s:s,i:im(xg(v,['cover_url','coverUrl','cover_image_url','coverImageUrl','image_url','imageUrl'])),a:au(xg(v,['author_name','authorName','authors']))})});
           var n2=xg(d,['next_page_number','nextPageNumber']);
           if(n2&&p<100)setTimeout(function(){nx(n2)},250);else fin()
         })['catch'](fin)
@@ -1242,6 +1279,50 @@ function ebsBookmarklet(S){
       prog();
       fetch(sf.getAttribute('action')||L.href,{method:'POST',body:fd0,credentials:'include'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){yp(new DOMParser().parseFromString(t,'text/html'))})['catch'](function(){yr(document);ye()})
     }else{yr(document);ye()}
+  }else if(H==='ebookjapan.yahoo.co.jp'&&/^\/books\/\d+\/A\w+\/?$/.test(P)){
+    // ebookjapan の作品の詳細ページ(1冊):読む ボタン(.actions__btn--primary)が出ていれば買ってあるので、ビューアのアドレス /viewer/purchased/本のbookCd/ を入れる(表紙を押すと本が読める)。
+    // bookCd は、ページのデータから、アドレスの publicationCd と同じ本を探して goods.bookCd を使う。
+    // 買っていない・見つからないときは、いつものように詳細ページのアドレスを入れる
+    var ec=P.split('/')[3],eb=document.querySelector('.actions__btn--primary'),ef=null;
+    if(eb&&/読む/.test(eb.textContent))ejd().some(function(r){
+      ejv(r,function(x){if(!ef&&x.publicationCd===ec&&x.goods&&/^B\d{11}$/.test(x.goods.bookCd||''))ef=x;return !!ef});
+      return !!ef
+    });
+    if(ef){
+      var eh=document.querySelector('h1.book-main__heading');
+      add(eh?eh.textContent:ef.name,'','https://ebookjapan.yahoo.co.jp/viewer/purchased/'+ef.goods.bookCd+'/',au(ef.author),ejm(ef.goods.imageFileName));
+      out()
+    }else dom()
+  }else if(H==='ebookjapan.yahoo.co.jp'){
+    // ebookjapan(どのページで押してもよい。本棚のページがおすすめ):本棚の画面が使う API を読む(本棚の一覧はあとから読み込まれ、ページに本の番号がないため)。
+    // 冊数は /proxy/apis/bookshelf/book/count/?isDeleted=0 の total。本は /proxy/apis/bookshelf/book/?page=N&isDeleted=0(N は 0 から。1ページ200冊)の books。
+    // 本の bookCd・name・authors・imageFile・title(id・name)を使う。消した本(deletedDatetime)・買っていない本(boughtDatetime がない)・期限の切れたレンタルは入れない。
+    // リンクはビューア https://ebookjapan.yahoo.co.jp/viewer/purchased/bookCd/(本棚で表紙を押したときと同じ。表紙を押すと本が読める)。表紙は imageFile を表紙の画像の置き場所につなげる。
+    // 同じ作品(title.id)が2冊以上なら、作品の名前(title.name)でフォルダにまとめる
+    var el=[],ek={},en=0;
+    var ee=function(){
+      var sc={};
+      el.forEach(function(y){if(y.s)sc[y.s]=(sc[y.s]||0)+1});
+      el.forEach(function(y){add(y.t,'','https://ebookjapan.yahoo.co.jp/viewer/purchased/'+y.b+'/',y.a,y.i,y.s&&sc[y.s]>1?{series:y.n||y.t,simg:y.i}:null)});
+      document.title=T;
+      if(o.length)out();else alert('本棚の本を読み取れませんでした。ebookjapan にログインしてから、本棚のページで押してください。')
+    };
+    var ep=function(p){
+      prog();
+      fetch('/proxy/apis/bookshelf/book/?page='+p+'&isDeleted=0',{credentials:'include'}).then(js).then(function(j){
+        var bs=j&&j.books;
+        if(!Array.isArray(bs)||!bs.length){ee();return}
+        bs.forEach(function(x){
+          var b=x&&x.bookCd,tl=x&&x.title&&typeof x.title==='object'?x.title:{};
+          if(typeof b!=='string'||!b||ek[b]||x.deletedDatetime||!x.boughtDatetime)return;
+          if(x.rentalEndDatetime&&new Date(String(x.rentalEndDatetime).replace(/-/g,'/'))<new Date())return;
+          ek[b]=1;
+          el.push({b:b,t:de(x.name||''),a:au(x.authors),i:ejm(x.imageFile||x.image_file_name),s:String(tl.id||''),n:de(tl.name||'')})
+        });
+        if((en&&(p+1)*200>=en)||p>=200)ee();else setTimeout(function(){ep(p+1)},300)
+      })['catch'](ee)
+    };
+    fetch('/proxy/apis/bookshelf/book/count/?isDeleted=0',{credentials:'include'}).then(js).then(function(j){en=+(j&&j.total)||0;ep(0)})['catch'](function(){ep(0)});
   }else dom();
 }
 // ブックマークのコード。改行は %0A にして残す(javascript: のアドレスは、開くときに %xx が元の文字に戻る)
@@ -1308,5 +1389,5 @@ hashImport();window.addEventListener('hashchange',hashImport);
   $('#bmd_x').onclick=function(){$('#bmd').close()};
   // 拡張機能があれば、そちらのボタンを出す(少し待ってから判定)
   // Android の Chrome では、ブックマークをアドレス欄から呼び出す必要があって使いにくいので出さない
-  setTimeout(function(){$('#bmbar').hidden=!$('#updbar').hidden||ANDROID},700);
+  setTimeout(function(){$('#bmbar').hidden=!$('#updbar').hidden||ANDROID;placeLs()},700);
 })();

@@ -42,6 +42,8 @@ const SITES = {
   pixivcomic: { url: 'https://comic.pixiv.net/store/bookshelf', ok: (u) => u.startsWith('https://comic.pixiv.net/') },
   // ヨドバシ(1.15.0 から):ご注文履歴。ログインしていなければログイン画面に移る
   yodobashi: { url: 'https://order.yodobashi.com/yc/orderhistory/index.html', ok: (u) => u.startsWith('https://order.yodobashi.com/yc/orderhistory'), dom: '.ecPersonalPage' },
+  // ebookjapan(1.16.0 から):本棚のページはあとから組み立てられるので、枠は確かめない(本棚の API が読めなければ、読み取りのときにログインが必要と返す)
+  ebookjapan: { url: 'https://ebookjapan.yahoo.co.jp/bookshelf/', ok: (u) => u.startsWith('https://ebookjapan.yahoo.co.jp/') },
 };
 
 // 購入済み一覧のページを開けている(ログインしている)か。アドレスで調べ、dom があればその枠がページにあるか、
@@ -1143,8 +1145,8 @@ async function grab(s) {
     } else if (s === 'pixivcomic') {
       // pixivコミック(1.15.0 から):画面が使う /api/app/store/bookshelf/products?order=desc&sort=added_at&page=N を読む
       // (data.products に作品ごとの key・image_url、data.next_page_number が次のページ。X-Requested-With: pixivcomic が要る)。
-      // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&page=N で、持っている巻(data.variants の sku・title・cover_url)を1冊ずつ取り出す。
-      // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の title か name。なければ1冊目の題名)でフォルダにまとめる
+      // 作品ごとに /api/app/store/bookshelf/products/作品のkey/variants?order=asc&sort=display_order&page=N で、持っている巻(data.product.variants の sku・title・cover_url)を1冊ずつ取り出す。
+      // 巻のリンクは /store/variants/巻のsku。2冊以上なら、作品の名前(data.product の name か title。なければ1冊目の題名)でフォルダにまとめる(1.16.1 で、巻の場所を data.product.variants に直した)
       const opt = { credentials: 'include', headers: { 'X-Requested-With': 'pixivcomic' } };
       const g = (x, ks) => { for (const k of ks) { const v = x && x[k]; if (v) return v; } return ''; };
       const dd = (j) => (j && j.data ? j.data : j);
@@ -1164,10 +1166,10 @@ async function grab(s) {
         if (!k) continue;
         for (let pg = 1; pg && pg <= 100;) {
           let d;
-          try { d = dd(await js(await fetch('/api/app/store/bookshelf/products/' + encodeURIComponent(k) + '/variants?order=asc&page=' + pg, opt))); } catch (e) { break; }
+          try { d = dd(await js(await fetch('/api/app/store/bookshelf/products/' + encodeURIComponent(k) + '/variants?order=asc&sort=display_order&page=' + pg, opt))); } catch (e) { break; }
           const pr = d && d.product;
-          if (pr) { sn = sn || g(pr, ['title', 'name']); sa = sa || au(g(pr, ['author_name', 'authorName', 'authors', 'author'])); }
-          ((d && d.variants) || []).forEach((v) => { const sk = g(v, ['sku']); if (sk) vs.push({ t: tt(g(v, ['title', 'name'])), u: 'https://comic.pixiv.net/store/variants/' + sk, img: im(g(v, ['cover_url', 'coverUrl', 'image_url', 'imageUrl'])), a: au(g(v, ['author_name', 'authorName', 'authors'])) }); });
+          if (pr) { sn = sn || g(pr, ['name', 'title']); sa = sa || au(g(pr, ['author_name', 'authorName', 'authors', 'author'])); }
+          ((pr && pr.variants) || (d && d.variants) || []).forEach((v) => { const sk = g(v, ['sku']); if (sk) vs.push({ t: tt(g(v, ['title', 'name'])), u: 'https://comic.pixiv.net/store/variants/' + sk, img: im(g(v, ['cover_url', 'coverUrl', 'cover_image_url', 'coverImageUrl', 'image_url', 'imageUrl'])), a: au(g(v, ['author_name', 'authorName', 'authors'])) }); });
           pg = +g(d, ['next_page_number', 'nextPageNumber']) || 0;
           await sleep(250);
         }
@@ -1214,6 +1216,39 @@ async function grab(s) {
         d = await post(f, { paging: 'next' });
       }
       note = (all ? '全期間' : '最近のご注文') + 'のうち、電子書籍(お読みいただけるようになりました と出ているもの)だけ';
+    } else if (s === 'ebookjapan') {
+      // ebookjapan(1.16.0 から。1.16.2 から本棚の API):本棚の画面が使う API を読む(本棚の一覧はあとから読み込まれ、ページに本の番号がないため)。
+      // 冊数は /proxy/apis/bookshelf/book/count/?isDeleted=0 の total。本は /proxy/apis/bookshelf/book/?page=N&isDeleted=0(N は 0 から。1ページ200冊)の books。
+      // 本の bookCd・name・authors・imageFile・title(id・name)を使う。消した本(deletedDatetime)・買っていない本(boughtDatetime がない)・期限の切れたレンタルは入れない。
+      // リンクはビューア https://ebookjapan.yahoo.co.jp/viewer/purchased/bookCd/(本棚で表紙を押したときと同じ。表紙を押すと本が読める)。表紙は imageFile を表紙の画像の置き場所につなげる。
+      // 同じ作品(title.id)が2冊以上なら、作品の名前(title.name)でフォルダにまとめる
+      const cover = (f) => (typeof f === 'string' && f ? (/^https:\/\//.test(f) ? f : 'https://cache2-ebookjapan.akamaized.net/contents/thumb/l/' + f) : '');
+      const opt = { credentials: 'include' };
+      let total = 0;
+      try { total = +(await js(await fetch('/proxy/apis/bookshelf/book/count/?isDeleted=0', opt))).total || 0; } catch (e) { total = 0; }
+      const seen = {}, bs = [];
+      for (let p = 0; p <= 200; p++) {
+        let j;
+        try { j = await js(await fetch('/proxy/apis/bookshelf/book/?page=' + p + '&isDeleted=0', opt)); } catch (e) { if (p === 0) return { ok: false, err: 'login', items: o }; break; }
+        const list = j && j.books;
+        if (!Array.isArray(list) || !list.length) break;
+        list.forEach((x) => {
+          const b = x && x.bookCd, tl = x && x.title && typeof x.title === 'object' ? x.title : {};
+          if (typeof b !== 'string' || !b || seen[b] || x.deletedDatetime || !x.boughtDatetime) return;
+          if (x.rentalEndDatetime && new Date(String(x.rentalEndDatetime).replace(/-/g, '/')) < new Date()) return;
+          seen[b] = 1;
+          bs.push({ b, t: tt(x.name || ''), a: au(x.authors), i: cover(x.imageFile || x.image_file_name), s: String(tl.id || ''), n: tt(tl.name || '') });
+        });
+        if (total && (p + 1) * 200 >= total) break;
+        await sleep(300);
+      }
+      if (!bs.length) return { ok: false, err: 'login', items: o };
+      const sc = {};
+      bs.forEach((y) => { if (y.s) sc[y.s] = (sc[y.s] || 0) + 1; });
+      let nser = 0;
+      Object.keys(sc).forEach((k) => { if (sc[k] > 1) nser++; });
+      bs.forEach((y) => o.push(Object.assign({ title: y.t, asin: '', url: 'https://ebookjapan.yahoo.co.jp/viewer/purchased/' + y.b + '/', author: y.a, img: y.i }, y.s && sc[y.s] > 1 ? { series: y.n || y.t, simg: y.i } : {})));
+      note = o.length + '冊(シリーズ' + nser + '作品は巻ごと)';
     }
     return { ok: true, items: o, note };
   } catch (e) {

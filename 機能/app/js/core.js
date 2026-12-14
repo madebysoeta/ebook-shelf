@@ -251,18 +251,23 @@ function save(){
 }
 // 一手戻る:保存するたびに、その前の本棚(本・フォルダ・ゴミ箱・完全に削除した本と、並べ替え・開いていた場所)を覚えておく(HMAX 回分。この端末のこのページを開いている間だけ)。
 // ほかの端末の本棚にそろえたとき(同期)は、それより前には戻れないようにする
-var HIST=[],hCur=null,HMAX=30;
+// 戻したあとは FUT に積み、一手進む(stepFwd)でやり直せる。新しく変更したら FUT は空にする
+var HIST=[],FUT=[],hCur=null,HMAX=30;
 function hSnap(s){return {b:s.b,f:s.f,tr:s.tr,g:s.g,s:sort,folder:folder,view:view}}
 function histPush(s){
   var same=hCur&&hCur.b===s.b&&hCur.f===s.f&&hCur.tr===s.tr&&hCur.g===s.g;
-  if(typeof saApplying!=='undefined'&&saApplying)HIST=[];
-  else if(hCur&&!same){HIST.push(hCur);if(HIST.length>HMAX)HIST.shift()}
+  if(typeof saApplying!=='undefined'&&saApplying){HIST=[];FUT=[]}
+  else if(hCur&&!same){HIST.push(hCur);if(HIST.length>HMAX)HIST.shift();FUT=[]}
   if(!same||!hCur)hCur=hSnap(s);
   histUi()
 }
-function histUi(){var b=document.getElementById('undoBtn');if(b)b.disabled=!HIST.length}
+function histUi(){
+  var b=document.getElementById('undoBtn'),f=document.getElementById('redoBtn');
+  if(b)b.disabled=!HIST.length;
+  if(f)f.disabled=!FUT.length
+}
 // 今の本棚を、変更の起点にする(読み込みの直後)
-function histInit(){hCur=hSnap({b:JSON.stringify(books),f:JSON.stringify(fdata),tr:JSON.stringify(trash),g:JSON.stringify(gone)});HIST=[];histUi()}
+function histInit(){hCur=hSnap({b:JSON.stringify(books),f:JSON.stringify(fdata),tr:JSON.stringify(trash),g:JSON.stringify(gone)});HIST=[];FUT=[];histUi()}
 // 本棚を u の状態にする(戻した結果は、戻る履歴に積まない)
 function restore(u){
   books=JSON.parse(u.b);fdata=JSON.parse(u.f);if(u.tr)trash=JSON.parse(u.tr);if(u.g)gone=JSON.parse(u.g);
@@ -273,7 +278,17 @@ function restore(u){
 function stepBack(){
   closeMenus();
   if(!HIST.length){toast('戻せる操作はありません。');return}
+  if(hCur)FUT.push(hCur);
   restore(HIST.pop());toast('一手戻しました。'+(HIST.length?'(あと'+HIST.length+'回戻せます)':''))
+}
+// 一手進む:戻した変更をやり直す
+function stepFwd(){
+  closeMenus();
+  if(!FUT.length){toast('進める操作はありません。');return}
+  if(hCur){HIST.push(hCur);if(HIST.length>HMAX)HIST.shift()}
+  var f=FUT.pop(),k=FUT;FUT=[];
+  restore(f);FUT=k;histUi();
+  toast('一手進めました。'+(FUT.length?'(あと'+FUT.length+'回進めます)':''))
 }
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -313,7 +328,7 @@ function usedStores(){
 var TOP_MAX=7;
 // サービスのジャンルごとのまとまり(対応サービス一覧と同じ分け方)。「本の開き方」「読み込むサービス選択」で使う。ここにないサービスは「そのほか」に入る
 var UGRP=[
-  ['電子書籍ストア',['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','booklive','gplay','dbook','mangazenkan','dlsite','yodobashi']],
+  ['電子書籍ストア',['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','booklive','gplay','dbook','mangazenkan','dlsite','yodobashi','ebookjapan']],
   ['マンガ',['piccoma','linemanga','pixivcomic']],
   ['出版社のマンガアプリ',['jumpplus']],
   ['Web小説・イラスト',['narou','kakuyomu','hameln','pixiv']]
@@ -492,6 +507,13 @@ var APPS={
     pkg:'jp.pxv.android.manga',
     def:'web'
   },
+  // ebookjapan:表紙を押すとブラウザのビューアで本が読めるので、初めはブラウザで読む
+  ebookjapan:{
+    name:'ebookjapan',
+    ios:'https://apps.apple.com/jp/app/id1351704611',
+    pkg:'jp.co.yahoo.android.ebookjapan',
+    def:'web'
+  },
   // ヨドバシの電子書籍は、専用アプリ Doly でしか読めない。決めていなければアプリを起動にする(起動できるリンクは公開されていないので、App Store・Google Play のページの 開く で起動)
   yodobashi:{
     name:'Doly',
@@ -508,7 +530,10 @@ function mobStores(){
 // スマホでの開き方(サービスごとに 'app' か 'web')。決めていなければ、そのサービスの def(なければアプリを起動)
 var MKEY='ebookshelf:mopen';
 function mOpen(){try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return {}}}
-function mMode(st){var a=APPS[st],v=mOpen()[st];return !a?'web':v==='app'||v==='web'?v:(a.def||'app')}
+// PC では、アプリを起動できるのは Kindle(Kindle for PC)だけ。初めはブラウザで読む
+var KPC='kindle://home/?action=refresh';
+function appOk(st){return MOBILE?!!APPS[st]:st==='kindle'}
+function mMode(st){var a=APPS[st],v=mOpen()[st];return !appOk(st)?'web':v==='app'||v==='web'?v:MOBILE?(a.def||'app'):'web'}
 function mApp(b){return !!(APPS[b.store]&&(b.asin||b.url)&&mMode(b.store)==='app')}
 // アプリを起動するリンク。href:押したときに開くリンク、store:ストアのページ、direct:アプリを直接起動するか。
 // 直接起動できるものは、どの端末でも「アプリを起動し、お知らせにストアのボタンを出す」(Android は入っていなければ自動で Google Play にも移る)。
@@ -553,12 +578,13 @@ function wrapCv(card){
   return card;
 }
 // アプリで開く本か(表紙の右上などに「・アプリ」と出す)
-function isApp(b){return MOBILE?mApp(b):!!(b.asin&&b.app)}
+function isApp(b){return MOBILE?mApp(b):!!(b.asin&&(b.app||mMode('kindle')==='app'))}
 // 表紙を押したときに開くもの [名前, リンク, アプリの起動(appLink。スマホでアプリで開くときだけ)]。リンクがなければ null
 function link(b){
   if(MOBILE&&mApp(b)){var al=appLink(b.store);return [APPS[b.store].name+'アプリを起動',al.href,al]}
   // ブラウザ版で読めない本は、Kindleアプリを起動する(本を直接開くリンクは今のKindle for PCでは効かないため)
-  if(b.asin&&b.app&&!MOBILE)return ['Kindleアプリで開く','kindle://home/?action=refresh'];
+  // 本の開き方で Kindle をアプリを起動にしたときも同じ
+  if(b.asin&&(b.app||mMode('kindle')==='app')&&!MOBILE)return ['Kindleアプリで開く',KPC];
   if(b.asin)return ['ブラウザで読む','https://read.amazon.co.jp/?asin='+b.asin];
   var dm=(b.url||'').match(/^https:\/\/book\.dmm\.com\/product\/\d+\/([a-z0-9_]+)\/?(?:[?#]|$)/i);
   if(dm)return ['ブラウザで読む',dmmRead(dm[1])];

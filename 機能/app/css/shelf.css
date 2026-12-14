@@ -53,15 +53,19 @@ input[type=search],input[type=text],textarea,select{
 /* アイコンだけのボタン(並べ替え・表示の切り替え) */
 .btn.ico{padding:7px 12px;font-size:17px;line-height:1.2}
 /* 記号とことばを、ボタンの上下の真ん中にそろえる(文字の下の線にそろえると、少し下にずれるため) */
-#sortBtn,#layBtn,#undoBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
-/* 一手戻る:戻せる操作がないときは薄くして押せないようにする */
-#undoBtn:disabled{opacity:.4;cursor:default}
-/* ⇅・▦ には、何のボタンか分かることばを付ける(PC の幅のとき。スマホは幅が足りないので記号だけ) */
-@media(min-width:601px){
+#sortBtn,#layBtn,#undoBtn,#redoBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+/* 一手戻る・進む:戻せる(進める)操作がないときは薄くして押せないようにする。矢印だけ(ことばは付けない) */
+#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}
+/* 検索〜選択は、どの端末・どの幅でもいつも1行(検索欄が縮む) */
+#tools{flex-wrap:nowrap;gap:6px}
+#tools #q{min-width:0}
+#tools>.btn,#tools>.mw{flex:none}
+/* ⇅・▦ には、何のボタンか分かることばを付ける(幅が 700px 以上のとき。狭いときは記号だけ、重複を調べるは 重複 だけ) */
+@media(min-width:700px){
   #sortBtn::after{content:"並べ替え";font-size:13px;line-height:1}
   #layBtn::after{content:"表示";font-size:13px;line-height:1}
-  #undoBtn::after{content:"戻る";font-size:13px;line-height:1}
 }
+@media(max-width:699px){#dupChk .lg{display:none}}
 .mw{position:relative}
 .menu{
   position:absolute;
@@ -409,7 +413,7 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 .morow{display:flex;align-items:center;gap:8px}
 .mon{flex:0 1 9em;min-width:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 /* サービス名は押せる(そのサービスを開く)。ボタンの枠は出さず、下線で押せると分かるようにする */
-button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-size:13px;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(20,52,59,.3);text-underline-offset:1px;cursor:pointer;min-height:32px}
+button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-size:13px;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(20,52,59,.3);text-underline-offset:0;cursor:pointer;min-height:32px}
 .morow .mopt{flex:none}
 /* 狭い画面で「コミックシーモア」が1行に収まるよう、文字の間とボタンの左右を少し詰める */
 .morow .mon{letter-spacing:0}
@@ -836,10 +840,9 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   .menu,.menu.left,.menu.help{left:0;right:0;width:auto;min-width:0;max-height:70vh;overflow:auto}
   .menu button{white-space:normal}
   /* ① 検索〜? を1行に並べる(検索欄が残りの幅に広がる) */
-  #tools{gap:6px}
+  #tools{gap:5px}
   #tools #q{flex:1 1 0;min-width:0;max-width:none}
-  #tools>.btn,#tools>.mw{flex:none}
-  #tools .btn{padding:7px 10px}
+  #tools .btn{padding:7px 8px}
   /* ② 編集画面などの下のボタンを1行に(文字13px・高さ36px。押しやすい大きさにする) */
   dialog .row{flex-wrap:nowrap;align-items:center;gap:6px}
   dialog .row .btn{padding:6px 12px;font-size:13px;min-height:36px;white-space:nowrap;flex:none}
@@ -865,7 +868,33 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 /* 見出し〜タブの間(UIガイドライン 1・2):
    ・上下の間は、まとまり(見出し/取り込み・お知らせ/同期・追加・取り込み/検索〜タブ)の中は 8px、まとまりの間は 16px
    ・主なボタンと検索欄は高さ 40px、小さいボタン(? ・お知らせの中)は 32px にそろえる */
-#bmbar,#updbar,#manage{margin-bottom:16px}
+#bmbar,#updbar,#lsbar,#manage{margin-bottom:16px}
+/* 本の開き方・同期・追加・取り込みの丸いボタン(下に名前)。開いているボタンは塗る */
+.qa{display:flex;flex-wrap:nowrap;gap:12px;margin:0 0 16px;overflow-x:auto;padding:2px}
+.qb{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;padding:0;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.qi{width:44px;height:44px;border-radius:50%;border:1px solid var(--ctl);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:20px;transition:background-color .15s}
+.qb:hover .qi{background:var(--line)}
+.qb[aria-expanded="true"] .qi{background:var(--k);border-color:var(--k);color:var(--accink)}
+.ql{font-size:12px;line-height:1.2;white-space:nowrap}
+.qb[aria-expanded="true"] .ql{font-weight:700}
+.qb:focus-visible{outline:none}
+.qb:focus-visible .qi{outline:2px solid var(--k);outline-offset:2px}
+/* 丸いボタンで開く欄(見出しと ✕) */
+.manp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.manh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.manh .t2{margin:0;font-weight:700;font-size:15px}
+.manh .mx{min-height:32px;padding:2px 10px;font-size:15px;line-height:1.6}
+/* PC だけ・スマホとタブレットだけの説明 */
+html.touch .pconly,html:not(.touch) .mobonly{display:none}
+/* 対応サービス(読み込む・取り込むボタンの隣のメニュー):ジャンルごと。1行にサービス名と ログイン ↗ */
+.lsmenu .mnote{max-width:none}
+.lsmenu{width:min(380px,92vw);max-height:min(460px,70vh);overflow-y:auto;overscroll-behavior:contain}
+.lsg{display:flex;flex-direction:column}
+#lsMenu .mogh{padding:6px 12px 4px}
+.lsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 4px 3px 12px}
+.lsn{font-size:14px;color:var(--ink)}
+.lsc{font-size:12px;color:var(--mute);margin-left:4px}
+.menu .lsrow a.btn{flex:none;padding:3px 10px;font-size:13px;border-radius:8px;text-decoration:none}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */

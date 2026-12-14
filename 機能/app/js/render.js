@@ -17,10 +17,8 @@ function newTile(kinds){
 }
 // 「同期」タブを開いて、入力欄にカーソルを置く(id:入力欄。閉じた欄(1回だけコピーする)の中なら開く)
 function openBak(id){
-  var m=$('#manage');
-  m.open=true;
-  var d=$(id).closest('details');if(d)d.open=true;
-  document.querySelector('.seg [data-p=bak]').click();
+  manOpen('bak');
+  var m=$('#manage'),d=$(id).closest('details');if(d)d.open=true;
   m.scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(function(){$(id).focus()},300)
 }
@@ -192,7 +190,7 @@ var LISTS={
   kindle:[['コンテンツと端末の管理','https://www.amazon.co.jp/hz/mycd/digital-console/contentlist/booksPurchases/dateDsc/'],['ブラウザ版Kindleのライブラリ','https://read.amazon.co.jp/kindle-library']],
   kobo:[['マイライブラリ','https://books.rakuten.co.jp/e-book/kobo/library/']],
   dmm:[['本棚','https://book.dmm.com/shelf/']],
-  ebookjapan:[['トップページ','https://ebookjapan.yahoo.co.jp/']],cmoa:[['MY本棚','https://www.cmoa.jp/mypage/mypage_top/']],booklive:[['My本棚','https://booklive.jp/my/book-shelf']],
+  ebookjapan:[['本棚','https://ebookjapan.yahoo.co.jp/bookshelf/'],['トップページ','https://ebookjapan.yahoo.co.jp/']],cmoa:[['MY本棚','https://www.cmoa.jp/mypage/mypage_top/']],booklive:[['My本棚','https://booklive.jp/my/book-shelf']],
   bookwalker:[['購入済み書籍一覧','https://bookwalker.jp/holdBooks/']],honto:[['My本棚','https://honto.jp/my/shelf.html?icl=2']],reader:[['本棚','https://ebookstore.sony.jp/mybook/list/']],
   gplay:[['ライブラリ','https://play.google.com/books']],linemanga:[['本棚','https://manga.line.me/member/bookshelf']],piccoma:[['購入作品','https://piccoma.com/web/bookshelf/purchase']],
   mechacomic:[['トップページ','https://mechacomic.jp/']],kmanga:[['トップページ','https://comic.k-manga.jp/']],renta:[['トップページ','https://renta.papy.co.jp/']],
@@ -210,7 +208,7 @@ function myShelf(k){
 // 購入済み一覧ページ x([名前, URL])の表示名(「楽天Koboのマイライブラリ」など)
 function listName(k,x){return /ブラウザ版/.test(x[0])?x[0].replace('のライブラリ',''):NAMES[k]+'の'+x[0]}
 // ブックマークで購入済み一覧をまとめて読み取れるサービス
-var BM_FULL=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi'];
+var BM_FULL=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi','ebookjapan'];
 // ゴミ箱タブ:いちばん上(タブのすぐ下)に「完全に削除した本」(読み込んだときの扱いを本ごとに選ぶ)、
 // その下にゴミ箱の本・フォルダ(新しく捨てた順)。UIの決まりは ドキュメント/UIガイドライン.md
 var goneOpen=false;
@@ -347,7 +345,33 @@ function goneBox(){
   gd.appendChild(ul);
   return gd
 }
+// フォルダを開いたときの位置:開く前の場所(タブとフォルダ)ごとに、スクロールの位置を覚えておき、
+// 上のフォルダ(や一覧)に戻ったら、その位置に戻す。フォルダを開いたときは、下にスクロールしていれば本棚の上まで戻す
+var rPlace=null,rView=null,rFolder='',SCRY={};
+function upOf(f,old){
+  if(!f)return true;
+  for(var c=old,i=0;c&&fdata[c]&&i<20;i++){c=fdata[c].parent;if(c===f)return true}
+  return false
+}
+function placeScroll(y0){
+  var pk=view+'|'+folder;
+  if(rPlace!==null&&pk!==rPlace&&view===rView&&!selMode){
+    SCRY[rPlace]=y0;
+    if(upOf(folder,rFolder)){if(SCRY[pk]!=null)window.scrollTo(0,SCRY[pk])}
+    else{
+      var st=$('#stick'),v=$('#crumb').hidden?$('#view'):$('#crumb'),
+        t=v.getBoundingClientRect().top+window.scrollY-(st?st.offsetHeight:0)-8;
+      if(y0>t)window.scrollTo(0,Math.max(0,t))
+    }
+  }
+  rPlace=pk;rView=view;rFolder=folder
+}
 function render(){
+  var y0=window.scrollY;
+  renderIn();
+  placeScroll(y0)
+}
+function renderIn(){
   // 選ぶものがなくなったら選択モードを終える(ゴミ箱タブではゴミ箱が空になったら)
   if(selMode&&(view==='trash'?!trash.length:!books.length&&!Object.keys(fdata).length)){selMode=false;sel={};selF={};selT={}}
   // ゴミ箱の選択は、ゴミ箱にもうないものを外す

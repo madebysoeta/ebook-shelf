@@ -29,23 +29,32 @@ $('#sortBtn').onclick=function(e){e.stopPropagation();var o=$('#sortMenu').hidde
 }});
 autoClose('#sortMenu','#sortBtn',sortMenu);
 sortUi();
-// 「同期・追加・取り込み」の中の切り替え
-[].forEach.call(document.querySelectorAll('.seg button'),function(b){b.onclick=function(){
-  [].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-selected',String(x===b))});
-  [].forEach.call(document.querySelectorAll('.mp'),function(m){m.hidden=m.dataset.p!==b.dataset.p});
+// 本の開き方・同期・追加・取り込み:丸いボタン(.qb)で、下の欄(#manage)にその中身(.mp)を出す。
+// 開いているボタンをもう一度押す・✕・欄の外を押す(main.js)と閉じる。p:開く中身(''なら閉じる)
+var MANT={mob:'本の開き方',bak:'同期',add:'本を追加',imp:'購入済み一覧から取り込む'};
+function manOpen(p){
+  var m=$('#manage');
+  m.hidden=!p;
+  [].forEach.call(document.querySelectorAll('.qb'),function(b){b.setAttribute('aria-expanded',String(!!p&&b.dataset.p===p))});
+  [].forEach.call(document.querySelectorAll('.mp'),function(x){x.hidden=x.dataset.p!==p});
+  if(!p)return;
+  $('#manT').textContent=MANT[p]||'';
+  if(p==='mob')drawMob();
+}
+[].forEach.call(document.querySelectorAll('.qb'),function(b){b.onclick=function(e){
+  e.stopPropagation();
+  manOpen(b.getAttribute('aria-expanded')==='true'?'':b.dataset.p)
 }});
-// スマホでの開き方の設定(スマホのときだけ出す)
-if(MOBILE){
-  // 開き方を一番左にして、開いたときに選ばれているようにする
-  var sm=$('#segMob');sm.hidden=false;sm.parentNode.insertBefore(sm,sm.parentNode.firstChild);sm.click();
-  $('#manSum').textContent='本の開き方・同期・追加・取り込み';
-  var ml=$('#mobl');
+$('#manX').onclick=function(){var p=document.querySelector('.qb[aria-expanded=true]');manOpen('');if(p)p.focus()};
+// 本の開き方(スマホ・タブレットも PC も)。PC でアプリを起動できるのは Kindle(Kindle for PC)だけ(appOk)
+var ml=$('#mobl'),drawMob,moGo;
+(function(){
   // サービスごとに「アプリを起動」「ブラウザで読む」の2つから選ぶ(1回押すだけで選べるボタンの形のラジオボタン)。
   // 選ぶとすぐ保存し、お知らせの「元に戻す」で戻せる。
   // 本棚に本があるサービスだけを、ジャンルごと(byGenre。読み込むサービス選択と同じ分け方)に、ジャンルの中は本の多い順に出す(topStores)。
   // アプリがないサービス(なろう・カクヨム・ハーメルン)は「ブラウザで読む」だけ(「アプリなし」は押せない)。
   // 7つより多いときは、残りは枠の中のスクロールで見せる(capScroll)。本は増えたり減ったりするので、開くたびに作り直す
-  var drawMob=function(){
+  drawMob=function(){
     ml.replaceChildren();
     var ks=topStores(mobStores()),rows=[];
     $('#moq').hidden=ks.length<2;
@@ -57,8 +66,8 @@ if(MOBILE){
         nm.title=NAMES[k]+'を開く';nm.onclick=function(){moGo(k)};
         var g=el('div','mopt');g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby','mo_'+k);
         rows.push(row);
-        if(!APPS[k]){
-          // アプリがないサービス:ブラウザで読むだけ
+        if(!appOk(k)){
+          // アプリがないサービス(PC では Kindle 以外):ブラウザで読むだけ
           [['app','アプリなし'],['web','ブラウザで読む']].forEach(function(o){
             var lb=el('label',''),r=document.createElement('input');
             r.type='radio';r.name='mo_'+k;r.value=o[0];r.checked=o[0]==='web';r.disabled=o[0]==='app';
@@ -88,9 +97,11 @@ if(MOBILE){
     $('#moq').value='';$('#mo_none').hidden=true;
     capScroll(ml,rows)
   };
-  // サービス名を押したとき:アプリを起動にしていればアプリを起動、ブラウザで読むにしていれば、そのサービスのマイ本棚(購入済み一覧)を開く
-  var moGo=function(k){
-    if(mMode(k)==='app'&&APPS[k]){
+  // サービス名を押したとき:アプリを起動にしていればアプリを起動、ブラウザで読むにしていれば、そのサービスのマイ本棚(購入済み一覧)を開く。
+  // PC の Kindle は Kindle for PC を起動する
+  moGo=function(k){
+    if(!MOBILE&&k==='kindle'&&mMode(k)==='app'){location.href=KPC;toast('Kindle for PC を起動します。');return}
+    if(MOBILE&&mMode(k)==='app'&&APPS[k]){
       var al=appLink(k),an=APPS[k].name,sn=ANDROID?'Google Play':'App Store';
       if(/^https?:/i.test(al.href))window.open(al.href,'_blank','noopener');else location.href=al.href;
       if(al.direct)toast(an+'アプリを起動します。開かないときは、アプリを '+sn+' から入れてください。',null,[sn,al.store]);
@@ -100,9 +111,6 @@ if(MOBILE){
     var u=myShelf(k);
     if(u)window.open(u,'_blank','noopener');else toast(NAMES[k]+'のマイ本棚のページは登録されていません。')
   };
-  drawMob();
-  $('#manage').addEventListener('toggle',function(){if(this.open)drawMob()});
-  sm.addEventListener('click',drawMob);
   // サービス名で探す(ひらがなとカタカナ、大文字と小文字は同じとみなす)
   var kn=function(s){return String(s).toLowerCase().replace(/[\u3041-\u3096]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/\s+/g,'')};
   $('#moq').oninput=function(){
@@ -112,10 +120,46 @@ if(MOBILE){
     [].forEach.call(ml.querySelectorAll('.mog'),function(s){s.hidden=!s.querySelector('.morow:not([hidden])')});
     $('#mo_none').hidden=n>0
   };
+})();
+// 対応サービス(読み込む・取り込むボタンの隣):対応しているサービスを、ジャンルごと(byGenre)に一覧にする。
+// 1行に サービス名(本棚にある冊数)と ログイン ↗(そのサービスの本棚のページ。ログインしていなければログイン画面になる)
+function lsStores(){return Object.keys(NAMES).filter(function(k){return LISTS[k]})}
+function lsMenu(open){
+  var m=$('#lsMenu');
+  if(open){
+    m.replaceChildren();
+    var n={};books.forEach(function(b){n[b.store]=(n[b.store]||0)+1});
+    m.appendChild(el('p','mnote','電子本棚が対応しているサービスです。ログイン ↗ で、そのサービスの本棚のページを開きます(ログインしていなければログイン画面になります)。'));
+    byGenre(lsStores()).forEach(function(g){
+      var box=el('div','lsg');box.setAttribute('role','group');box.setAttribute('aria-label',g[0]);
+      var h=el('p','mogh',g[0]);h.setAttribute('aria-hidden','true');box.appendChild(h);
+      g[1].forEach(function(k){
+        var row=el('div','lsrow'),nm=el('span','lsn',NAMES[k]);
+        if(n[k])nm.appendChild(el('span','lsc','(本棚に'+n[k]+'冊)'));
+        row.appendChild(nm);
+        var a=storeLink(k,'ログイン ↗');
+        if(a){a.setAttribute('aria-label',NAMES[k]+'にログインする(新しいタブで開く)');a.onclick=function(){lsMenu(false)};row.appendChild(a)}
+        box.appendChild(row)
+      });
+      m.appendChild(box)
+    })
+  }
+  m.hidden=!open;$('#lsBtn').setAttribute('aria-expanded',String(open))
 }
+$('#lsBtn').onclick=function(e){e.stopPropagation();var o=$('#lsMenu').hidden;closeMenus();lsMenu(o);if(o){var f=$('#lsMenu a');if(f)f.focus()}};
+autoClose('#lsMenu','#lsBtn',lsMenu);
+// ボタンを、見えているほうのバー(拡張機能の 読み込む か、ブックマークの 取り込む)の、そのボタンの隣に置く。
+// どちらも出ないとき(Android・読み込みの判定の前)は、専用のバー(lsbar)
+function placeLs(){
+  var w=$('#lsMw'),u=$('#updbar'),b=$('#bmbar'),l=$('#lsbar');
+  if(!u.hidden){u.insertBefore(w,$('#updSet').nextSibling);l.hidden=true}
+  else if(!b.hidden){b.insertBefore(w,$('#bmOpen').nextSibling);l.hidden=true}
+  else{l.appendChild(w);l.hidden=false}
+}
+placeLs();
 // 使い方(? ボタン)
 function helpMenu(open){$('#helpBox').hidden=!open;$('#helpBtn').setAttribute('aria-expanded',String(open))}
-function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false)}
+function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false);if(typeof lsMenu==='function')lsMenu(false)}
 $('#helpBtn').onclick=function(e){e.stopPropagation();var o=$('#helpBox').hidden;closeMenus();helpMenu(o)};
 autoClose('#helpBox','#helpBtn',helpMenu);
 // 表示の切り替え:表紙を並べる(grid。大きさは小・中・大) / リスト(list)。ボタンを押すとメニューから選ぶ
@@ -155,7 +199,7 @@ document.addEventListener('click',function(){menuWasOpen=[].some.call(document.q
 document.addEventListener('click',function(e){
   if(!$('#view').classList.contains('fold')||document.querySelector('dialog[open]'))return;
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest('button,a,input,select,textarea,label,summary,[contenteditable],[role=menu],[tabindex],dialog,details,.book,.cw,.menu,#toast,.outzone,.updlogin'))return;
+  if(t.closest('button,a,input,select,textarea,label,summary,[contenteditable],[role=menu],[tabindex],dialog,details,.book,.cw,.menu,#toast,.outzone,.updlogin,#manage,#qa'))return;
   // メニューが開いていたときの「外を押して閉じる」は、戻らずに閉じるだけにする
   if(menuWasOpen)return;
   if(String(window.getSelection?window.getSelection():'').length)return;

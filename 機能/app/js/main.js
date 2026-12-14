@@ -15,7 +15,7 @@ document.querySelectorAll('dialog').forEach(function(d){
   d.addEventListener('close',function(){var t=$('#toast');if(t&&d.contains(t))document.body.appendChild(t)});
 });
 // ボタンで出したメニュー(並べ替え・表示・サービス・?・購入済み一覧)、
-// ▶ で開いた欄(「同期・追加・取り込み」「完全に削除した本」など)も、枠の外を押したら閉じる。
+// ▶ で開いた欄(「完全に削除した本」など)・丸いボタンで開いた欄(本の開き方・同期など)も、枠の外を押したら閉じる。
 // 合言葉のウィンドウと同じく、そのときの押した操作は閉じるだけにし、表紙などを押しても本は開かない
 // (スクロールなどで押す操作にならなかったときは閉じない。▶ の欄の中の ▶ の欄は、外側の欄が閉じるときに一緒に隠れる)
 (function(){
@@ -28,8 +28,11 @@ document.querySelectorAll('dialog').forEach(function(d){
       var m=w.querySelector('.menu');if(m&&!m.hidden)r.push([w,closeMenus])
     });
     [].forEach.call(document.querySelectorAll('details[open]'),function(d){
-      if(vis(d)&&!d.parentNode.closest('dialog,details,.menu'))r.push([d,function(){d.open=false;if(d.classList.contains('gonebox'))goneOpen=false}])
+      if(vis(d)&&!d.parentNode.closest('dialog,details,.menu,#manage'))r.push([d,function(){d.open=false;if(d.classList.contains('gonebox'))goneOpen=false}])
     });
+    // 丸いボタンで開いた欄(本の開き方・同期など)。丸いボタンの並びを押したときは閉じない(ボタンで切り替える)
+    var mg=document.getElementById('manage');
+    if(mg&&!mg.hidden)r.push([mg,function(){manOpen('')},document.getElementById('qa')]);
     return r
   }
   window.addEventListener('pointerdown',function(e){
@@ -66,10 +69,14 @@ migrate();
 render();
 histInit();
 // 一手戻る:ボタンと Ctrl+Z(Mac は ⌘+Z)。文字の入力中・編集画面などが開いているときは、ブラウザの元に戻すに任せる
+// 一手進む:ボタンと Ctrl+Y・Ctrl+Shift+Z(Mac は ⌘+Shift+Z)
 $('#undoBtn').onclick=stepBack;
+$('#redoBtn').onclick=stepFwd;
 document.addEventListener('keydown',function(e){
-  if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='z')return;
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  var k=(e.key||'').toLowerCase(),fw=k==='y'&&!e.shiftKey||k==='z'&&e.shiftKey;
+  if(!fw&&(k!=='z'||e.shiftKey))return;
   var t=e.target;
   if(document.querySelector('dialog[open]')||(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')))return;
-  e.preventDefault();stepBack()
+  e.preventDefault();if(fw)stepFwd();else stepBack()
 });
