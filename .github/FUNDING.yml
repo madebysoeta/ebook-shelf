@@ -1,0 +1,11 @@
+# GitHub のリポジトリに 支援する(Sponsor)ボタンを出すための設定。
+# 使うものだけ残し、〇〇 を自分のユーザー名に書き換える。使わない行は消すか # を付けたままにする。
+
+# GitHub Sponsors(登録して承認されてから有効にする)
+# github: [madebyyukei]
+
+# Ko-fi(https://ko-fi.com/〇〇 の 〇〇 の部分)
+ko_fi: madebyyukei
+
+# CAMPFIRE などのほかのページ(4つまで)
+# custom: ["https://camp-fire.jp/projects/view/〇〇"]

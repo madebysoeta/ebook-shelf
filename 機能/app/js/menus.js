@@ -2,6 +2,17 @@
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は ebook-shelf.html の <script> の順)
 
 $('#q').oninput=function(e){q=e.target.value.trim().toLowerCase();render()};
+// 検索:虫眼鏡を押すと検索欄が開く。空のまま離れる・Esc で閉じる(Esc は検索の言葉も消す)
+function qOpen(o){$('#tools').classList.toggle('qon',o);$('#qBtn').setAttribute('aria-expanded',String(o));if(o)$('#q').focus()}
+$('#qBtn').onclick=function(){qOpen(true)};
+$('#q').addEventListener('blur',function(){if(!this.value)qOpen(false)});
+$('#q').addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  e.stopPropagation();
+  if(this.value){this.value='';q='';render()}
+  this.blur();qOpen(false);$('#qBtn').focus()
+});
+if($('#q').value)qOpen(true);
 // メニューを、外をクリック・Escキーで閉じる(menu・btn:メニューと開くボタンのセレクタ、show:開け閉めする関数)
 function autoClose(menu,btn,show){
   document.addEventListener('click',function(e){if(!$(menu).hidden&&!e.target.closest('.mw'))show(false)});
@@ -37,6 +48,8 @@ function manOpen(p){
   m.hidden=!p;
   [].forEach.call(document.querySelectorAll('.qb'),function(b){b.setAttribute('aria-expanded',String(!!p&&b.dataset.p===p))});
   [].forEach.call(document.querySelectorAll('.mp'),function(x){x.hidden=x.dataset.p!==p});
+  // 取り込み・1冊ずつ追加 を開いているときは、本を追加 のボタンを押している形にする
+  $('#addBtn').classList.toggle('on',p==='imp'||p==='add');
   if(!p)return;
   $('#manT').textContent=MANT[p]||'';
   if(p==='mob')drawMob();
@@ -46,12 +59,6 @@ function manOpen(p){
   e.stopPropagation();
   manOpen(b.getAttribute('aria-expanded')==='true'?'':b.dataset.p)
 }});
-// 拡張機能があれば(ストアから本を読み込む の行が出ていれば)、丸いボタンをその行の ⚙ の右に置く。なければ専用の行
-function placeQa(){
-  var q=$('#qa'),u=$('#updbar');
-  if(!u.hidden){if(q.parentNode!==u)u.insertBefore(q,$('#updStop'));q.classList.add('inbar')}
-}
-placeQa();
 $('#manX').onclick=function(){var p=document.querySelector('.qb[aria-expanded=true]');manOpen('');if(p)p.focus()};
 // 本の開き方(スマホ・タブレットも PC も)。PC でアプリで開けるのは、PC 版のアプリがある Kindle・ヨドバシ(PCAPPS・appOk)
 var ml=$('#mobl'),drawMob,moGo;
@@ -160,7 +167,35 @@ function drawSvc(){
 }
 // 使い方(? ボタン)
 function helpMenu(open){$('#helpBox').hidden=!open;$('#helpBtn').setAttribute('aria-expanded',String(open))}
-function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false)}
+function closeMenus(){sortMenu(false);helpMenu(false);layMenu(false);addMenu(false)}
+// 本を追加:ストアから本を読み込む(拡張機能)・購入済み一覧から取り込む・1冊ずつ追加 のメニュー。
+// 拡張機能が入っていれば読み込む・⚙、入っていないパソコンの Chrome・Edge では入れ方、スマホなどでは出さない
+function addMenu(open){
+  var m=$('#addMenu');
+  if(open){
+    m.replaceChildren();
+    var ext=!$('#updbar').hidden,ua=navigator.userAgent,pc=!MOBILE&&/(Chrome|Chromium|Edg)\//.test(ua)&&!/OPR\/|Firefox\//.test(ua);
+    var item=function(t,d,fn,cls){
+      var b=el('button',cls||'');b.type='button';b.setAttribute('role','menuitem');
+      b.appendChild(el('b','',t));if(d)b.appendChild(el('span','',d));
+      b.onclick=function(e){e.stopPropagation();addMenu(false);fn()};m.appendChild(b)
+    };
+    if(ext){
+      item('↻ ストアから本を読み込む','ログインしているストアの本を、まとめて読み込みます',function(){$('#upd').click()});
+      item('⚙ 読み込むストアを選ぶ','',function(){$('#updSet').click()},'sub');
+    }else if(pc)item('↻ ストアから本を読み込む','拡張機能を入れると使えます(入れ方を見る)',function(){extGuide(false)});
+    if(ext||pc)m.appendChild(el('hr',''));
+    item('購入済み一覧から取り込む',ext?'拡張機能で読めないストアの本を、ブックマークや貼り付けで取り込みます':'ブックマーク、またはコピーして貼り付けで取り込みます',function(){manOpen('imp')});
+    item('1冊ずつ追加','タイトルやリンクを入れて追加します。紙の本もここから',function(){manOpen('add')});
+  }
+  m.hidden=!open;$('#addBtn').setAttribute('aria-expanded',String(open))
+}
+$('#addBtn').onclick=function(e){e.stopPropagation();var o=$('#addMenu').hidden;closeMenus();addMenu(o)};
+autoClose('#addMenu','#addBtn',addMenu);
+// いちばん下の案内:使い方(上の ? を開く)・拡張機能の入れ方(パソコンの Chrome・Edge だけ)
+$('#ft_help').onclick=function(e){e.stopPropagation();scrollTo(0,0);closeMenus();helpMenu(true)};
+$('#ft_ext').hidden=MOBILE||!/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
+$('#ft_ext').onclick=function(){extGuide(false)};
 $('#helpBtn').onclick=function(e){e.stopPropagation();var o=$('#helpBox').hidden;closeMenus();helpMenu(o)};
 autoClose('#helpBox','#helpBtn',helpMenu);
 // 表示の切り替え:表紙を並べる(grid。大きさは小・中・大) / リスト(list)。ボタンを押すとメニューから選ぶ
@@ -202,7 +237,7 @@ document.addEventListener('click',function(){menuWasOpen=[].some.call(document.q
 document.addEventListener('click',function(e){
   if(!$('#view').classList.contains('fold')||document.querySelector('dialog[open]'))return;
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest('button,a,input,select,textarea,label,summary,[contenteditable],[role=menu],[tabindex],dialog,details,.book,.cw,.menu,#toast,.outzone,.updlogin,#manage,#qa'))return;
+  if(t.closest('button,a,input,select,textarea,label,summary,[contenteditable],[role=menu],[tabindex],dialog,details,.book,.cw,.menu,#toast,.outzone,.updlogin,#manage,.apb,.apf'))return;
   // メニューが開いていたときの「外を押して閉じる」は、戻らずに閉じるだけにする
   if(menuWasOpen)return;
   if(String(window.getSelection?window.getSelection():'').length)return;

@@ -938,7 +938,68 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 /* 検索欄は左から(PC の幅のとき)。並べ替え〜? は右にそろえる */
 @media(min-width:601px){
   #tools #q{flex:1 1 240px;max-width:360px}
-  #tools #q+.mw{margin-left:auto}
+  /* 虫眼鏡(検索欄を開いたときは検索欄)から右にそろえる */
+  #tools #qBtn,#tools.qon #q{margin-left:auto}
 }
 /* 本・フォルダの編集の 保存・キャンセル は、高さはそのままで横に広げる(残りの幅を2つで分ける。ゴミ箱へ はそのまま) */
 #ed .row .btn:not(.trbtn),#fd .row .btn:not(.trbtn){flex:1 1 0}
+/* ===== ヘッダー:アプリ名・本を追加・本の開き方・同期・対応サービス・? ===== */
+main{padding-top:16px}
+.apb{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.apb .in{max-width:max(1040px,90vw);margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:14px;box-sizing:border-box;position:relative}
+.apb .brand{display:flex;align-items:center;gap:8px;margin:0;flex:none;font:700 19px/1 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.04em}
+.apb .brand img{width:30px;height:30px;border-radius:7px}
+.apn{min-width:0;flex:1 1 auto}
+.apb .qa{margin:0;gap:2px;padding:0}
+.apb .qb{flex-direction:row;gap:6px;min-width:0;padding:8px 10px;border-radius:8px}
+.apb .qi{width:auto;height:auto;border:0;background:none;font-size:18px}
+.apb .qb:hover,.apb .qb:hover .qi{background:var(--line)}
+.apb .qb[aria-expanded="true"]{background:var(--k);color:var(--accink)}
+.apb .qb[aria-expanded="true"] .qi{background:none;border:0;color:inherit}
+.apb .ql{font-size:13px}
+.apb .apr{flex:none;margin-left:auto}
+.brk{display:none}
+/* 本を追加(塗りのボタン)と、そのメニュー(項目の名前と説明の2行) */
+.addw{flex:none}
+.addb{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--k);background:var(--k);color:var(--accink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.addb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.addb.on{background:var(--panel);color:var(--k)}
+.addm{min-width:300px;padding:6px}
+.addm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal}
+.addm button b{font-size:14px}
+.addm button span{font-size:12px;color:var(--mute);font-weight:400}
+.addm .sub{padding-left:28px}
+.addm hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+/* ストアから本を読み込む・⚙ は 本を追加 のメニューから押す。この行には、読み込み中の様子と結果だけを出す */
+#upd,#updSet{display:none}
+#updbar:not(:has(#updStop:not([hidden]))):not(:has(#updres:not([hidden]))):not(:has(#updmsg:not(:empty))){display:none}
+.menu.help .hsup{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+.menu.help .hsup a{color:var(--ink);font-weight:700}
+/* 検索:ふだんは虫眼鏡だけ */
+#tools:not(.qon) #q{display:none}
+#tools.qon #qBtn{display:none}
+#qBtn{display:inline-flex;align-items:center;justify-content:center}
+/* スマホ:1段目に名前と ?、2段目に 本を追加 と3つのボタン */
+@media(max-width:699px){
+  .apb .in{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}
+  .apb .brand{order:0;font-size:17px}
+  .apb .brand img{width:26px;height:26px}
+  .apb .apr{order:1}
+  .brk{display:block;order:2;flex-basis:100%;height:0}
+  .addw{order:3}
+  .apn{order:4;flex:1 1 0}
+  .apb .qa{justify-content:space-between}
+  .apb .qb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 2px}
+  .apb .ql{font-size:11px}
+  .addb{flex-direction:column;gap:2px;padding:6px 12px;border-radius:10px;font-size:11px}
+  .addm{min-width:0}
+}
+/* ===== いちばん下(アプリ名・案内・支援) ===== */
+.apf{max-width:max(1040px,90vw);margin:0 auto;padding:20px 18px calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:13px;box-sizing:border-box}
+.apf .brand{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-weight:700;font-size:16px}
+.apf .brand img{border-radius:6px}
+.apf .brand small{font-size:12px;font-weight:400;color:var(--mute)}
+.apf nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
+.apf nav a,.apf nav button{color:var(--ink);font:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.apf .kofi{display:inline-block;margin:0 0 12px;text-decoration:none}
+.apf p{margin:4px 0}

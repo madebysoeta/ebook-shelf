@@ -15,13 +15,25 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215e">
-<script src="機能/app/js/head.js?v=20261215e"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215f">
+<script src="機能/app/js/head.js?v=20261215f"></script>
 </head>
 <body>
-<main>
-  <div class="hd"><h1>電子本棚</h1>
-    <div class="mw">
+<!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
+     スマホでは、1段目に名前と ?、2段目に 本を追加 と3つのボタンを並べる -->
+<header class="apb">
+  <div class="in">
+    <h1 class="brand"><img src="機能/app/icon-192.png" alt="" width="30" height="30">電子本棚</h1>
+    <!-- 本を追加:ストアから本を読み込む(拡張機能)・購入済み一覧から取り込む・1冊ずつ追加 をまとめたメニュー(中身は開くたびに作る) -->
+    <div class="mw addw"><button class="addb" id="addBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>本を追加</button><div class="menu left addm" id="addMenu" role="menu" aria-label="本を追加" hidden></div></div>
+    <nav class="apn" aria-label="機能">
+    <div class="qa" id="qa" role="group" aria-label="本の開き方・同期・対応サービス">
+      <button class="qb" type="button" data-p="mob" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ql">本の開き方</span></button>
+      <button class="qb" type="button" data-p="bak" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span><span class="ql">同期</span></button>
+      <button class="qb" type="button" data-p="svc" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="ql">対応サービス</span></button>
+    </div>
+    </nav>
+    <div class="mw apr">
       <button class="btn ghost ico" id="helpBtn" type="button" aria-haspopup="true" aria-expanded="false" title="使い方" aria-label="使い方">?</button>
       <div class="menu help" id="helpBox" role="dialog" aria-label="使い方" hidden>
         <p class="t">使い方</p>
@@ -48,9 +60,13 @@
           <li>⇅ の 未読了を上に・読了済みを上に で、読み終わっていない本・読み終わった本を先に並べられます。</li>
           <li>タブが入りきらないときは、ホイールか ‹ › で横に動かせます。スマホ・タブレットは横にスワイプすると、となりのタブに移ります。</li>
         </ul>
+        <p class="hsup"><a href="https://ko-fi.com/madebyyukei" target="_blank" rel="noopener">☕ 開発を支援する(Ko-fi)</a></p>
       </div>
     </div>
+    <i class="brk" aria-hidden="true"></i>
   </div>
+</header>
+<main>
 
   <!-- 前の、拡張機能がないときの ストアから本を取り込む ボタン。今はどの端末でも出さない(取り込みは丸いボタンの 取り込み から。案内の画面のボタンが押す) -->
   <div class="bar" id="bmbar" hidden>
@@ -76,14 +92,6 @@
     <button class="btn ghost" id="extupd_x" type="button">あとで</button>
   </div>
 
-  <!-- 取り込み・本の開き方・同期・追加・対応サービスは、丸いボタンで開く(拡張機能があれば、ストアから本を読み込む の隣に置く。機能/app/js/menus.js の placeQa)(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
-  <div class="qa" id="qa" role="group" aria-label="取り込み・本の開き方・同期・追加・対応サービス">
-    <button class="qb" type="button" data-p="imp" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="ql">取り込み</span></button>
-    <button class="qb" type="button" data-p="mob" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ql">本の開き方</span></button>
-    <button class="qb" type="button" data-p="bak" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span><span class="ql">同期</span></button>
-    <button class="qb" type="button" data-p="add" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ql">追加</span></button>
-    <button class="qb" type="button" data-p="svc" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="ql">対応サービス</span></button>
-  </div>
   <div id="manage" class="manp" role="region" aria-labelledby="manT" hidden>
     <div class="manh"><p class="t2" id="manT"></p><button class="btn ghost ico mx" id="manX" type="button" aria-label="閉じる">✕</button></div>
     <section class="mp" data-p="add" hidden>
@@ -211,6 +219,8 @@
   <!-- 検索〜タブは、下へスクロールしても画面の上に残す(position:sticky) -->
   <div class="stick" id="stick">
   <div class="bar" id="tools">
+    <!-- 検索:ふだんは虫眼鏡のボタンだけ。押すと検索欄が開き、空のまま離れると閉じる(機能/app/js/menus.js) -->
+    <button class="btn ghost ico" id="qBtn" type="button" title="検索" aria-label="検索" aria-expanded="false"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <input type="search" id="q" placeholder="検索" title="タイトル・著者・フォルダで検索" aria-label="タイトル・著者・フォルダで検索">
     <div class="mw">
       <button class="btn ghost ico" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false">⇅</button>
@@ -320,6 +330,14 @@
 
   <p class="note">データはこのブラウザに保存されます(同期を使うと、ほかの端末ともそろいます)。</p>
 </main>
+<!-- いちばん下:アプリ名と、使い方・拡張機能の入れ方・GitHub・支援(Ko-fi) -->
+<footer class="apf">
+  <p class="brand"><img src="機能/app/icon-192.png" alt="" width="24" height="24">電子本棚<small>Denshi Hondana</small></p>
+  <nav aria-label="案内"><button type="button" id="ft_help">使い方</button><button type="button" id="ft_ext">拡張機能の入れ方</button><a href="https://github.com/madebyyukei/ebook-shelf" target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="btn kofi" href="https://ko-fi.com/madebyyukei" target="_blank" rel="noopener">☕ 開発を支援する(Ko-fi)</a>
+  <p>本のデータは、この端末のブラウザの中だけに保存されます。</p>
+  <p>各ストアとは関係のない個人の制作物です。ストア名は各社の商標です。</p>
+</footer>
 
 <datalist id="al"></datalist>
 <dialog id="ed" aria-labelledby="e_h">
@@ -450,17 +468,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261215e"></script>
-<script src="機能/app/js/render.js?v=20261215e"></script>
-<script src="機能/app/js/tabs.js?v=20261215e"></script>
-<script src="機能/app/js/menus.js?v=20261215e"></script>
-<script src="機能/app/js/dnd.js?v=20261215e"></script>
-<script src="機能/app/js/dialogs.js?v=20261215e"></script>
-<script src="機能/app/js/import.js?v=20261215e"></script>
-<script src="機能/app/js/copy.js?v=20261215e"></script>
-<script src="機能/app/js/sync.js?v=20261215e"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261215e"></script>
-<script src="機能/app/js/extension.js?v=20261215e"></script>
-<script src="機能/app/js/main.js?v=20261215e"></script>
+<script src="機能/app/js/core.js?v=20261215f"></script>
+<script src="機能/app/js/render.js?v=20261215f"></script>
+<script src="機能/app/js/tabs.js?v=20261215f"></script>
+<script src="機能/app/js/menus.js?v=20261215f"></script>
+<script src="機能/app/js/dnd.js?v=20261215f"></script>
+<script src="機能/app/js/dialogs.js?v=20261215f"></script>
+<script src="機能/app/js/import.js?v=20261215f"></script>
+<script src="機能/app/js/copy.js?v=20261215f"></script>
+<script src="機能/app/js/sync.js?v=20261215f"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261215f"></script>
+<script src="機能/app/js/extension.js?v=20261215f"></script>
+<script src="機能/app/js/main.js?v=20261215f"></script>
 </body>
 </html>

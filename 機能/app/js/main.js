@@ -32,7 +32,7 @@ document.querySelectorAll('dialog').forEach(function(d){
     });
     // 丸いボタンで開いた欄(本の開き方・同期など)。丸いボタンの並びを押したときは閉じない(ボタンで切り替える)
     var mg=document.getElementById('manage');
-    if(mg&&!mg.hidden)r.push([mg,function(){manOpen('')},document.getElementById('qa')]);
+    if(mg&&!mg.hidden)r.push([mg,function(){manOpen('')},document.querySelector('.apb')]);
     return r
   }
   window.addEventListener('pointerdown',function(e){
