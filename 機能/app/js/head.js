@@ -8,3 +8,6 @@ try{
   var C=localStorage.getItem('ebookshelf:csize');
   if(C==='s'||C==='l')document.documentElement.setAttribute('data-cs',C)
 }catch(e){}
+
+// アプリとして置く(Chrome・Edge・Android)の案内を、ブラウザの自動の表示の代わりに、アイコンを押したときに出す(機能/app/js/menus.js の instApp)
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});

@@ -467,3 +467,66 @@ if(MOBILE)(function(){
   document.addEventListener('touchend',onEnd,{passive:true});
   document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
+
+// ヘッダーのアイコン:電子本棚をアプリとしてデスクトップ・ホーム画面に置く
+// Chrome・Edge・Android はブラウザの確認画面を出す。出せないとき(iPhone・iPad・Safari・Firefox・もう置いたあと)は手順を出す
+function instApp(){
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+    and=/Android/.test(ua),edge=/Edg/.test(ua),ff=/Firefox|FxiOS/.test(ua),
+    mac=/Macintosh/.test(ua)&&!ios,saf=/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua),
+    app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(!app&&window.__bip){
+    var p=window.__bip;window.__bip=null;
+    p.prompt();
+    if(p.userChoice)p.userChoice.then(function(r){if(r&&r.outcome!=='accepted')window.__bip=p});
+    return;
+  }
+  var ol=$('#insd_steps'),s='',n='';
+  ol.replaceChildren();
+  var li=function(){var x=el('li','');[].forEach.call(arguments,function(a){x.appendChild(typeof a==='string'?document.createTextNode(a):a)});ol.appendChild(x)};
+  if(app)s='今はアプリとして開いています。もう置いてあります。';
+  else if(location.protocol==='file:'){
+    s='パソコンのファイルとして開いた本棚は、アプリとして置けません。';
+    var a=el('a','','https://madebysoeta.github.io/ebookone/');a.href=a.textContent;a.rel='noopener';
+    li(a,' を開いて、そこでもう一度アイコンを押してください。');
+  }else if(ios){
+    s='Safari(iPhone・iPad の Chrome も同じ)で、ホーム画面に置きます。';
+    li('アドレス欄のそばにある 共有 ボタン(四角から上向きの矢印)を押します。');
+    li('ホーム画面に追加 を選びます(見つからないときは、下へ動かすか 編集 から出します)。');
+    li('右上の 追加 を押すと、ホーム画面に電子本棚のアイコンができます。');
+    n='ホーム画面から開いた電子本棚は、ブラウザで開いたときとは本棚が別になります。同期の合言葉を入れると、同じ本棚にそろいます。';
+  }else if(and){
+    s='ホーム画面に電子本棚のアイコンを置きます。';
+    li('右上の ⋮ (メニュー)を押します。');
+    li('ホーム画面に追加 または アプリをインストール を選びます。');
+    li('インストール(追加)を押します。');
+    n='メニューに 開く や アプリで開く があるときは、もう置いてあります。';
+  }else if(mac&&saf){
+    s='Mac の Safari で、Dock に置きます。';
+    li('上のメニューの ファイル を開きます。');
+    li('Dock に追加 を選び、追加 を押します。');
+  }else if(ff){
+    s='Firefox はアプリとして置く機能がありません。';
+    li('Chrome か Edge でこのページを開いて、もう一度アイコンを押すと置けます。');
+    li('Firefox のまま使うなら、アドレス欄の左の鍵のマークを、デスクトップへドラッグすると、開くためのショートカットができます。');
+  }else if(edge){
+    s='Edge で、デスクトップ・スタートメニューに置きます。';
+    li('右上の … (メニュー)を押します。');
+    li('アプリ → このサイトをアプリとしてインストール を選びます。');
+    li('インストール を押します。');
+    n='メニューに 電子本棚 を開く があるときは、もう置いてあります。';
+  }else{
+    s='Chrome で、デスクトップ・スタートメニューに置きます。';
+    li('右上の ⋮ (メニュー)を押します。');
+    li('キャスト、保存、共有 → ページをアプリとしてインストール(またはショートカットを作成)を選びます。');
+    li('インストール を押します。');
+    n='アドレス欄の右にインストールのマークが出ていれば、そこからも置けます。メニューに 電子本棚 を開く があるときは、もう置いてあります。';
+  }
+  $('#insd_s').textContent=s;
+  $('#insd_n').textContent=n;$('#insd_n').hidden=!n;
+  $('#insd').showModal();
+}
+$('#instBtn').onclick=instApp;
+$('#insd_x').onclick=function(){$('#insd').close()};
+// 置き終わったら、ボタンを押したときの確認画面はもう出さない
+window.addEventListener('appinstalled',function(){window.__bip=null});

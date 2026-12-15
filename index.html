@@ -15,15 +15,16 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215k">
-<script src="機能/app/js/head.js?v=20261215k"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215l">
+<script src="機能/app/js/head.js?v=20261215l"></script>
 </head>
 <body>
 <!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
      スマホでは、1段目に名前と ?、2段目に 本を追加 と3つのボタンを並べる -->
 <header class="apb">
   <div class="in">
-    <h1 class="brand"><img src="機能/app/icon-192.png" alt="" width="30" height="30"><span class="bt">電子本棚</span></h1>
+    <!-- アイコンを押すと、電子本棚をアプリとしてデスクトップ・ホーム画面に置く(機能/app/js/menus.js の instApp) -->
+    <h1 class="brand"><button class="inst" id="instBtn" type="button" title="アプリとして置く(デスクトップ・ホーム画面)" aria-label="電子本棚をアプリとしてデスクトップ・ホーム画面に置く"><img src="機能/app/icon-192.png" alt="" width="30" height="30"></button><span class="bt">電子本棚</span></h1>
     <!-- 本を追加:ストアから本を読み込む(拡張機能)・購入済み一覧から取り込む・1冊ずつ追加 をまとめたメニュー(中身は開くたびに作る) -->
     <div class="mw addw"><button class="addb" id="addBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>本を追加</button><div class="menu left addm" id="addMenu" role="menu" aria-label="本を追加" hidden></div></div>
     <nav class="apn" aria-label="機能">
@@ -420,6 +421,14 @@
   <ol id="extd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
   <div class="row"><button class="btn ghost" id="extd_x" type="button">閉じる</button></div>
 </dialog>
+<!-- アプリとして置く手順(ブラウザが自動で置けないとき。機能/app/js/menus.js の instApp が端末に合わせて書く) -->
+<dialog id="insd" aria-labelledby="insd_h">
+  <p class="t" id="insd_h" style="margin:0 0 6px">電子本棚をアプリとして置く</p>
+  <p class="a" id="insd_s" style="margin:0 0 4px"></p>
+  <ol id="insd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
+  <p class="a" id="insd_n" style="margin:0 0 8px"></p>
+  <div class="row"><button class="btn ghost" id="insd_x" type="button">閉じる</button></div>
+</dialog>
 <!-- 同期で本がたくさん消えそうなとき、そろえる前に確かめる(いたずら・まちがいで本棚を消されないように) -->
 <dialog id="sg" aria-label="同期の確認">
   <p class="t" style="margin:0 0 8px">本棚の本がたくさん消えます</p>
@@ -470,17 +479,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261215k"></script>
-<script src="機能/app/js/render.js?v=20261215k"></script>
-<script src="機能/app/js/tabs.js?v=20261215k"></script>
-<script src="機能/app/js/menus.js?v=20261215k"></script>
-<script src="機能/app/js/dnd.js?v=20261215k"></script>
-<script src="機能/app/js/dialogs.js?v=20261215k"></script>
-<script src="機能/app/js/import.js?v=20261215k"></script>
-<script src="機能/app/js/copy.js?v=20261215k"></script>
-<script src="機能/app/js/sync.js?v=20261215k"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261215k"></script>
-<script src="機能/app/js/extension.js?v=20261215k"></script>
-<script src="機能/app/js/main.js?v=20261215k"></script>
+<script src="機能/app/js/core.js?v=20261215l"></script>
+<script src="機能/app/js/render.js?v=20261215l"></script>
+<script src="機能/app/js/tabs.js?v=20261215l"></script>
+<script src="機能/app/js/menus.js?v=20261215l"></script>
+<script src="機能/app/js/dnd.js?v=20261215l"></script>
+<script src="機能/app/js/dialogs.js?v=20261215l"></script>
+<script src="機能/app/js/import.js?v=20261215l"></script>
+<script src="機能/app/js/copy.js?v=20261215l"></script>
+<script src="機能/app/js/sync.js?v=20261215l"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261215l"></script>
+<script src="機能/app/js/extension.js?v=20261215l"></script>
+<script src="機能/app/js/main.js?v=20261215l"></script>
 </body>
 </html>
