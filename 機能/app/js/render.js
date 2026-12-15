@@ -39,7 +39,11 @@ function firstGuide(){
     var b=el('button','btn','↻ ストアから本を読み込む');
     b.type='button';
     b.onclick=function(e){e.stopPropagation();$('#upd').click()};
-    w.appendChild(b);
+    // となりに 読み込むサービス選択(⚙)
+    var bs=el('button','btn ghost');bs.type='button';bs.innerHTML=$('#updSet').innerHTML;
+    bs.onclick=function(e){e.stopPropagation();$('#updSet').click()};
+    var br=el('div','');br.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+    br.appendChild(b);br.appendChild(bs);w.appendChild(br);
   }else{
     // スマホ・タブレット:ブックマークで取り込むのを一番にすすめ、ほかの端末と同期・コピーも案内する
     if(MOBILE){
@@ -417,7 +421,7 @@ function renderIn(){
   $('#selbar').hidden=!selMode;$('#selBtn').setAttribute('aria-pressed',String(selMode));
   $('#sn').textContent=Object.keys(sel).length+'冊'+(Object.keys(selF).length?'・'+Object.keys(selF).length+'フォルダ':'')+'選択中';
   $('#sDel').hidden=!Object.keys(sel).length&&!Object.keys(selF).length;
-  $('#selBtn').textContent=selMode?'選択を終了':'選択';
+  (function(t){$('#selBtn').title=t;$('#selBtn').setAttribute('aria-label',t)})(selMode?'選択を終了':'選択');
   // ゴミ箱タブの選択の欄:まとめて編集・ゴミ箱へ の代わりに、本棚に戻す・完全に削除
   var inT=view==='trash',nT=Object.keys(selT).length;
   $('#sEdit').hidden=inT;

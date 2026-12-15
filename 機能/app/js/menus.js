@@ -182,7 +182,7 @@ function addMenu(open){
     };
     if(ext){
       item('↻ ストアから本を読み込む','ログインしているストアの本を、まとめて読み込みます',function(){$('#upd').click()});
-      item('⚙ 読み込むストアを選ぶ','',function(){$('#updSet').click()},'sub');
+      item('⚙ 読み込むサービス選択','',function(){$('#updSet').click()},'sub');
     }else if(pc)item('↻ ストアから本を読み込む','拡張機能を入れると使えます(入れ方を見る)',function(){extGuide(false)});
     if(ext||pc)m.appendChild(el('hr',''));
     item('購入済み一覧から取り込む',ext?'拡張機能で読めないストアの本を、ブックマークや貼り付けで取り込みます':'ブックマーク、またはコピーして貼り付けで取り込みます',function(){manOpen('imp')});
