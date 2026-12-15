@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "電子本棚 更新",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "description": "電子本棚の ストアから本を読み込む で、Kindle・楽天Kobo など各ストアの購入済みの本を、まとめて本棚に取り込みます。",
   "permissions": ["scripting", "storage"],
   "host_permissions": [
@@ -33,7 +33,7 @@
   "action": { "default_title": "電子本棚を開く", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
   "background": { "service_worker": "background.js" },
   "content_scripts": [
-    { "matches": ["file:///*", "https://madebysoeta.github.io/ebook-shelf/*", "https://madebysoeta.github.io/ebookone/*"], "js": ["content.js"], "run_at": "document_idle" },
+    { "matches": ["file:///*", "https://madebysoeta.github.io/ebookone/*"], "js": ["content.js"], "run_at": "document_idle" },
     { "matches": ["https://books.rakuten.co.jp/e-book/kobo/library/*"], "js": ["kobo.js"], "run_at": "document_start" },
     { "matches": ["https://honto.jp/ebook/pd_*"], "js": ["honto.js"], "run_at": "document_start" },
     { "matches": ["https://manga.line.me/book/detail*"], "js": ["linemanga.js"], "run_at": "document_start" }

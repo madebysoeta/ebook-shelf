@@ -1,5 +1,5 @@
 // フォルダの解除と、ドラッグ&ドロップ(パソコンはマウス、スマホ・タブレットは長押し)・自由な並び替え
-// (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は ebook-shelf.html の <script> の順)
+// (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は index.html の <script> の順)
 
 function disbandQuiet(id){
   var p=fdata[id].parent||'';if(p&&!fdata[p])p='';
