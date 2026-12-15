@@ -9,7 +9,7 @@ var UPD=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','
 var extCaps=[],usChk=false,usChkT=0;
 // 拡張機能の新しい版(機能/extension/manifest.json の version と同じにする。拡張機能を更新したら、ここも上げる)。
 // 入っている版(ready で届く ver。1.18.0 より前の版は送らない)がこれより古ければ、更新をすすめる
-var EXT_NEW='1.18.0',extVer='';
+var EXT_NEW='1.18.1',extVer='';
 function verLt(a,b){
   a=String(a||'0').split('.');b=String(b).split('.');
   for(var i=0;i<3;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y}
@@ -337,7 +337,7 @@ function extGuide(upd){
   if(upd)return extGuideUpd(ol,li,file,mg,edge,cp);
   if(file)li('この本棚のファイル(ebook-shelf.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
   else{
-    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
+    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebyyukei/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
     li(a,'し、右クリックの すべて展開 で展開します。中の 機能 フォルダにある extension フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
   }
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
@@ -352,7 +352,7 @@ function extGuideUpd(ol,li,file,mg,edge,cp){
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
   if(!file){
     li('電子本棚 更新 のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');
-    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
+    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebyyukei/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
     li(a,'して展開し、中の 機能 フォルダにある extension フォルダの中身を、前に入れた extension フォルダに上書きでコピーします(フォルダの場所は変えないでください)。');
   }
   li('電子本棚 更新 の ',el('b','',edge?'再読み込み':'↻'),' ボタンを押します。');
