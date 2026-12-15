@@ -65,7 +65,7 @@ function unseal(key,buf){
 }
 function syncReady(){
   if(!SYNC_URL){
-    syncMsg('コピー用のサーバーがまだ設定されていません(README の 別の端末に本棚をコピー の項目を見てください)。',1);
+    syncMsg('コピー用のサーバーがまだ設定されていません。',1);
     return false
   }
   if(!window.crypto||!crypto.subtle){syncMsg('このブラウザでは使えません。',1);return false}
