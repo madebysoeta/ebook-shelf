@@ -151,7 +151,8 @@ function svcGrid(m,keys,rows){
   })
 }
 function drawSvc(){
-  svcGrid($('#svcl'),Object.keys(NAMES).filter(function(k){return LISTS[k]}),function(k){
+  // ジャンル(UGRP)に入っていないサービス(そのほか)は出さない
+  svcGrid($('#svcl'),Object.keys(NAMES).filter(function(k){return LISTS[k]&&UGRP.some(function(g){return g[1].indexOf(k)>-1})}),function(k){
     var a=storeLink(k,'ログイン ↗');
     if(a)a.setAttribute('aria-label',NAMES[k]+'にログインする(新しいタブで開く)');
     return [[NAMES[k],a]]
