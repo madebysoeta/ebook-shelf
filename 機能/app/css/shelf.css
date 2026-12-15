@@ -940,3 +940,6 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
   #tools #q{flex:1 1 240px;max-width:360px}
   #tools #q+.mw{margin-left:auto}
 }
+/* 本・フォルダの編集の 保存・キャンセル などは、押しやすいよう大きくする(スマホは横に並ぶ幅に収める) */
+#ed .row .btn,#fd .row .btn{min-height:44px;padding:10px 22px;font-size:15px}
+@media(max-width:699px){#ed .row .btn,#fd .row .btn{padding:10px 14px}}

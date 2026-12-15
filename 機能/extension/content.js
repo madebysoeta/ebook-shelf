@@ -60,7 +60,8 @@
 
   // 拡張機能が入っていることをページに知らせる(「ストアから本を読み込む」ボタンが出る)
   // caps:この版でできること(login:ログインしているかを確かめる。1.11.0 から)
-  window.postMessage({ src: 'ebs-ext', type: 'ready', caps: ['login'] }, '*');
+  // ver:この拡張機能の版(1.18.0 から。本棚が新しい版と比べて、古ければ更新をすすめる)
+  window.postMessage({ src: 'ebs-ext', type: 'ready', caps: ['login'], ver: chrome.runtime.getManifest().version }, '*');
 
   // 拡張機能のアイコンを押したとき、開いている本棚に移れるよう、このページを拡張機能に知らせる(1.17.0 から)
   try { chrome.runtime.sendMessage({ type: 'ebs-here' }); } catch (x) { /* 拡張機能が更新された */ }

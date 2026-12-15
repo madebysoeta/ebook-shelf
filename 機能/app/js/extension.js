@@ -7,6 +7,25 @@
 var UPD=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi','ebookjapan'],UKEY='ebookshelf:upd',updBusy=false,updReq=[],usThen=false;
 // extCaps:入っている拡張機能でできること(ready で届く)。usChk:ログインを確かめている途中か
 var extCaps=[],usChk=false,usChkT=0;
+// 拡張機能の新しい版(機能/extension/manifest.json の version と同じにする。拡張機能を更新したら、ここも上げる)。
+// 入っている版(ready で届く ver。1.18.0 より前の版は送らない)がこれより古ければ、更新をすすめる
+var EXT_NEW='1.18.0',extVer='';
+function verLt(a,b){
+  a=String(a||'0').split('.');b=String(b).split('.');
+  for(var i=0;i<3;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y}
+  return false
+}
+function extUpdShow(){
+  var on=verLt(extVer,EXT_NEW);
+  try{if(sessionStorage.getItem('ebookshelf:extupd')===EXT_NEW)on=false}catch(e){}
+  $('#extupd').hidden=!on;
+  if(on)$('#extupd_m').textContent='拡張機能 電子本棚 更新 の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。';
+}
+$('#extupd_go').onclick=function(){extGuide(true)};
+$('#extupd_x').onclick=function(){
+  $('#extupd').hidden=true;
+  try{sessionStorage.setItem('ebookshelf:extupd',EXT_NEW)}catch(e){}
+};
 // 前にあった「ログインしていないサービスは聞かずに飛ばす」の設定は、なくした(残っていれば消す)
 try{localStorage.removeItem('ebookshelf:updskip')}catch(e){}
 // 「読み込むサービス選択」で選んだサービス。まだ選んでいなければ null
@@ -32,6 +51,7 @@ window.addEventListener('message',function(e){
   if(e.data.type==='loginstate')usGot(e.data.state||{},e.data.error||'');
   if(e.data.type==='ready'){
     extCaps=Array.isArray(e.data.caps)?e.data.caps:[];
+    extVer=String(e.data.ver||'');extUpdShow();
     var was=$('#updbar').hidden;
     $('#updbar').hidden=false;
     $('#bmbar').hidden=true;
@@ -298,25 +318,44 @@ function updDone(res,err){
   $('#extnag_x').onclick=function(){
     $('#extnag').hidden=true;
     try{localStorage.setItem(KEY,'off')}catch(e){}
-    toast('拡張機能のお知らせを出さないようにしました。入れ方は README の 拡張機能 の項目に書いてあります。')
+    toast('拡張機能のお知らせを出さないようにしました。入れ方は GitHub の README に書いてあります。')
   };
-  $('#extnag_go').onclick=function(){
-    var ol=$('#extd_steps'),file=location.protocol==='file:',mg=edge?'edge://extensions':'chrome://extensions';
-    ol.replaceChildren();
-    var li=function(){var x=el('li','');[].forEach.call(arguments,function(a){x.appendChild(typeof a==='string'?document.createTextNode(a):a)});ol.appendChild(x);return x};
-    if(file)li('この本棚のファイル(ebook-shelf.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
-    else{
-      var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
-      li(a,'し、右クリックの すべて展開 で展開します。中の 機能 フォルダにある extension フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
-    }
-    var cp=el('button','btn ghost','コピー');cp.type='button';cp.style.cssText='padding:2px 10px;font-size:12px;margin-left:6px';
-    cp.onclick=function(){try{navigator.clipboard.writeText(mg);cp.textContent='コピーしました'}catch(e){}};
-    li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
-    li(edge?'左のメニューの 開発者モード をオンにします。':'右上の デベロッパー モード をオンにします。');
-    li(edge?'展開して読み込み ':'パッケージ化されていない拡張機能を読み込む ','を押して、extension フォルダを選びます。');
-    if(file)li('電子本棚 更新 の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
-    li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
-    $('#extd').showModal()
-  };
-  $('#extd_x').onclick=function(){$('#extd').close()};
+  $('#extnag_go').onclick=function(){extGuide(false)};
 })();
+$('#extd_x').onclick=function(){$('#extd').close()};
+
+// 拡張機能の入れ方・更新のしかたの小窓(upd:更新のしかた)。ブラウザ(Chrome か Edge)と本棚の開き方(ファイルか GitHub Pages)に合わせて手順を書く
+function extGuide(upd){
+  var edge=/Edg\//.test(navigator.userAgent);
+  $('#extd_h').textContent='拡張機能 電子本棚 更新 の'+(upd?'更新のしかた':'入れ方');
+  $('#extd_s').textContent=upd?'新しい版('+EXT_NEW+')に入れ替えます。本棚のデータは消えません。':'最初に一度だけ。パソコンの Chrome・Edge で使えます。';
+  var ol=$('#extd_steps'),file=location.protocol==='file:',mg=edge?'edge://extensions':'chrome://extensions';
+  ol.replaceChildren();
+  var li=function(){var x=el('li','');[].forEach.call(arguments,function(a){x.appendChild(typeof a==='string'?document.createTextNode(a):a)});ol.appendChild(x);return x};
+  var cp=el('button','btn ghost','コピー');cp.type='button';cp.style.cssText='padding:2px 10px;font-size:12px;margin-left:6px';
+  cp.onclick=function(){try{navigator.clipboard.writeText(mg);cp.textContent='コピーしました'}catch(e){}};
+  if(upd)return extGuideUpd(ol,li,file,mg,edge,cp);
+  if(file)li('この本棚のファイル(ebook-shelf.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
+  else{
+    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
+    li(a,'し、右クリックの すべて展開 で展開します。中の 機能 フォルダにある extension フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
+  }
+  li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
+  li(edge?'左のメニューの 開発者モード をオンにします。':'右上の デベロッパー モード をオンにします。');
+  li(edge?'展開して読み込み ':'パッケージ化されていない拡張機能を読み込む ','を押して、extension フォルダを選びます。');
+  if(file)li('電子本棚 更新 の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
+  li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
+  $('#extd').showModal()
+}
+// 更新の手順(前に入れた extension フォルダの中身を、新しいものに入れ替えて、管理画面で再読み込みする)
+function extGuideUpd(ol,li,file,mg,edge,cp){
+  li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
+  if(!file){
+    li('電子本棚 更新 のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');
+    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/setukhk-design/ebook-shelf/archive/refs/heads/main.zip';a.rel='noopener';
+    li(a,'して展開し、中の 機能 フォルダにある extension フォルダの中身を、前に入れた extension フォルダに上書きでコピーします(フォルダの場所は変えないでください)。');
+  }
+  li('電子本棚 更新 の ',el('b','',edge?'再読み込み':'↻'),' ボタンを押します。');
+  li('この本棚を再読み込みすると、新しい版になります。');
+  $('#extd').showModal()
+}

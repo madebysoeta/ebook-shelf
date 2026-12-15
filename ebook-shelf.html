@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215a">
-<script src="機能/app/js/head.js?v=20261215a"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261215b">
+<script src="機能/app/js/head.js?v=20261215b"></script>
 </head>
 <body>
 <main>
@@ -69,6 +69,12 @@
     <span class="a" id="updmsg" role="status"></span>
     <div id="updres" style="flex-basis:100%;display:flex;flex-direction:column;gap:6px" hidden></div>
   </div>
+  <!-- 入っている拡張機能が古いとき、更新をすすめる(機能/app/js/extension.js の EXT_NEW と比べる。あとで を押すと、ページを開き直すまで出さない) -->
+  <div class="bar extnag" id="extupd" hidden>
+    <span class="a" id="extupd_m"></span>
+    <button class="btn" id="extupd_go" type="button">更新のしかた</button>
+    <button class="btn ghost" id="extupd_x" type="button">あとで</button>
+  </div>
 
   <!-- 取り込み・本の開き方・同期・追加・対応サービスは、丸いボタンで開く(拡張機能があれば、ストアから本を読み込む の隣に置く。機能/app/js/menus.js の placeQa)(押すと下に欄が開き、もう一度押すか ✕・欄の外を押すと閉じる。機能/app/js/menus.js) -->
   <div class="qa" id="qa" role="group" aria-label="取り込み・本の開き方・同期・追加・対応サービス">
@@ -92,6 +98,8 @@
     </section>
 
     <section class="mp" data-p="imp" hidden>
+    <!-- 取り込みの欄が何のためのものか(拡張機能がないときや、拡張機能で読み込めないストア用) -->
+    <p class="a" style="margin:0 0 10px">拡張機能を入れていないとき(スマホ・タブレットなど)や、拡張機能で読み込めないストアの本を、ここから取り込みます。拡張機能があれば、ふだんは ↻ ストアから本を読み込む だけで足ります。</p>
     <details id="bmSec" style="margin:0 0 12px">
       <summary>ブックマークで取り込む(全ページまとめて)</summary>
       <p class="a">取り込み用のブックマークを1つ作っておき、各ストアの購入済み一覧で押すと、全ページ分の本をまとめて取り込めます。次の順に進めてください。</p>
@@ -227,10 +235,10 @@
     </div>
     <!-- 別のサービスで同じタイトルの本(二重購入の可能性)を調べる(機能/app/js/render.js)。表示ボタンの右に置く。狭い幅では「重複」だけにする -->
     <button class="btn ghost" id="dupChk" type="button" aria-pressed="false" aria-label="重複を調べる" title="重複を調べる:別のサービスで同じタイトルの本を探します">重複<span class="lg">を調べる</span></button>
-    <!-- 一手戻る・一手進む(機能/app/js/core.js の stepBack・stepFwd。Ctrl+Z・Ctrl+Y でも)。進むの矢印は、戻るを左右に反転したもの -->
+    <button class="btn ghost" id="selBtn" type="button" aria-pressed="false">選択</button>
+    <!-- 一手戻る・一手進む(機能/app/js/core.js の stepBack・stepFwd。Ctrl+Z・Ctrl+Y でも)。進むの矢印は、戻るを左右に反転したもの 。右端に置く -->
     <button class="btn ghost ico" id="undoBtn" type="button" title="一手戻る(Ctrl+Z)" aria-label="一手戻る" disabled><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="btn ghost ico" id="redoBtn" type="button" title="一手進む(Ctrl+Y)" aria-label="一手進む" disabled><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-    <button class="btn ghost" id="selBtn" type="button" aria-pressed="false">選択</button>
   </div>
 
   <!-- タブ(検索などのボタンの行の下に置く)。ドラッグ(スマホ・タブレットは長押ししてから)で並べ替えられる(機能/app/js/menus.js)。
@@ -386,9 +394,9 @@
 </dialog>
 <!-- ストアから本を取り込む(ブックマーク)の使い方 -->
 <!-- 拡張機能の入れ方(機能/app/js/extension.js が、ブラウザと本棚の開き方に合わせて手順を書く) -->
-<dialog id="extd" aria-label="拡張機能の入れ方">
-  <p class="t" style="margin:0 0 6px">拡張機能 電子本棚 更新 の入れ方</p>
-  <p class="a" style="margin:0 0 4px">最初に一度だけ。パソコンの Chrome・Edge で使えます。</p>
+<dialog id="extd" aria-labelledby="extd_h">
+  <p class="t" id="extd_h" style="margin:0 0 6px">拡張機能 電子本棚 更新 の入れ方</p>
+  <p class="a" id="extd_s" style="margin:0 0 4px">最初に一度だけ。パソコンの Chrome・Edge で使えます。</p>
   <ol id="extd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
   <div class="row"><button class="btn ghost" id="extd_x" type="button">閉じる</button></div>
 </dialog>
@@ -442,17 +450,17 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261215a"></script>
-<script src="機能/app/js/render.js?v=20261215a"></script>
-<script src="機能/app/js/tabs.js?v=20261215a"></script>
-<script src="機能/app/js/menus.js?v=20261215a"></script>
-<script src="機能/app/js/dnd.js?v=20261215a"></script>
-<script src="機能/app/js/dialogs.js?v=20261215a"></script>
-<script src="機能/app/js/import.js?v=20261215a"></script>
-<script src="機能/app/js/copy.js?v=20261215a"></script>
-<script src="機能/app/js/sync.js?v=20261215a"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261215a"></script>
-<script src="機能/app/js/extension.js?v=20261215a"></script>
-<script src="機能/app/js/main.js?v=20261215a"></script>
+<script src="機能/app/js/core.js?v=20261215b"></script>
+<script src="機能/app/js/render.js?v=20261215b"></script>
+<script src="機能/app/js/tabs.js?v=20261215b"></script>
+<script src="機能/app/js/menus.js?v=20261215b"></script>
+<script src="機能/app/js/dnd.js?v=20261215b"></script>
+<script src="機能/app/js/dialogs.js?v=20261215b"></script>
+<script src="機能/app/js/import.js?v=20261215b"></script>
+<script src="機能/app/js/copy.js?v=20261215b"></script>
+<script src="機能/app/js/sync.js?v=20261215b"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261215b"></script>
+<script src="機能/app/js/extension.js?v=20261215b"></script>
+<script src="機能/app/js/main.js?v=20261215b"></script>
 </body>
 </html>
