@@ -66,7 +66,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // 拡張機能のアイコンを押すと、電子本棚を開く(1.17.0 から)。
 // 本棚のページ(content.js)が開くたびに、そのタブとアドレスを覚えておき、まだ開いていればそのタブに移る。
 // 開いていなければ、最後に開いた本棚のアドレス(なければ GitHub Pages の本棚)を新しいタブで開く
-const SHELF_URL = 'https://madebyyukei.github.io/ebook-shelf/ebook-shelf.html';
+const SHELF_URL = 'https://madebysoeta.github.io/ebook-shelf/ebook-shelf.html';
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.type !== 'ebs-here' || !sender.tab) return;
   const url = String(sender.url || '').split('#')[0];

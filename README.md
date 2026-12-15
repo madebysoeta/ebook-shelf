@@ -2,7 +2,7 @@
 
 Kindle・楽天Kobo など、いくつものストアで買った電子書籍を、ひとつの本棚にまとめるWebアプリです。インポートした本の表紙を押すと、その本がストアのアプリやブラウザで開きます。
 
-**▶ 本棚を開く:https://madebyyukei.github.io/ebook-shelf/ebook-shelf.html**
+**▶ 本棚を開く:https://madebysoeta.github.io/ebook-shelf/ebook-shelf.html**
 
 - インストール不要。パソコンでもスマホ・タブレットでも使えます。
 - 本のデータは、使っている端末のブラウザの中にだけ保存されます(アカウント登録なし)。
@@ -26,7 +26,7 @@ Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / 
 
 入れておくと、本棚の **本を追加 → ↻ ストアから本を読み込む** を押すだけで、ログインしているストアの本をまとめて読み込めます。
 
-1. [ZIP をダウンロード](https://github.com/madebyyukei/ebook-shelf/archive/refs/heads/main.zip)して展開し、中の `機能/extension` フォルダを消さない場所に置く。
+1. [ZIP をダウンロード](https://github.com/madebysoeta/ebook-shelf/archive/refs/heads/main.zip)して展開し、中の `機能/extension` フォルダを消さない場所に置く。
 2. `chrome://extensions`(Edge は `edge://extensions`)を開き、デベロッパーモードをオンにする。
 3. **パッケージ化されていない拡張機能を読み込む** で `機能/extension` フォルダを選ぶ。
 4. 本棚を開き直すと、ボタンが出ます。使うストアには、先に同じブラウザでログインしておいてください。
