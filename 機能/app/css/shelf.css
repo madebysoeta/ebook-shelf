@@ -986,7 +986,8 @@ main{padding-top:16px}
 @media(max-width:699px){
   .apb .in{flex-wrap:nowrap;gap:2px;padding:4px 6px}
   .apb .brand .bt{display:none}
-  .apb .brand img{width:26px;height:26px}
+  .apb .brand img{width:34px;height:34px;border-radius:8px}
+  .apb .brand{margin-right:4px}
   .addw{flex:1 1 0;min-width:0}
   .apn{flex:3 3 0;min-width:0}
   .apb .qa{gap:2px}
@@ -1003,6 +1004,9 @@ main{padding-top:16px}
   .addm{min-width:0}
   /* 検索・並べ替え・表示・重複・選択・戻る・進む は右に寄せる */
   #tools{justify-content:flex-end}
+  /* 印だけのボタンは正方形に近く(40×40) */
+  #tools .btn.ico{width:40px;min-width:40px;padding-left:0;padding-right:0}
+  #tools #dupChk{padding-left:10px;padding-right:10px}
 }
 /* ===== いちばん下(アプリ名・案内・支援) ===== */
 .apf{max-width:max(1040px,90vw);margin:0 auto;padding:20px 18px calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:13px;box-sizing:border-box}

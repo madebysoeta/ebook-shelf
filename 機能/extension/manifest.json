@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "電子本棚 更新",
   "version": "1.18.1",
-  "description": "電子本棚(ebook-shelf.html)の ストアから本を読み込む ボタンで、Kindle・楽天Kobo・DMMブックス・honto・BOOK☆WALKER・Reader Store・コミックシーモア・少年ジャンプ＋・ピッコマ・LINE マンガの購入済みの本と、小説家になろうのブックマーク・カクヨムのフォロー中の小説・ハーメルンのお気に入り・pixiv のブックマーク(小説・漫画)・ブックライブ・Google Play ブックス・dブック・漫画全巻ドットコム・DLsite(マンガ・ノベルのみ)・pixivコミック・ヨドバシ(電子書籍)・ebookjapan の本をまとめて取り込みます。楽天Kobo・honto・LINE マンガの本を電子本棚からすぐ読めるようにします。",
+  "description": "電子本棚の ストアから本を読み込む で、Kindle・楽天Kobo など各ストアの購入済みの本を、まとめて本棚に取り込みます。",
   "permissions": ["scripting", "storage"],
   "host_permissions": [
     "https://www.amazon.co.jp/*",
@@ -29,7 +29,8 @@
     "https://order.yodobashi.com/*",
     "https://ebookjapan.yahoo.co.jp/*"
   ],
-  "action": { "default_title": "電子本棚を開く" },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": { "default_title": "電子本棚を開く", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     { "matches": ["file:///*", "https://madebyyukei.github.io/ebook-shelf/*"], "js": ["content.js"], "run_at": "document_idle" },
