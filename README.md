@@ -39,7 +39,7 @@ Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / 
 
 開発や、各ストアで動作を確かめるための本の購入にあてます。
 
-[☕ Ko-fi で支援する](https://ko-fi.com/madebyyukei)
+[☕ Ko-fi で支援する](https://ko-fi.com/madebysoeta)
 
 ## 注意
 
