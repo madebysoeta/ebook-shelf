@@ -238,6 +238,8 @@ function pruneGone(){
   })
 }
 function save(){
+  // 本のデータが変わったので、フォルダの行き来で使い回す本棚の中身は捨てる(render.js)
+  if(typeof navDrop==='function')navDrop();
   pruneGone();
   var s={b:JSON.stringify(books),f:JSON.stringify(fdata),tr:JSON.stringify(trash),g:JSON.stringify(gone)};
   try{

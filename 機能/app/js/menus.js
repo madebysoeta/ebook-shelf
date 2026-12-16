@@ -196,6 +196,8 @@ autoClose('#addMenu','#addBtn',addMenu);
 $('#ft_help').onclick=function(e){e.stopPropagation();scrollTo(0,0);closeMenus();helpMenu(true)};
 $('#ft_ext').hidden=MOBILE||!/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
 $('#ft_ext').onclick=function(){extGuide(false)};
+// ページのいちばん上に戻る(動きを減らす設定の端末では、すぐに移る)
+$('#ft_top').onclick=function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#helpBtn').onclick=function(e){e.stopPropagation();var o=$('#helpBox').hidden;closeMenus();helpMenu(o)};
 autoClose('#helpBox','#helpBtn',helpMenu);
 // 表示の切り替え:表紙を並べる(grid。大きさは小・中・大) / リスト(list)。ボタンを押すとメニューから選ぶ
@@ -225,9 +227,9 @@ $('#layBtn').onclick=function(e){e.stopPropagation();var o=$('#layMenu').hidden;
 autoClose('#layMenu','#layBtn',layMenu);
 layUi();
 // 自分のタブでシリーズのフォルダを開いているときは、タブの一覧に戻る
-$('#back').onclick=function(){folder=(view.indexOf('c:')===0&&!ctFolderView()||!fdata[folder])?'':(fdata[folder].parent||'');render()};
+$('#back').onclick=function(){navTo((view.indexOf('c:')===0&&!ctFolderView()||!fdata[folder])?'':(fdata[folder].parent||''))};
 // フォルダを閉じる(右上の ✕):いちばん外(タブの一覧)に戻る。スクロールの位置は開く前に戻る(placeScroll)
-$('#fclose').onclick=function(){folder='';render()};
+$('#fclose').onclick=function(){navTo('')};
 // 押した瞬間にメニュー(並べ替え・表示など)が開いていたか(閉じる処理より先に調べる)
 var menuWasOpen=false;
 document.addEventListener('click',function(){menuWasOpen=[].some.call(document.querySelectorAll('.menu'),function(m){return !m.hidden})},true);

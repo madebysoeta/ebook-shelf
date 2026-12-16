@@ -38,7 +38,7 @@ var tcfg=(function(){
 })();
 // 消した、もとからあるタブか
 function tabGone(tid){return tcfg.del.indexOf(tid)>-1}
-function tcSave(){try{localStorage.setItem(TCKEY,JSON.stringify(tcfg))}catch(e){}}
+function tcSave(){navDrop();try{localStorage.setItem(TCKEY,JSON.stringify(tcfg))}catch(e){}}
 function ctab(tid){return tcfg.custom.filter(function(x){return 'tc_'+x.id===tid})[0]||null}
 // いま開いている自分のタブ(なければ null)
 function curCtab(){return view.indexOf('c:')===0?ctab('tc_'+view.slice(2)):null}

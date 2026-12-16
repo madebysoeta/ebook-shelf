@@ -931,6 +931,8 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-top:8px;margin-top:-8px;margin-bottom:16px}
+/* フォルダを開いたときの色の枠(.fold)は本棚の幅より左右に 14px 広いので、上の欄の下に隠れた分が左右からはみ出して見えないよう、欄の地の色を左右にも広げる(影で塗るので並びは変わらない) */
+.stick{box-shadow:-16px 0 0 var(--bg),16px 0 0 var(--bg)}
 .stick .tabrow{margin-bottom:0}
 #bmOpen,#dupChk,#upd,#updSet,#updStop,#tools .btn{min-height:40px;padding-top:7px;padding-bottom:7px;line-height:24px}
 #q{height:40px;padding-top:0;padding-bottom:0}
@@ -1014,6 +1016,8 @@ main{padding-top:16px}
 .apf .brand img{border-radius:6px}
 .apf .brand small{font-size:12px;font-weight:400;color:var(--mute)}
 .apf nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
+/* ページの上へ:フッターの右上 */
+.apf .totop{float:right;margin-left:12px}
 .apf nav a,.apf nav button{color:var(--ink);font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .apf .kofi{display:inline-block;margin:0 0 12px;text-decoration:none}
 .apf p{margin:4px 0}

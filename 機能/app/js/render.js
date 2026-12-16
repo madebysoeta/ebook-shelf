@@ -390,7 +390,23 @@ function placeScroll(y0){
   }
   rPlace=pk;rView=view;rFolder=folder
 }
+// フォルダを行き来するだけのときは、前に作った本棚の中身をそのまま使い回す(本棚を描き直さない)。
+// 本のデータや表示の設定が変わったら(save()・ふつうの render())、使い回しの分は捨てる
+var NAV={},NAVO=[],navOn=false,gridKey=null;
+function navKey(){return [view,folder,q,sort,layout].join('\u0001')}
+function navDrop(){NAV={};NAVO=[]}
+function navTo(id){
+  if(gridKey&&!selMode){
+    var g=$('#grid');
+    NAV[gridKey]={n:[].slice.call(g.childNodes),c:g.className,t:curTiles,i:curItems,s:curSeq};
+    NAVO=NAVO.filter(function(k){return k!==gridKey});NAVO.push(gridKey);
+    while(NAVO.length>8)delete NAV[NAVO.shift()]
+  }
+  folder=id;navOn=true;
+  try{render()}finally{navOn=false}
+}
 function render(){
+  if(!navOn)navDrop();
   var y0=window.scrollY;
   renderIn();
   placeScroll(y0)
@@ -429,7 +445,7 @@ function renderIn(){
       else{
         x=el('button','del',label);
         x.type='button';
-        x.onclick=function(){folder=id;render()};
+        x.onclick=function(){navTo(id)};
         outTarget(x,function(){return id})
       }
       return x
@@ -452,12 +468,14 @@ function renderIn(){
   if(inT){$('#sn').textContent=nT+'件選択中';$('#sDel').hidden=true}
   $('#sBack').hidden=$('#sPurge').hidden=!inT||!nT;
   sPurgeArm(false);
-  var al=$('#al');
-  al.replaceChildren();
-  var au={};
-  books.forEach(function(b){if(b.author)au[b.author]=1});
-  Object.keys(au).sort().forEach(function(n){addOpt(al,n,'')});
-  var g=$('#grid');g.replaceChildren();
+  if(!navOn){
+    var al=$('#al');
+    al.replaceChildren();
+    var au={};
+    books.forEach(function(b){if(b.author)au[b.author]=1});
+    Object.keys(au).sort().forEach(function(n){addOpt(al,n,'')});
+  }
+  var g=$('#grid');g.replaceChildren();gridKey=null;
   DUPS=view==='dups'?dupGroups():{};
   var dn=Object.keys(DUPS).length;
   if(view==='dups'&&!dn)view='all';
@@ -473,6 +491,17 @@ function renderIn(){
     $('#crumb').hidden=true;$('#selBtn').hidden=true;g.className=layout;
     Object.keys(DUPS).sort().forEach(function(k){DUPS[k].forEach(function(b){g.appendChild(bookCard(b))})});
     return;
+  }
+  // 前に作った中身があれば、それを戻すだけにする
+  gridKey=selMode?null:navKey();
+  var nh=navOn&&gridKey&&NAV[gridKey];
+  if(nh){
+    delete NAV[gridKey];NAVO=NAVO.filter(function(k){return k!==gridKey});
+    var fr=document.createDocumentFragment();
+    nh.n.forEach(function(x){fr.appendChild(x)});
+    g.className=nh.c;g.appendChild(fr);
+    curTiles=nh.t;curItems=nh.i;curSeq=nh.s;
+    return
   }
   var all=sorted(books.filter(visible)),tiles=[],items=[],ctCnt=null;
   var hit=function(i){return !q||fdata[i].name.toLowerCase().indexOf(q)>-1},
@@ -544,7 +573,7 @@ function renderIn(){
     var sub=ctCnt?0:fkids(id).length,bn=ctCnt?ctCnt[id]:fBooks(id).filter(visible).length;
     bt.appendChild(el('div','tag',bn+'冊'+(sub?'・'+sub+'フォルダ':'')));
     bt.onclick=function(){
-      if(selMode){if(selF[id])delete selF[id];else selF[id]=1;selMark(bt,!!selF[id]);selCount()}else{if(view==='fav')view='all';folder=id;render()}
+      if(selMode){if(selF[id])delete selF[id];else selF[id]=1;selMark(bt,!!selF[id]);selCount()}else{if(view==='fav')view='all';navTo(id)}
     };
     // 本と同じく、名前はマウスを乗せたときだけ表紙に重ねて出し、編集ボタンは右下に置く
     var pp=(q&&!folder&&d.parent&&fdata[d.parent])?fpath(d.parent):'';
