@@ -10,8 +10,8 @@ var extCaps=[],usChk=false,usChkT=0;
 // 拡張機能の新しい版(機能/extension/manifest.json の version と同じにする。拡張機能を更新したら、ここも上げる)。
 // 入っている版(ready で届く ver。1.18.0 より前の版は送らない)がこれより古ければ、更新をすすめる
 var EXT_NEW='1.20.0',extVer='';
-// Chrome ウェブストアの拡張機能のページ(公開されたら入れる)。入れると、入れ方・更新のしかたがストアからの手順になる
-var EXT_STORE='';
+// Chrome ウェブストアの拡張機能のページ。入れると、入れ方・更新のしかたがストアからの手順になる
+var EXT_STORE='https://chromewebstore.google.com/detail/fonlfjigbhhaagnpaadmcliegidljieb';
 // extStore:Chrome ウェブストアから入れた拡張機能か(1.20.0 から ready で届く)。extSelf:この画面を開いてから、更新を頼んだか
 var extStore=false,extSelf=false;
 function verLt(a,b){
@@ -30,7 +30,7 @@ function extUpdShow(){
   try{if(sessionStorage.getItem('ebookshelf:extupd')===EXT_NEW)on=false}catch(e){}
   $('#extupd').hidden=!on;
   $('#extupd_go').textContent='更新のしかた';$('#extupd_go').dataset.m='';
-  if(on)$('#extupd_m').textContent='拡張機能 eBookone 電子書籍取り込み の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。'+(EXT_STORE&&!extStore?'Chrome ウェブストアから入れ直すと、これからは自動で更新されます。':'');
+  if(on)$('#extupd_m').textContent='拡張機能 eBookone 電子書籍取り込み の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。';
 }
 // ストアから入れた拡張機能が、新しい版を確かめた結果。新しい版があれば、拡張機能が入れ替わるので、本棚を開き直してもらう。
 // 新しい版がまだ届かないとき(ストアでの公開待ち・確かめすぎ)は何も出さない(Chrome があとで自動で更新する)
@@ -353,9 +353,9 @@ function extGuide(upd){
   var li=function(){var x=el('li','');[].forEach.call(arguments,function(a){x.appendChild(typeof a==='string'?document.createTextNode(a):a)});ol.appendChild(x);return x};
   var cp=el('button','btn ghost','コピー');cp.type='button';cp.style.cssText='padding:2px 10px;font-size:12px;margin-left:6px';
   cp.onclick=function(){try{navigator.clipboard.writeText(mg);cp.textContent='コピーしました'}catch(e){}};
-  if(upd)return extGuideUpd(ol,li,file,mg,edge,cp);
-  // ストアで公開されたら、ストアから入れる(これからは自動で更新される)
-  if(EXT_STORE&&!file){
+  if(upd)return extGuideUpd(ol,li,mg,edge,cp);
+  // 公開ページからはストアから入れる(自動で更新される)。本棚をファイルで開いているときは、フォルダから入れる
+  if(!file){
     $('#extd_s').textContent='最初に一度だけ。パソコンの Chrome・Edge で使えます。入れたあとは自動で更新されます。';
     var sa=el('a','','Chrome ウェブストアの eBookone 電子書籍取り込み のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
     li(sa,' を開きます。');
@@ -363,36 +363,17 @@ function extGuide(upd){
     li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
     return $('#extd').showModal();
   }
-  if(file)li('この本棚のファイル(index.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
-  else{
-    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebysoeta/ebookone/archive/refs/heads/main.zip';a.rel='noopener';
-    li(a,'し、右クリックの すべて展開 で展開します。中の 機能 フォルダにある extension フォルダを、消さない場所(ドキュメントなど)に置きます(拡張機能はこのフォルダから読み込まれるので、あとで消さないでください)。');
-  }
+  li('この本棚のファイル(index.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
   li(edge?'左のメニューの 開発者モード をオンにします。':'右上の デベロッパー モード をオンにします。');
   li(edge?'展開して読み込み ':'パッケージ化されていない拡張機能を読み込む ','を押して、extension フォルダを選びます。');
-  if(file)li('eBookone 電子書籍取り込み の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
+  li('eBookone 電子書籍取り込み の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
   li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
   $('#extd').showModal()
 }
-// 更新の手順(前に入れた extension フォルダの中身を、新しいものに入れ替えて、管理画面で再読み込みする)
-function extGuideUpd(ol,li,file,mg,edge,cp){
-  // ストアで公開されたら、フォルダから入れた拡張機能を、ストアのものに入れ替えてもらう(これからは自動で更新される)
-  if(EXT_STORE&&!file){
-    $('#extd_s').textContent='Chrome ウェブストアから入れ直すと、これからは自動で更新されます。本棚のデータは消えません。';
-    li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
-    li('前に入れた eBookone 電子書籍取り込み の 削除 を押します(前に入れた extension フォルダも、もう使いません)。');
-    var sa=el('a','','Chrome ウェブストアの eBookone 電子書籍取り込み のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
-    li(sa,' を開き、Chrome に追加 を押します。');
-    li('この本棚を再読み込みすると、新しい版になります。');
-    return $('#extd').showModal();
-  }
+// 更新の手順(管理画面で再読み込みする。ストアから入れた拡張機能は自動で更新されるので、ここは通らない)
+function extGuideUpd(ol,li,mg,edge,cp){
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
-  if(!file){
-    li('eBookone 電子書籍取り込み のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');
-    var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebysoeta/ebookone/archive/refs/heads/main.zip';a.rel='noopener';
-    li(a,'して展開し、中の 機能 フォルダにある extension フォルダの中身を、前に入れた extension フォルダに上書きでコピーします(フォルダの場所は変えないでください)。');
-  }
   li('eBookone 電子書籍取り込み の ',el('b','',edge?'再読み込み':'↻'),' ボタンを押します。');
   li('この本棚を再読み込みすると、新しい版になります。');
   $('#extd').showModal()
