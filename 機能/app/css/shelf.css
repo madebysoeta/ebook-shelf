@@ -1037,3 +1037,10 @@ html[data-cs=l] #grid>.book{contain-intrinsic-size:auto 210px auto 360px}
 #grid.list>.book,html[data-cs] #grid.list>.book{contain-intrinsic-size:auto 600px auto 150px}
 /* 枠の外に出る印(ドラッグの差し込み位置・落とす先の点線・キーボードで選んだときの枠・選択の枠・マウスを乗せたときの影)が切れないよう、そのときはふつうに描く */
 #grid>.book:hover,#grid>.book:focus-within,#grid>.book:has(.sel),#grid>.book.ins-a,#grid>.book.ins-b,#grid>.book.dropt,#grid>.book.dragging{content-visibility:visible}
+/* タブの設定:タブが多いときは、タブの一覧だけを動かす(一度に9つほど)。画面の低い端末では一覧を縮めて、枠ごとは動かさない
+   (枠ごと動かすと、右端のスクロールバーの四角い端が、枠の丸い角からはみ出して見えるため) */
+#tabset[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
+#tabset>*{flex:none}
+#tabset .tslist{flex:0 1 auto;min-height:150px;max-height:510px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tabset .tslist .tshead{position:sticky;top:0;z-index:1;background:var(--panel)}
+@media(max-width:699px){#tabset .tslist{max-height:450px}}

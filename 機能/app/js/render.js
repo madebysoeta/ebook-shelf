@@ -80,16 +80,31 @@ function firstGuide(){
 $('#grid').addEventListener('contextmenu',function(e){if(e.target.closest('.book'))e.preventDefault()});
 // ブックマークのしおりボタン。押すとブックマークする/外す
 var FAVSVG=[];
-function favBtn(on,name,toggle){
+// しおりの印の見た目(色・絵の塗り・説明)を on に合わせる。作るときと、押したときに使う
+function favLook(f,on,name){
+  f.className='fav'+(on?' on':'');
   // しおりの形の印(外しているときは線だけ、ブックマークしているときは塗りつぶす)
-  var f=el('button','fav'+(on?' on':''));f.type='button';f.draggable=false;
   // 印の絵は、最初に1回だけ作って写す(本が多いときに、毎回 HTML を読み解くと重いので)
   if(!FAVSVG[+on]){var tp=document.createElement('template');tp.innerHTML='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.6L5.5 21V4a1 1 0 0 1 1-1z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';FAVSVG[+on]=tp.content.firstChild}
-  f.appendChild(FAVSVG[+on].cloneNode(true));
+  f.replaceChildren(FAVSVG[+on].cloneNode(true));
   f.title=on?'ブックマークを外す':'ブックマークする';
   f.setAttribute('aria-label',on?name+' のブックマークを外す':name+' をブックマークする');
   f.setAttribute('aria-pressed',String(on));
-  f.onclick=function(e){e.preventDefault();e.stopPropagation();toggle();save();render()};
+}
+// toggle:ブックマークする/外して、新しい状態を返す(本棚のデータが入れ替わって、この印の本・フォルダがもうないときは null)
+function favBtn(on,name,toggle){
+  var f=el('button','fav'+(on?' on':''));f.type='button';f.draggable=false;
+  favLook(f,on,name);
+  f.onclick=function(e){
+    e.preventDefault();e.stopPropagation();
+    var now=toggle();save();
+    // ブックマークのタブ(外すとカードが消える)と、印が古いときは、本棚全体を描き直す
+    if(now===null||view==='fav'){render();return}
+    // ほかは、本が多いときに重くならないよう、押した印とタブの数だけ直す
+    // (並び・検索・自分のタブ・フォルダの表紙はブックマークで変わらない。描き直したときと同じく、本棚と上の場所の表示の中のフォーカスは外す)
+    favLook(f,now,name);tabsUi();
+    var a=document.activeElement;if(a&&a.blur&&($('#grid').contains(a)||$('#bc').contains(a)))a.blur()
+  };
   return f;
 }
 function bookCard(b){
@@ -159,7 +174,7 @@ function bookCard(b){
     return wrapCv(card);
   }
   // ブックマークのしおりの印 は表紙の左下、編集ボタンは表紙の右下(表紙の下の行の両端)
-  meta.insertBefore(favBtn(!!b.fav,b.title,function(){if(b.fav)delete b.fav;else b.fav=true}),meta.firstChild);
+  meta.insertBefore(favBtn(!!b.fav,b.title,function(){if(b.fav)delete b.fav;else b.fav=true;return books.indexOf(b)>-1?!!b.fav:null}),meta.firstChild);
   var e=el('button','ed','✎');
   e.type='button';
   e.title='編集';
@@ -543,7 +558,7 @@ function renderIn(){
     // 左下:フォルダの中(直下)の本のうち、読了済みの冊数(読了済みの本があるときだけ)
     var inb=fBooks(id),dn=inb.filter(function(b){return b.done}).length;
     if(dn){var rd=el('span','a rd','✓');rd.appendChild(el('span','rdt',' 読了'));rd.appendChild(document.createTextNode(' '+dn+'/'+inb.length));rd.title='読了 '+dn+'/'+inb.length;meta.appendChild(rd)}
-    if(!selMode)meta.insertBefore(favBtn(!!d.fav,'フォルダ '+d.name,function(){if(d.fav)delete d.fav;else d.fav=true}),meta.firstChild);
+    if(!selMode)meta.insertBefore(favBtn(!!d.fav,'フォルダ '+d.name,function(){if(d.fav)delete d.fav;else d.fav=true;return fdata[id]===d?!!d.fav:null}),meta.firstChild);
     if(!selMode){
       var fe=el('button','ed','✎');
       fe.type='button';
