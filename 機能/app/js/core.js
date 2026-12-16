@@ -580,13 +580,17 @@ function coverArt(cv,name,img,sl){
   var im=document.createElement('img');
   im.alt='';
   im.draggable=false;
+  // 本が多いときに軽くする:画面の近くに来た表紙から読み込み、画像を広げる作業で画面を止めない
+  im.loading='lazy';
+  im.decoding='async';
   fitCover(cv,im);
   im.src=img;
   cv.appendChild(im)
 }
 // 表紙を1つの枠(.cw)に入れる。本棚では高さの違う表紙を上下のまん中に置き、下の ✎ の行は段の下にそろえるため
 function wrapCv(card){
-  var cv=card.querySelector(':scope>.cover');if(!cv)return card;
+  var cv=null;for(var c=card.firstElementChild;c;c=c.nextElementSibling)if(c.classList.contains('cover')){cv=c;break}
+  if(!cv)return card;
   var w=el('div','cw');card.insertBefore(w,cv);w.appendChild(cv);
   return card;
 }

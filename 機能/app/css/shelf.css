@@ -1027,3 +1027,13 @@ a,.tl,button.mon,.del{text-decoration-thickness:1px;text-decoration-color:rgba(2
 .apb .brand .inst{display:flex;padding:0;margin:0;border:0;background:none;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .apb .brand .inst:hover img{opacity:.85}
 .apb .brand .inst:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 本が多いときに軽くする:画面の外の本・フォルダは、描くのを後回しにする(見える位置に近づいたら描く)。
+   大きさは、一度描いたあとはその大きさを覚える(auto)。それまでの仮の大きさは、表紙の大きさに合わせる */
+#grid>.book{content-visibility:auto;contain-intrinsic-size:auto 150px auto 270px}
+html[data-cs=s] #grid>.book{contain-intrinsic-size:auto 108px auto 200px}
+html[data-cs=l] #grid>.book{contain-intrinsic-size:auto 210px auto 360px}
+@media(max-width:699px){#grid>.book,html[data-cs] #grid>.book{contain-intrinsic-size:auto 90px auto 160px}}
+#grid.list>.book,html[data-cs] #grid.list>.book{contain-intrinsic-size:auto 600px auto 150px}
+/* 枠の外に出る印(ドラッグの差し込み位置・落とす先の点線・キーボードで選んだときの枠・選択の枠・マウスを乗せたときの影)が切れないよう、そのときはふつうに描く */
+#grid>.book:hover,#grid>.book:focus-within,#grid>.book:has(.sel),#grid>.book.ins-a,#grid>.book.ins-b,#grid>.book.dropt,#grid>.book.dragging{content-visibility:visible}
