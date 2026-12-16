@@ -365,6 +365,8 @@ if(MOBILE)(function(){
   function lerp(a,b,p){return a+(b-a)*p}
   // タブ n を切り替えたあと、本棚の上の端が画面のどこに来るか。下まで読んでいて、本棚の上の端が画面の上に残した
   // 検索〜タブ(#stick)の下に隠れているときは、そのすぐ下(ふだんと同じ 16px あけた位置)まで戻すため
+  // となりの本棚に入れる本の数(画面1つ分より多め)
+  var PEEKN=120;
   function topMin(){return $('#stick').getBoundingClientRect().bottom+16}
   function toTop(){var t=V.getBoundingClientRect().top,m=topMin();if(t<m)window.scrollTo(0,window.scrollY+t-m)}
   // となりのタブ n の本棚の写し(画面に固定した枠の中。本棚と同じ幅・位置)
@@ -373,13 +375,24 @@ if(MOBILE)(function(){
     n.click();
     // 切り替えたあとと同じ位置までスクロールしてから、本棚・注意書き・フッターの位置をはかって写しをとる
     toTop();
-    var vr=V.getBoundingClientRect(),top=vr.top,nr=N.getBoundingClientRect(),gy=$('#grid').getBoundingClientRect().top-top,
-        c=V.cloneNode(true),m=N.cloneNode(true),f=F.cloneNode(true),
-        cg=c.querySelector('#grid'); // id を外す前に覚えておく(本がないタブは class が付かないので id で探す)
+    // kN:n のタブの中身をしまう名前(render.js の NAV)。しまえるタブでは、本は写さず、あとで本物を入れる
+    // (写した表紙は画像の読み込み直しになり、すべり込むあいだに表紙がぽつぽつ出てくるため)
+    var G0=$('#grid'),kN=gridKey,vr=V.getBoundingClientRect(),top=vr.top,nr=N.getBoundingClientRect(),gy=G0.getBoundingClientRect().top-top,
+        c=V.cloneNode(false),cg=null,m=N.cloneNode(true),f=F.cloneNode(true);
+    [].forEach.call(V.childNodes,function(x){var y=x.cloneNode(x!==G0||!kN);if(x===G0)cg=y;c.appendChild(y)});
     m.style.margin=(nr.top-vr.bottom)+'px 0 0';
     f.style.cssText='margin:'+(F.getBoundingClientRect().top-nr.bottom)+'px 0 0;max-width:none;padding-left:0;padding-right:0';
     navGo(function(){view=v0;folder=f0});
     window.scrollTo(0,y0);BAR.scrollLeft=x0;
+    // しまった本物の本のうち、画面に入る分だけを写しの枠に入れる。タブを切り替えるときは、render.js がそのまま本棚に戻す
+    var h=kN&&NAV[kN];
+    if(h){
+      var fr=document.createDocumentFragment();
+      h.n.slice(0,PEEKN).forEach(function(x){fr.appendChild(x)});
+      cg.appendChild(fr);
+      // まだ読み込んでいない表紙は、すべり込む前から読み込む
+      [].forEach.call(cg.querySelectorAll('img[loading="lazy"]'),function(im){im.loading='eager'});
+    }
     c.removeAttribute('id');c.removeAttribute('role');
     [c,f].forEach(function(e){[].forEach.call(e.querySelectorAll('[id]'),function(x){x.removeAttribute('id')})});
     var p=document.createElement('div');
