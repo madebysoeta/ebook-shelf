@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "電子本棚 更新",
-  "version": "1.19.1",
+  "version": "1.20.0",
   "description": "電子本棚の ストアから本を読み込む で、Kindle・楽天Kobo など各ストアの購入済みの本を、まとめて本棚に取り込みます。",
   "permissions": ["scripting", "storage"],
   "host_permissions": [

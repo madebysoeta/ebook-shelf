@@ -100,6 +100,9 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
 // ページの「止める」(cancel)、ページを閉じる、読み込み用の小さいウィンドウを閉じる、のどれでも途中で止める
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== 'ebs-update') return;
+  // 読み込みのあいだは、拡張機能の入れ替え(更新)を待つ
+  running++;
+  port.onDisconnect.addListener(() => { running = Math.max(0, running - 1); applyUpdate(); });
   // ask:ログインしていないとき、ページに聞くか(1.7.0 から)。answer:ページの答えを受け取る関数(聞いているあいだだけ)
   const ctl = { cancelled: false, win: null, ask: false, answer: null };
   const send = (m) => { try { port.postMessage(m); } catch (e) { /* ページが閉じた */ } };
@@ -1280,3 +1283,23 @@ async function grab(s) {
     return { ok: false, err: 'fail', why: String((e && e.message) || e).slice(0, 120), items: o };
   }
 }
+
+// 拡張機能の更新(1.20.0 から)。Chrome ウェブストアから入れた拡張機能は Chrome が数時間ごとに新しい版を取ってくるが、
+// ふつうは Chrome を開き直すまで入れ替わらない。新しい版が届いたら、読み込みの途中でなければすぐに入れ替える。
+// 本棚のページが古い版だと気づいたときは、ページから頼まれて、すぐに新しい版があるか確かめる
+let running = 0, updReady = false;
+function applyUpdate() {
+  if (updReady && !running) chrome.runtime.reload();
+}
+chrome.runtime.onUpdateAvailable.addListener(() => { updReady = true; applyUpdate(); });
+chrome.runtime.onMessage.addListener((msg, sender, send) => {
+  if (!msg || msg.type !== 'ebs-selfupdate') return;
+  // 自分でフォルダから入れた拡張機能(update_url がない)は、Chrome が更新できない
+  if (!chrome.runtime.getManifest().update_url) { send({ status: 'dev' }); return; }
+  chrome.runtime.requestUpdateCheck().then((r) => {
+    // update_available:新しい版を取ってきている(届くと onUpdateAvailable で入れ替わる)
+    // no_update:新しい版はない / throttled:確かめすぎ(しばらくあとで Chrome が確かめる)
+    send({ status: (r && r.status) || 'error', version: (r && r.version) || '' });
+  }, (e) => send({ status: 'error', error: String(e && e.message || e) }));
+  return true; // 非同期で返す
+});

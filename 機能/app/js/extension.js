@@ -9,7 +9,11 @@ var UPD=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','
 var extCaps=[],usChk=false,usChkT=0;
 // 拡張機能の新しい版(機能/extension/manifest.json の version と同じにする。拡張機能を更新したら、ここも上げる)。
 // 入っている版(ready で届く ver。1.18.0 より前の版は送らない)がこれより古ければ、更新をすすめる
-var EXT_NEW='1.19.1',extVer='';
+var EXT_NEW='1.20.0',extVer='';
+// Chrome ウェブストアの拡張機能のページ(公開されたら入れる)。入れると、入れ方・更新のしかたがストアからの手順になる
+var EXT_STORE='';
+// extStore:Chrome ウェブストアから入れた拡張機能か(1.20.0 から ready で届く)。extSelf:この画面を開いてから、更新を頼んだか
+var extStore=false,extSelf=false;
 function verLt(a,b){
   a=String(a||'0').split('.');b=String(b).split('.');
   for(var i=0;i<3;i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y}
@@ -17,11 +21,26 @@ function verLt(a,b){
 }
 function extUpdShow(){
   var on=verLt(extVer,EXT_NEW);
+  // ストアから入れた拡張機能は、自分で更新できる:新しい版があるか確かめてもらい、あれば入れ替わる(結果は extSelfGot)
+  if(on&&extStore&&extCaps.indexOf('selfupdate')>-1){
+    $('#extupd').hidden=true;
+    if(!extSelf){extSelf=true;window.postMessage({src:'ebs-page',type:'selfupdate'},'*')}
+    return;
+  }
   try{if(sessionStorage.getItem('ebookshelf:extupd')===EXT_NEW)on=false}catch(e){}
   $('#extupd').hidden=!on;
-  if(on)$('#extupd_m').textContent='拡張機能 電子本棚 更新 の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。';
+  $('#extupd_go').textContent='更新のしかた';$('#extupd_go').dataset.m='';
+  if(on)$('#extupd_m').textContent='拡張機能 電子本棚 更新 の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。'+(EXT_STORE&&!extStore?'Chrome ウェブストアから入れ直すと、これからは自動で更新されます。':'');
 }
-$('#extupd_go').onclick=function(){extGuide(true)};
+// ストアから入れた拡張機能が、新しい版を確かめた結果。新しい版があれば、拡張機能が入れ替わるので、本棚を開き直してもらう。
+// 新しい版がまだ届かないとき(ストアでの公開待ち・確かめすぎ)は何も出さない(Chrome があとで自動で更新する)
+function extSelfGot(d){
+  if(d.status!=='update_available')return;
+  $('#extupd_m').textContent='拡張機能 電子本棚 更新 を新しい版'+(d.version?'('+d.version+')':'')+'に自動で更新しました。本棚を再読み込みすると、新しい版で使えます。';
+  $('#extupd_go').textContent='再読み込み';$('#extupd_go').dataset.m='reload';
+  $('#extupd').hidden=false;
+}
+$('#extupd_go').onclick=function(){if(this.dataset.m==='reload')location.reload();else extGuide(true)};
 $('#extupd_x').onclick=function(){
   $('#extupd').hidden=true;
   try{sessionStorage.setItem('ebookshelf:extupd',EXT_NEW)}catch(e){}
@@ -49,9 +68,10 @@ window.addEventListener('message',function(e){
   // 拡張機能から何か届いたら、見張りは止める
   if(e.data.type!=='ready'&&e.data.type!=='loginstate')clearTimeout(updWatch);
   if(e.data.type==='loginstate')usGot(e.data.state||{},e.data.error||'');
+  if(e.data.type==='selfupdate')extSelfGot(e.data);
   if(e.data.type==='ready'){
     extCaps=Array.isArray(e.data.caps)?e.data.caps:[];
-    extVer=String(e.data.ver||'');extUpdShow();
+    extVer=String(e.data.ver||'');extStore=e.data.store===true;extUpdShow();
     var was=$('#updbar').hidden;
     $('#updbar').hidden=false;
     $('#bmbar').hidden=true;
@@ -334,6 +354,15 @@ function extGuide(upd){
   var cp=el('button','btn ghost','コピー');cp.type='button';cp.style.cssText='padding:2px 10px;font-size:12px;margin-left:6px';
   cp.onclick=function(){try{navigator.clipboard.writeText(mg);cp.textContent='コピーしました'}catch(e){}};
   if(upd)return extGuideUpd(ol,li,file,mg,edge,cp);
+  // ストアで公開されたら、ストアから入れる(これからは自動で更新される)
+  if(EXT_STORE&&!file){
+    $('#extd_s').textContent='最初に一度だけ。パソコンの Chrome・Edge で使えます。入れたあとは自動で更新されます。';
+    var sa=el('a','','Chrome ウェブストアの 電子本棚 更新 のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
+    li(sa,' を開きます。');
+    li(edge?'ほかのストアからの拡張機能を許可 を押してから、Chrome に追加 を押します。':'Chrome に追加 を押し、確認が出たら 拡張機能を追加 を押します。');
+    li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
+    return $('#extd').showModal();
+  }
   if(file)li('この本棚のファイル(index.html)と同じフォルダにある 機能 フォルダの中の extension フォルダを使います。');
   else{
     var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebysoeta/ebookone/archive/refs/heads/main.zip';a.rel='noopener';
@@ -348,6 +377,16 @@ function extGuide(upd){
 }
 // 更新の手順(前に入れた extension フォルダの中身を、新しいものに入れ替えて、管理画面で再読み込みする)
 function extGuideUpd(ol,li,file,mg,edge,cp){
+  // ストアで公開されたら、フォルダから入れた拡張機能を、ストアのものに入れ替えてもらう(これからは自動で更新される)
+  if(EXT_STORE&&!file){
+    $('#extd_s').textContent='Chrome ウェブストアから入れ直すと、これからは自動で更新されます。本棚のデータは消えません。';
+    li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
+    li('前に入れた 電子本棚 更新 の 削除 を押します(前に入れた extension フォルダも、もう使いません)。');
+    var sa=el('a','','Chrome ウェブストアの 電子本棚 更新 のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
+    li(sa,' を開き、Chrome に追加 を押します。');
+    li('この本棚を再読み込みすると、新しい版になります。');
+    return $('#extd').showModal();
+  }
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
   if(!file){
     li('電子本棚 更新 のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');

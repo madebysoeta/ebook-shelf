@@ -22,6 +22,16 @@
       } catch (x) { back({}, String(x && x.message || x)); }
       return;
     }
+    // 拡張機能の更新を今すぐ確かめる(1.20.0 から。Chrome ウェブストアから入れたときだけ)。結果をページに返す
+    if (e.data.type === 'selfupdate') {
+      var ub = function (r, err) { window.postMessage({ src: 'ebs-ext', type: 'selfupdate', status: (r && r.status) || 'error', version: (r && r.version) || '', error: err || '' }, '*'); };
+      try {
+        chrome.runtime.sendMessage({ type: 'ebs-selfupdate' }, function (r) {
+          ub(r, chrome.runtime.lastError ? String(chrome.runtime.lastError.message || 'error') : '');
+        });
+      } catch (x) { ub(null, String(x && x.message || x)); }
+      return;
+    }
     if (e.data.type !== 'update' || port) return;
     var stores = Array.isArray(e.data.stores) ? e.data.stores : [];
     finished = false;
@@ -61,7 +71,10 @@
   // 拡張機能が入っていることをページに知らせる(「ストアから本を読み込む」ボタンが出る)
   // caps:この版でできること(login:ログインしているかを確かめる。1.11.0 から)
   // ver:この拡張機能の版(1.18.0 から。本棚が新しい版と比べて、古ければ更新をすすめる)
-  window.postMessage({ src: 'ebs-ext', type: 'ready', caps: ['login'], ver: chrome.runtime.getManifest().version }, '*');
+  // store:Chrome ウェブストアから入れたか(1.20.0 から。ストアから入れると manifest に update_url が付く)。
+  // selfupdate:ページから頼むと、更新を確かめて自分で入れ替える(1.20.0 から)
+  var mf = chrome.runtime.getManifest();
+  window.postMessage({ src: 'ebs-ext', type: 'ready', caps: ['login', 'selfupdate'], ver: mf.version, store: !!mf.update_url }, '*');
 
   // 拡張機能のアイコンを押したとき、開いている本棚に移れるよう、このページを拡張機能に知らせる(1.17.0 から)
   try { chrome.runtime.sendMessage({ type: 'ebs-here' }); } catch (x) { /* 拡張機能が更新された */ }
