@@ -547,3 +547,29 @@ $('#instBtn').onclick=instApp;
 $('#insd_x').onclick=function(){$('#insd').close()};
 // 置き終わったら、ボタンを押したときの確認画面はもう出さない
 window.addEventListener('appinstalled',function(){window.__bip=null});
+// ヘッダー:下へスクロールすると上に隠れ、上へスクロールすると出る(いちばん上の近くでは、いつも出す)。
+// 出ている間は、検索〜タブ(#stick)をヘッダーのすぐ下に止める(CSS の --hdr・--hdrt。2つを同じ動きにして、すき間を出さない)。ヘッダーのメニューを開いている間は隠さない
+(function(){
+  var H=document.querySelector('.apb'),de=document.documentElement,last=window.scrollY,acc=0;
+  function hh(){return H.offsetHeight}
+  function set(show){
+    if(H.classList.contains('hid')!==show)return;
+    H.classList.toggle('hid',!show);
+    var h=hh();
+    de.style.setProperty('--hdrt',show?'0px':-h+'px');
+    de.style.setProperty('--hdr',show?h+'px':'0px')
+  }
+  window.addEventListener('scroll',function(){
+    var y=Math.max(0,window.scrollY),d=y-last;last=y;
+    if(y<=hh()){acc=0;set(true);return}
+    // 少しの揺れでは切り替えない(同じ向きに 8px 以上動いたら)
+    if((d>0)!==(acc>0))acc=0;
+    acc+=d;
+    if(acc>8&&!H.querySelector('.menu:not([hidden])'))set(false);
+    else if(acc<-8)set(true)
+  },{passive:true});
+  // キーボードでヘッダーに移ったときは出す
+  H.addEventListener('focusin',function(){set(true)});
+  window.addEventListener('resize',function(){if(!H.classList.contains('hid'))de.style.setProperty('--hdr',hh()+'px')});
+  de.style.setProperty('--hdr',hh()+'px')
+})();

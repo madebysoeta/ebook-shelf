@@ -944,6 +944,12 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-top:8px;margin-top:-8px;margin-bottom:16px}
 /* フォルダを開いたときの色の枠(.fold)は本棚の幅より左右に 14px 広いので、上の欄の下に隠れた分が左右からはみ出して見えないよう、欄の地の色を左右にも広げる(影で塗るので並びは変わらない) */
 .stick{box-shadow:-16px 0 0 var(--bg),16px 0 0 var(--bg)}
+/* ヘッダーは画面の上に止めておき、下へスクロールすると上に隠す(menus.js)。上へスクロールすると出る。
+   ヘッダー(--hdrt:0 か -高さ)と検索〜タブ(#stick。--hdr:高さ か 0)は、同じ top を同じ時間で動かして、
+   動いている途中もヘッダーの下の端と検索〜タブの上の端がくっついたままにする(すき間から本棚が見えないように) */
+.apb{position:sticky;top:var(--hdrt,0px);z-index:30;transition:top .2s ease}
+.stick{top:max(var(--hdr,0px),env(safe-area-inset-top,0px));transition:top .2s ease}
+@media(prefers-reduced-motion:reduce){.apb,.stick{transition:none}}
 .stick .tabrow{margin-bottom:0}
 #bmOpen,#dupChk,#upd,#updSet,#updStop,#tools .btn{min-height:40px;padding-top:7px;padding-bottom:7px;line-height:24px}
 #q{height:40px;padding-top:0;padding-bottom:0}
