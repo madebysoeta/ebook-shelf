@@ -981,10 +981,7 @@ main{padding-top:16px}
 #tools:not(.qon) #q{display:none}
 #tools.qon #qBtn{display:none}
 #qBtn{display:inline-flex;align-items:center;justify-content:center}
-/* 支援(Ko-fi)のボタン */
-.apb .hsp{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 12px;font-size:13px;line-height:20px;text-decoration:none}
-.apb .hsp+.apr{margin-left:0}
-/* スマホ:名前の文字は出さず、アイコン・本を追加・3つのボタン・支援・? を1行に。4つのボタンは同じ形(上に印、下に小さく名前) */
+/* スマホ:名前の文字は出さず、アイコン・本を追加・3つのボタン・? を1行に。4つのボタンは同じ形(上に印、下に小さく名前) */
 @media(max-width:699px){
   .apb .in{flex-wrap:nowrap;gap:2px;padding:4px 6px}
   .apb .brand .bt{display:none}
@@ -1001,8 +998,7 @@ main{padding-top:16px}
   .apb .qb[aria-expanded="true"],.addb.on,.addb[aria-expanded="true"]{background:var(--line);color:var(--ink)}
   .apb .qb[aria-expanded="true"] .qi{color:var(--ink)}
   .apb .qb[aria-expanded="true"] .ql,.addb.on,.addb[aria-expanded="true"]{font-weight:700}
-  .apb .hsp,.apb .apr .btn{min-height:32px;width:32px;padding:0;justify-content:center}
-  .apb .hsp .lg{display:none}
+  .apb .apr .btn{min-height:32px;width:32px;padding:0;justify-content:center}
   .addm{min-width:0}
   /* 検索・並べ替え・表示・重複・選択・戻る・進む は右に寄せる */
   #tools{justify-content:flex-end}
@@ -1016,7 +1012,7 @@ main{padding-top:16px}
 .apf .brand img{border-radius:6px}
 .apf .brand small{font-size:12px;font-weight:400;color:var(--mute)}
 .apf nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
-/* ページの上へ:フッターの右上 */
+/* ページトップ:フッターの右上 */
 .apf .totop{float:right;margin-left:12px}
 .apf nav a,.apf nav button{color:var(--ink);font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .apf .kofi{display:inline-block;margin:0 0 12px;text-decoration:none}

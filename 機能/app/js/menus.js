@@ -196,7 +196,7 @@ autoClose('#addMenu','#addBtn',addMenu);
 $('#ft_help').onclick=function(e){e.stopPropagation();scrollTo(0,0);closeMenus();helpMenu(true)};
 $('#ft_ext').hidden=MOBILE||!/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
 $('#ft_ext').onclick=function(){extGuide(false)};
-// ページのいちばん上に戻る(動きを減らす設定の端末では、すぐに移る)
+// ページトップ:ページのいちばん上に戻る(動きを減らす設定の端末では、すぐに移る)
 $('#ft_top').onclick=function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#helpBtn').onclick=function(e){e.stopPropagation();var o=$('#helpBox').hidden;closeMenus();helpMenu(o)};
 autoClose('#helpBox','#helpBtn',helpMenu);
@@ -355,7 +355,7 @@ if(MOBILE)(function(){
     var v0=view,f0=folder,y0=window.scrollY,x0=BAR.scrollLeft,top=topAfter(),vr=V.getBoundingClientRect();
     n.click();
     var c=V.cloneNode(true);
-    view=v0;folder=f0;render();
+    navGo(function(){view=v0;folder=f0});
     window.scrollTo(0,y0);BAR.scrollLeft=x0;
     c.removeAttribute('id');c.removeAttribute('role');
     [].forEach.call(c.querySelectorAll('[id]'),function(x){x.removeAttribute('id')});

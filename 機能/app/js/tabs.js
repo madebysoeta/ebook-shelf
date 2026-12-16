@@ -43,7 +43,7 @@ function ctab(tid){return tcfg.custom.filter(function(x){return 'tc_'+x.id===tid
 // いま開いている自分のタブ(なければ null)
 function curCtab(){return view.indexOf('c:')===0?ctab('tc_'+view.slice(2)):null}
 // タブを開く(v:view。開いているフォルダと選択は解く)
-function goView(v){view=v;folder='';sel={};selF={};selMode=false;render()}
+function goView(v){navGo(function(){view=v;folder='';sel={};selF={};selMode=false})}
 // タブに出す名前(自分で付けた名前があればそれ)
 function tabName(tid){
   var n=tcfg.names[tid];

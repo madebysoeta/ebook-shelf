@@ -390,21 +390,23 @@ function placeScroll(y0){
   }
   rPlace=pk;rView=view;rFolder=folder
 }
-// フォルダを行き来するだけのときは、前に作った本棚の中身をそのまま使い回す(本棚を描き直さない)。
+// フォルダやタブを行き来するだけのときは、前に作った本棚の中身をそのまま使い回す(本棚を描き直さない)。
 // 本のデータや表示の設定が変わったら(save()・ふつうの render())、使い回しの分は捨てる
 var NAV={},NAVO=[],navOn=false,gridKey=null;
 function navKey(){return [view,folder,q,sort,layout].join('\u0001')}
 function navDrop(){NAV={};NAVO=[]}
-function navTo(id){
+// fn で開く場所(フォルダ・タブ)を変えてから描く。今の中身は覚えておく
+function navGo(fn){
   if(gridKey&&!selMode){
     var g=$('#grid');
     NAV[gridKey]={n:[].slice.call(g.childNodes),c:g.className,t:curTiles,i:curItems,s:curSeq};
     NAVO=NAVO.filter(function(k){return k!==gridKey});NAVO.push(gridKey);
     while(NAVO.length>8)delete NAV[NAVO.shift()]
   }
-  folder=id;navOn=true;
+  fn();navOn=true;
   try{render()}finally{navOn=false}
 }
+function navTo(id){navGo(function(){folder=id})}
 function render(){
   if(!navOn)navDrop();
   var y0=window.scrollY;
