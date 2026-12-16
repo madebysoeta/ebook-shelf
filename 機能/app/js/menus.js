@@ -385,10 +385,11 @@ if(MOBILE)(function(){
     navGo(function(){view=v0;folder=f0});
     window.scrollTo(0,y0);BAR.scrollLeft=x0;
     // しまった本物の本のうち、画面に入る分だけを写しの枠に入れる。タブを切り替えるときは、render.js がそのまま本棚に戻す
-    var h=kN&&NAV[kN];
+    var h=kN&&NAV[kN],real=h?h.n.slice(0,PEEKN):null;
     if(h){
       var fr=document.createDocumentFragment();
-      h.n.slice(0,PEEKN).forEach(function(x){fr.appendChild(x)});
+      // pkv:本棚に戻した最初の1コマから、仮の高さではなく本当の高さで並べる(shelf.css。少しあとで外す)
+      real.forEach(function(x){if(x.classList)x.classList.add('pkv');fr.appendChild(x)});
       cg.appendChild(fr);
       // まだ読み込んでいない表紙は、すべり込む前から読み込む
       [].forEach.call(cg.querySelectorAll('img[loading="lazy"]'),function(im){im.loading='eager'});
@@ -401,8 +402,10 @@ if(MOBILE)(function(){
     p.appendChild(c);p.appendChild(m);p.appendChild(f);document.body.appendChild(p);
     // 写しの枠の中では、本棚の中の余白の分だけ本が下にずれるので、本物と同じ高さにそろえる
     c.style.marginTop=(gy-(cg.getBoundingClientRect().top-top))+'px';
-    return {el:p,n:n}
+    return {el:p,n:n,real:real}
   }
+  // pkv を外す
+  function unPkv(a){if(a)a.forEach(function(x){if(x.classList)x.classList.remove('pkv')})}
   // 動かし始め:タブの下の線の代わりに動く線を出す
   function begin(s){
     H.classList.add('swp');
@@ -412,7 +415,7 @@ if(MOBILE)(function(){
     if(s.cur){i.style.left=s.cur.offsetLeft+'px';i.style.width=s.cur.offsetWidth+'px'}
   }
   function done(s){
-    if(s){[1,-1].forEach(function(k){var p=s.pk[k];if(p)p.el.remove()});s.pk={};if(s.ind)s.ind.remove();s.ind=null}
+    if(s){[1,-1].forEach(function(k){var p=s.pk[k];if(p){p.el.remove();if(!p.keep)unPkv(p.real)}});s.pk={};if(s.ind)s.ind.remove();s.ind=null}
     txV(0);H.classList.remove('swp');busy=false
   }
   // 本棚を dx だけずらした見た目にする(となりの写し・タブの下の線・タブの列のスクロールも合わせる)
@@ -502,8 +505,16 @@ if(MOBILE)(function(){
     // となりの写しが本棚の位置まで入ってから、本当にタブを切り替える(写しと同じ見た目になる)
     var ms=Math.round(Math.max(140,Math.min(300,(w+G-Math.abs(dx))/w*300)));
     anim(s,-k*(w+G),ms,function(){
-      // 切り替えた直後は本の高さが仮の値のことがあるので、描き終わるまで写しを上に重ねておく
       go(n);txV(0);
+      var p=s.pk[k];
+      if(p&&p.real){
+        // 本物の本を入れていたときは、本がもう本棚に戻っているので、すぐ写しの枠を外す
+        // (残すと、本が抜けて縮んだ枠の注意書き・フッターが、本の上に一瞬出てしまう)
+        p.keep=1;done(s);
+        requestAnimationFrame(function(){requestAnimationFrame(function(){unPkv(p.real)})});
+        return
+      }
+      // 写しのときは、切り替えた直後は本の高さが仮の値のことがあるので、描き終わるまで写しを上に重ねておく
       requestAnimationFrame(function(){requestAnimationFrame(function(){done(s)})});
     });
   }
