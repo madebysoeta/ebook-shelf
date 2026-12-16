@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216h">
-<script src="機能/app/js/head.js?v=20261216h"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216j">
+<script src="機能/app/js/head.js?v=20261216j"></script>
 </head>
 <body>
 <!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
@@ -32,8 +32,8 @@
       <button class="qb" type="button" data-p="mob" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ql">本の開き方</span></button>
       <button class="qb" type="button" data-p="bak" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span><span class="ql">同期</span></button>
       <button class="qb" type="button" data-p="svc" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="ql">対応サービス</span></button>
-      <!-- お知らせ:追加した機能の一覧(機能/app/js/menus.js の NEWS)。まだ見ていない新しいお知らせがあると、印(.ndot)を付ける -->
-      <button class="qb" type="button" data-p="news" aria-expanded="false" aria-controls="manage"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2.5h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="ndot" id="ndot" hidden></span></span><span class="ql">お知らせ</span></button>
+      <!-- お知らせ:追加した機能の一覧を別のページ(news.html)で見る。まだ見ていない新しいお知らせがあると、印(.ndot)を付ける(一覧は 機能/app/js/news.js) -->
+      <a class="qb" id="newsBtn" href="news.html"><span class="qi"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2.5h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="ndot" id="ndot" hidden></span></span><span class="ql">お知らせ</span></a>
     </div>
     </nav>
     <div class="mw apr">
@@ -63,7 +63,6 @@
           <li>⇅ の 未読了を上に・読了済みを上に で、読み終わっていない本・読み終わった本を先に並べられます。</li>
           <li>タブが入りきらないときは、ホイールか ‹ › で横に動かせます。スマホ・タブレットは横にスワイプすると、となりのタブに移ります。</li>
         </ul>
-        <p class="hsup"><a href="https://ko-fi.com/madebysoeta" target="_blank" rel="noopener">開発を支援する(Ko-fi)</a></p>
       </div>
     </div>
   </div>
@@ -193,11 +192,6 @@
     <!-- 対応サービス:電子本棚が対応しているサービスをジャンルごとに。ログイン ↗ でそのサービスの本棚のページ(ログインしていなければログイン画面)を開く(機能/app/js/menus.js の drawSvc) -->
     <p class="a">電子本棚が対応しているサービスです。ログイン ↗ で、そのサービスの本棚のページを開きます(ログインしていなければログイン画面になります)。</p>
     <div id="svcl" class="svcl"></div>
-    </section>
-
-    <section class="mp" data-p="news" hidden>
-    <!-- お知らせ:新しい順に、日付ごとに追加した機能を並べる(中身は menus.js の NEWS から作る) -->
-    <div id="newsl" class="news"></div>
     </section>
 
     <section class="mp" data-p="mob" hidden>
@@ -485,17 +479,18 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261216h"></script>
-<script src="機能/app/js/render.js?v=20261216h"></script>
-<script src="機能/app/js/tabs.js?v=20261216h"></script>
-<script src="機能/app/js/menus.js?v=20261216h"></script>
-<script src="機能/app/js/dnd.js?v=20261216h"></script>
-<script src="機能/app/js/dialogs.js?v=20261216h"></script>
-<script src="機能/app/js/import.js?v=20261216h"></script>
-<script src="機能/app/js/copy.js?v=20261216h"></script>
-<script src="機能/app/js/sync.js?v=20261216h"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261216h"></script>
-<script src="機能/app/js/extension.js?v=20261216h"></script>
-<script src="機能/app/js/main.js?v=20261216h"></script>
+<script src="機能/app/js/core.js?v=20261216j"></script>
+<script src="機能/app/js/render.js?v=20261216j"></script>
+<script src="機能/app/js/tabs.js?v=20261216j"></script>
+<script src="機能/app/js/news.js?v=20261216j"></script>
+<script src="機能/app/js/menus.js?v=20261216j"></script>
+<script src="機能/app/js/dnd.js?v=20261216j"></script>
+<script src="機能/app/js/dialogs.js?v=20261216j"></script>
+<script src="機能/app/js/import.js?v=20261216j"></script>
+<script src="機能/app/js/copy.js?v=20261216j"></script>
+<script src="機能/app/js/sync.js?v=20261216j"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261216j"></script>
+<script src="機能/app/js/extension.js?v=20261216j"></script>
+<script src="機能/app/js/main.js?v=20261216j"></script>
 </body>
 </html>

@@ -85,6 +85,9 @@ input[type=search],input[type=text],textarea,select{
 .menu.left{left:0;right:auto}
 .menu.help{width:min(400px,90vw);padding:12px 16px;font-size:13px;line-height:1.6;color:var(--ink);cursor:default}
 .menu.help .t{margin:0 0 6px}
+/* ? の中身は縮めない(高さに上限があると、見出しの 使い方 が高さ0につぶれていた)。パソコンでも画面に収まる高さにして、中でスクロール */
+.menu.help>*{flex-shrink:0}
+.menu.help{max-height:calc(100dvh - 72px);overflow:auto}
 .menu.help ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .menu.help .hh{margin:10px 0 2px;font-weight:700;font-size:12px;color:var(--mute)}
 .menu button{
@@ -903,11 +906,8 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .qi{position:relative}
 .ndot{position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ko);border:2px solid var(--panel)}
 .ndot[hidden]{display:none}
-/* お知らせの一覧:日付ごとに箇条書き */
-.news .nd{margin:14px 0 4px;font-weight:700;font-size:14px;color:var(--ink)}
-.news .nd:first-child{margin-top:4px}
-.news ul{margin:0;padding-left:1.3em;font-size:14px;line-height:1.6}
-.news li{margin:2px 0}
+/* お知らせ(news.html へのリンク):ほかのボタンと同じ見た目にする */
+a.qb{text-decoration:none}
 /* 幅のせまいスマホ(400px 未満):ヘッダーのボタンが5つ並ぶと 対応サービス の文字が入りきらないので、文字の長さに合わせた幅にする */
 @media(max-width:399px){.apb .addw{flex:none!important}.apb .apn{flex:1 1 auto!important}.apb .qb,.apb .addb{flex:1 1 auto!important;width:auto!important;min-width:auto!important;padding-left:2px!important;padding-right:2px!important}}
 /* 狭い画面(スマホ):5つが1行に入るよう、幅を等分して名前を少し小さく(はみ出してもスクロールバーは出さない) */
@@ -986,8 +986,6 @@ main{padding-top:16px}
 /* ストアから本を読み込む・⚙ は 本を追加 のメニューから押す。この行には、読み込み中の様子と結果だけを出す */
 #upd,#updSet{display:none}
 #updbar:not(:has(#updStop:not([hidden]))):not(:has(#updres:not([hidden]))):not(:has(#updmsg:not(:empty))){display:none}
-.menu.help .hsup{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line)}
-.menu.help .hsup a{color:var(--ink);font-weight:700}
 /* 検索:ふだんは虫眼鏡だけ */
 #tools:not(.qon) #q{display:none}
 #tools.qon #qBtn{display:none}
@@ -995,6 +993,8 @@ main{padding-top:16px}
 /* スマホ:名前の文字は出さず、アイコン・本を追加・3つのボタン・? を1行に。4つのボタンは同じ形(上に印、下に小さく名前) */
 @media(max-width:699px){
   .apb .in{flex-wrap:nowrap;gap:2px;padding:4px 6px}
+  /* ? の枠:画面の端にくっつけず、左右に 8px 空けて、枠の線と角が見えるようにする */
+  .apb .menu.help{left:8px;right:8px}
   .apb .brand .bt{display:none}
   .apb .brand img{width:34px;height:34px;border-radius:8px}
   .apb .brand{margin-right:4px}

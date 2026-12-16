@@ -60,6 +60,7 @@ Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / 
 | 場所 | 中身 |
 |---|---|
 | `index.html` | 本棚のページ(入口) |
+| `news.html` | お知らせ(追加した機能の一覧。中身は `機能/app/js/news.js`) |
 | `機能/app/` | 見た目(css)と動き(js)、アイコン |
 | `機能/extension/` | 拡張機能 |
 | `機能/sync-worker/` | 同期・コピー用のサーバー(Cloudflare Workers) |

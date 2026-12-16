@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お知らせ - 電子本棚(ebookone)</title>
+<link rel="icon" href="機能/app/icon-192.png">
+<style>
+  /* 電子本棚と同じ色(privacy.html と同じ形)。文字のリンクの下線は、本棚の 本の開き方 のサービス名と同じ */
+  body{margin:0;background:#e8edeb;color:#14343b;font:15px/1.8 "Hiragino Sans","Yu Gothic",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:20px 20px 60px}
+  .back{display:inline-block;margin:0 0 18px;font-size:14px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:17px;margin:28px 0 6px}
+  ul{margin:0;padding-left:1.3em}
+  li{margin:4px 0}
+  .mute{color:#506569;font-size:13px;margin:0}
+  a{color:#14343b;text-decoration-thickness:1px;text-decoration-color:rgba(20,52,59,.3);text-underline-offset:0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" id="back" href="index.html">← 本棚に戻る</a>
+<h1>お知らせ</h1>
+<p class="mute">電子本棚に追加した機能です。新しいものから順に並んでいます。</p>
+<div id="list"></div>
+</main>
+<!-- 一覧は 機能/app/js/news.js の NEWS(本棚のページの赤い印と同じデータ) -->
+<script src="機能/app/js/news.js"></script>
+<script>
+(function(){
+  var box=document.getElementById('list');
+  NEWS.forEach(function(n){
+    var d=n[0].split('-'),h=document.createElement('h2'),ul=document.createElement('ul');
+    h.textContent=d[0]+'年'+(+d[1])+'月'+(+d[2])+'日';
+    n[1].forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+    box.appendChild(h);box.appendChild(ul)
+  });
+  // 見たので、本棚のボタンの赤い印を消す
+  try{localStorage.setItem(NEWSKEY,NEWS[0][0])}catch(e){}
+  // 本棚から来たときは、ブラウザの戻ると同じに戻る(本棚のスクロールの位置などがそのまま残る)
+  var here=location.href.split('#')[0].replace(/news\.html.*$/,''),from=(document.referrer||'').split('#')[0].replace(/index\.html$/,'');
+  document.getElementById('back').onclick=function(e){
+    if(from===here&&history.length>1){e.preventDefault();history.back()}
+  };
+})();
+</script>
+</body>
+</html>

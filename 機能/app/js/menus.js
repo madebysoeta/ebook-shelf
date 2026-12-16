@@ -42,38 +42,20 @@ autoClose('#sortMenu','#sortBtn',sortMenu);
 sortUi();
 // 本の開き方・同期・追加・取り込み:丸いボタン(.qb)で、下の欄(#manage)にその中身(.mp)を出す。
 // 開いているボタンをもう一度押す・✕・欄の外を押す(main.js)と閉じる。p:開く中身(''なら閉じる)
-var MANT={mob:'本の開き方',bak:'同期',add:'本を追加',imp:'購入済み一覧から取り込む',svc:'対応サービス',news:'お知らせ'};
-// お知らせ:追加した機能。新しい日付を先頭に足す(画面の文なので、かぎかっこは使わない)
-var NEWS=[
-  ['2026-12-16',['フォルダやタブを行き来するとき、本棚を描き直さずにすぐ出るようになりました。','本がたくさんあっても、軽く動くようにしました。','お知らせ を付けました。追加した機能は、ここでお知らせします。','フッターに ページトップ のボタンを付けました。','拡張機能 1.20.0:Chrome ウェブストアから入れた拡張機能は、新しい版が出ると自動で更新されるようになりました。']],
-  ['2026-12-15',['ヘッダーのアイコンを押すと、電子本棚をアプリとしてデスクトップやホーム画面に置けるようになりました。','本棚のアドレスが madebysoeta.github.io/ebookone/ に変わりました。','本を追加 のボタンに、ストアからの読み込み・購入済み一覧からの取り込み・1冊ずつの追加をまとめました。','拡張機能の新しい版が出ると、本棚に更新のお知らせが出るようになりました。']],
-  ['2026-12-14',['本の開き方を、パソコンでも選べるようになりました。','対応サービス で、対応しているサービスの一覧を見られるようになりました。','フォルダの右上の ✕ で、フォルダを閉じられるようになりました。フォルダから戻ると、元の位置に戻ります。','一手戻る に加えて、一手進む ができるようになりました。']],
-  ['2026-12-13',['ブックライブ・Google Play ブックス・dブック・漫画全巻ドットコム・DLsite に対応しました。','pixivコミック・ヨドバシ(電子書籍)の本を、まとめて取り込めるようになりました。','最近読んだ本 のタブを付けました。','フォルダの表紙を、中の本の表紙から選べるようになりました。','ゴミ箱でも、選んでまとめて本棚に戻したり、完全に削除したりできるようになりました。']],
-  ['2026-12-12',['小説家になろう・カクヨム・ハーメルン・pixiv に対応しました。','本をタブに重ねて、そのタブの条件に入れられるようになりました。','重複を調べる で、別のサービスで同じ本を買っていないか確かめられるようになりました。']],
-  ['2026-12-11',['スマホ・タブレットで画面を横にスワイプすると、となりのタブに移れるようになりました。','下にスクロールしても、検索やタブの行が画面の上に残るようになりました。']]
-];
-var NEWSKEY='ebookshelf:newsSeen';
+var MANT={mob:'本の開き方',bak:'同期',add:'本を追加',imp:'購入済み一覧から取り込む',svc:'対応サービス'};
+// お知らせ(news.html):まだ見ていない新しいお知らせがあれば、ボタンに赤い印を付ける。一覧は 機能/app/js/news.js の NEWS
 function newsDot(){
-  var seen='';try{seen=localStorage.getItem(NEWSKEY)||''}catch(e){}
-  var on=seen<NEWS[0][0];
+  var on=newsUnseen();
   $('#ndot').hidden=!on;
-  $('.qb[data-p=news]').setAttribute('aria-label',on?'お知らせ(新しいお知らせがあります)':'お知らせ')
-}
-function drawNews(){
-  var box=$('#newsl');box.replaceChildren();
-  NEWS.forEach(function(n){
-    var d=n[0].split('-');
-    box.appendChild(el('p','nd',d[0]+'年'+(+d[1])+'月'+(+d[2])+'日'));
-    var ul=el('ul','');n[1].forEach(function(t){ul.appendChild(el('li','',t))});box.appendChild(ul)
-  });
-  try{localStorage.setItem(NEWSKEY,NEWS[0][0])}catch(e){}
-  newsDot()
+  $('#newsBtn').setAttribute('aria-label',on?'お知らせ(新しいお知らせがあります)':'お知らせ')
 }
 newsDot();
+// お知らせのページから戻ったとき(ページが前のまま出るとき)も、印を直す
+window.addEventListener('pageshow',newsDot);
 function manOpen(p){
   var m=$('#manage');
   m.hidden=!p;
-  [].forEach.call(document.querySelectorAll('.qb'),function(b){b.setAttribute('aria-expanded',String(!!p&&b.dataset.p===p))});
+  [].forEach.call(document.querySelectorAll('.qb[data-p]'),function(b){b.setAttribute('aria-expanded',String(!!p&&b.dataset.p===p))});
   [].forEach.call(document.querySelectorAll('.mp'),function(x){x.hidden=x.dataset.p!==p});
   // 取り込み・1冊ずつ追加 を開いているときは、本を追加 のボタンを押している形にする
   $('#addBtn').classList.toggle('on',p==='imp'||p==='add');
@@ -81,9 +63,8 @@ function manOpen(p){
   $('#manT').textContent=MANT[p]||'';
   if(p==='mob')drawMob();
   if(p==='svc')drawSvc();
-  if(p==='news')drawNews();
 }
-[].forEach.call(document.querySelectorAll('.qb'),function(b){b.onclick=function(e){
+[].forEach.call(document.querySelectorAll('.qb[data-p]'),function(b){b.onclick=function(e){
   e.stopPropagation();
   manOpen(b.getAttribute('aria-expanded')==='true'?'':b.dataset.p)
 }});
