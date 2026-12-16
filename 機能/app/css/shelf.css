@@ -899,6 +899,17 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .qb:hover .qi{background:var(--line)}
 .qb[aria-expanded="true"] .qi{background:var(--k);border-color:var(--k);color:var(--accink)}
 .ql{font-size:12px;line-height:1.2;white-space:nowrap}
+/* お知らせ:まだ見ていない新しいお知らせがあるときの赤い印(ベルの右上) */
+.qi{position:relative}
+.ndot{position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ko);border:2px solid var(--panel)}
+.ndot[hidden]{display:none}
+/* お知らせの一覧:日付ごとに箇条書き */
+.news .nd{margin:14px 0 4px;font-weight:700;font-size:14px;color:var(--ink)}
+.news .nd:first-child{margin-top:4px}
+.news ul{margin:0;padding-left:1.3em;font-size:14px;line-height:1.6}
+.news li{margin:2px 0}
+/* 幅のせまいスマホ(400px 未満):ヘッダーのボタンが5つ並ぶと 対応サービス の文字が入りきらないので、文字の長さに合わせた幅にする */
+@media(max-width:399px){.apb .addw{flex:none!important}.apb .apn{flex:1 1 auto!important}.apb .qb,.apb .addb{flex:1 1 auto!important;width:auto!important;min-width:auto!important;padding-left:2px!important;padding-right:2px!important}}
 /* 狭い画面(スマホ):5つが1行に入るよう、幅を等分して名前を少し小さく(はみ出してもスクロールバーは出さない) */
 .qa{scrollbar-width:none}
 /* ストアから本を読み込む の行に置いたとき(拡張機能があるとき) */
@@ -988,7 +999,7 @@ main{padding-top:16px}
   .apb .brand img{width:34px;height:34px;border-radius:8px}
   .apb .brand{margin-right:4px}
   .addw{flex:1 1 0;min-width:0}
-  .apn{flex:3 3 0;min-width:0}
+  .apn{flex:4 4 0;min-width:0}
   .apb .qa{gap:2px}
   .apb .qb,.addb{flex:1 1 0;width:100%;min-width:0;flex-direction:column;gap:3px;padding:5px 0;border-radius:8px}
   .apb .qi{height:28px;font-size:20px}
@@ -1012,8 +1023,8 @@ main{padding-top:16px}
 .apf .brand img{border-radius:6px}
 .apf .brand small{font-size:12px;font-weight:400;color:var(--mute)}
 .apf nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
-/* ページトップ:フッターの右上 */
-.apf .totop{float:right;margin-left:12px}
+/* ページトップ:フッターの右上(下線なし) */
+.apf .totop{float:right;margin-left:12px;text-decoration:none}
 .apf nav a,.apf nav button{color:var(--ink);font:inherit;background:none;border:0;padding:0;cursor:pointer}
 .apf .kofi{display:inline-block;margin:0 0 12px;text-decoration:none}
 .apf p{margin:4px 0}
