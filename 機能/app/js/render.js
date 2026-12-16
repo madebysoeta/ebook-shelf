@@ -458,7 +458,7 @@ function renderIn(){
       bc.appendChild(crumb(fdata[id].name,id,i===path.length-1))
     });
   }
-  $('#selBtn').hidden=false;
+  $('#selBtn').hidden=false;$('#selBtn').disabled=false;
   // タブの名前・数・選ばれているか・隠すか(tabs.js)。「ゴミ箱」タブは、隠していなければ空のときも出す
   tabsUi();
   $('#selbar').hidden=!selMode;$('#selBtn').setAttribute('aria-pressed',String(selMode));
@@ -487,7 +487,8 @@ function renderIn(){
     $('#dupmsg').textContent='別のサービスで同じタイトルの本('+dn+'組)';
     $('#dupbtn').textContent='閉じる'
   }
-  if(view==='trash'){$('#selBtn').hidden=!trash.length;renderTrash(g);return}
+  // ゴミ箱が空でも選択のボタンは出したままにする(選ぶものがないので押せない)
+  if(view==='trash'){$('#selBtn').disabled=!trash.length;renderTrash(g);return}
   if(view==='dups'){
     // 二重購入の可能性がある本だけを、同じタイトルどうし並べて表示する
     $('#crumb').hidden=true;$('#selBtn').hidden=true;g.className=layout;

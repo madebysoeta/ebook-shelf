@@ -374,7 +374,8 @@ if(MOBILE)(function(){
     // 切り替えたあとと同じ位置までスクロールしてから、本棚・注意書き・フッターの位置をはかって写しをとる
     toTop();
     var vr=V.getBoundingClientRect(),top=vr.top,nr=N.getBoundingClientRect(),gy=$('#grid').getBoundingClientRect().top-top,
-        c=V.cloneNode(true),m=N.cloneNode(true),f=F.cloneNode(true);
+        c=V.cloneNode(true),m=N.cloneNode(true),f=F.cloneNode(true),
+        cg=c.querySelector('#grid'); // id を外す前に覚えておく(本がないタブは class が付かないので id で探す)
     m.style.margin=(nr.top-vr.bottom)+'px 0 0';
     f.style.cssText='margin:'+(F.getBoundingClientRect().top-nr.bottom)+'px 0 0;max-width:none;padding-left:0;padding-right:0';
     navGo(function(){view=v0;folder=f0});
@@ -386,7 +387,7 @@ if(MOBILE)(function(){
     p.style.cssText='position:fixed;left:'+vr.left+'px;top:'+top+'px;width:'+vr.width+'px;height:'+Math.max(0,innerHeight-top)+'px';
     p.appendChild(c);p.appendChild(m);p.appendChild(f);document.body.appendChild(p);
     // 写しの枠の中では、本棚の中の余白の分だけ本が下にずれるので、本物と同じ高さにそろえる
-    c.style.marginTop=(gy-(c.querySelector('.grid').getBoundingClientRect().top-top))+'px';
+    c.style.marginTop=(gy-(cg.getBoundingClientRect().top-top))+'px';
     return {el:p,n:n}
   }
   // 動かし始め:タブの下の線の代わりに動く線を出す
