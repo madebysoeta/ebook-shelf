@@ -2,15 +2,21 @@
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は index.html の <script> の順)
 
 $('#q').oninput=function(e){q=e.target.value.trim().toLowerCase();render()};
-// 検索:虫眼鏡を押すと検索欄が開く。空のまま離れる・Esc で閉じる(Esc は検索の言葉も消す)
-function qOpen(o){$('#tools').classList.toggle('qon',o);$('#qBtn').setAttribute('aria-expanded',String(o));if(o)$('#q').focus()}
+// 検索:虫眼鏡を押すと検索欄が開く(ボタンの並びの枠の幅のまま、右のボタンをすべて覆う)。空のまま離れる・Esc・✕ で閉じる(Esc・✕ は検索の言葉も消す)
+function qOpen(o){
+  var t=$('#tools');
+  if(o&&!t.classList.contains('qon'))t.style.width=t.getBoundingClientRect().width+'px';
+  if(!o)t.style.width='';
+  t.classList.toggle('qon',o);$('#qBtn').setAttribute('aria-expanded',String(o));if(o)$('#q').focus()
+}
+function qClose(){var x=$('#q');if(x.value){x.value='';q='';render()}x.blur();qOpen(false);$('#qBtn').focus()}
+$('#qX').onclick=qClose;
 $('#qBtn').onclick=function(){qOpen(true)};
 $('#q').addEventListener('blur',function(){if(!this.value)qOpen(false)});
 $('#q').addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   e.stopPropagation();
-  if(this.value){this.value='';q='';render()}
-  this.blur();qOpen(false);$('#qBtn').focus()
+  qClose()
 });
 if($('#q').value)qOpen(true);
 // メニューを、外をクリック・Escキーで閉じる(menu・btn:メニューと開くボタンのセレクタ、show:開け閉めする関数)

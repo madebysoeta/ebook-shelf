@@ -15,16 +15,16 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216j">
-<script src="機能/app/js/head.js?v=20261216j"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216l">
+<script src="機能/app/js/head.js?v=20261216l"></script>
 </head>
 <body>
 <!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
      スマホでは、1段目に名前と ?、2段目に 本を追加 と3つのボタンを並べる -->
 <header class="apb">
   <div class="in">
-    <!-- アイコンを押すと、電子本棚をアプリとしてデスクトップ・ホーム画面に置く(機能/app/js/menus.js の instApp) -->
-    <h1 class="brand"><button class="inst" id="instBtn" type="button" title="アプリとして置く(デスクトップ・ホーム画面)" aria-label="電子本棚をアプリとしてデスクトップ・ホーム画面に置く"><img src="機能/app/icon-192.png" alt="" width="30" height="30"></button><span class="bt">電子本棚</span></h1>
+    <!-- 名前の文字(.bt)は画面には出さず、読み上げだけに残す。アイコンを押すと、電子本棚をアプリとしてデスクトップ・ホーム画面に置く(機能/app/js/menus.js の instApp) -->
+    <h1 class="brand"><button class="inst" id="instBtn" type="button" title="アプリとして置く(デスクトップ・ホーム画面)" aria-label="電子本棚をアプリとしてデスクトップ・ホーム画面に置く"><img src="機能/app/icon-192.png" alt="" width="30" height="30"></button><span class="bt vh">電子本棚</span></h1>
     <!-- 本を追加:ストアから本を読み込む(拡張機能)・購入済み一覧から取り込む・1冊ずつ追加 をまとめたメニュー(中身は開くたびに作る) -->
     <div class="mw addw"><button class="addb" id="addBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>本を追加</button><div class="menu left addm" id="addMenu" role="menu" aria-label="本を追加" hidden></div></div>
     <nav class="apn" aria-label="機能">
@@ -220,9 +220,10 @@
   <!-- 検索〜タブは、下へスクロールしても画面の上に残す(position:sticky) -->
   <div class="stick" id="stick">
   <div class="bar" id="tools">
-    <!-- 検索:ふだんは虫眼鏡のボタンだけ。押すと検索欄が開き、空のまま離れると閉じる(機能/app/js/menus.js) -->
+    <!-- 検索:ふだんは虫眼鏡のボタンだけ。押すと検索欄が開いて右のボタンをすべて覆い(枠の幅はそのまま)、✕ か Esc で検索の言葉を消して閉じる。空のまま離れても閉じる(機能/app/js/menus.js) -->
     <button class="btn ghost ico" id="qBtn" type="button" title="検索" aria-label="検索" aria-expanded="false"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <input type="search" id="q" placeholder="検索" title="タイトル・著者・フォルダで検索" aria-label="タイトル・著者・フォルダで検索">
+    <button class="btn ghost ico" id="qX" type="button" title="検索を閉じる" aria-label="検索を閉じる">✕</button>
     <div class="mw">
       <button class="btn ghost ico" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false">⇅</button>
       <div class="menu" id="sortMenu" role="menu" hidden>
@@ -479,18 +480,18 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261216j"></script>
-<script src="機能/app/js/render.js?v=20261216j"></script>
-<script src="機能/app/js/tabs.js?v=20261216j"></script>
-<script src="機能/app/js/news.js?v=20261216j"></script>
-<script src="機能/app/js/menus.js?v=20261216j"></script>
-<script src="機能/app/js/dnd.js?v=20261216j"></script>
-<script src="機能/app/js/dialogs.js?v=20261216j"></script>
-<script src="機能/app/js/import.js?v=20261216j"></script>
-<script src="機能/app/js/copy.js?v=20261216j"></script>
-<script src="機能/app/js/sync.js?v=20261216j"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261216j"></script>
-<script src="機能/app/js/extension.js?v=20261216j"></script>
-<script src="機能/app/js/main.js?v=20261216j"></script>
+<script src="機能/app/js/core.js?v=20261216l"></script>
+<script src="機能/app/js/render.js?v=20261216l"></script>
+<script src="機能/app/js/tabs.js?v=20261216l"></script>
+<script src="機能/app/js/news.js?v=20261216l"></script>
+<script src="機能/app/js/menus.js?v=20261216l"></script>
+<script src="機能/app/js/dnd.js?v=20261216l"></script>
+<script src="機能/app/js/dialogs.js?v=20261216l"></script>
+<script src="機能/app/js/import.js?v=20261216l"></script>
+<script src="機能/app/js/copy.js?v=20261216l"></script>
+<script src="機能/app/js/sync.js?v=20261216l"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261216l"></script>
+<script src="機能/app/js/extension.js?v=20261216l"></script>
+<script src="機能/app/js/main.js?v=20261216l"></script>
 </body>
 </html>

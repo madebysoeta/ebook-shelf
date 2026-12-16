@@ -990,13 +990,12 @@ main{padding-top:16px}
 #tools:not(.qon) #q{display:none}
 #tools.qon #qBtn{display:none}
 #qBtn{display:inline-flex;align-items:center;justify-content:center}
-/* スマホ:名前の文字は出さず、アイコン・本を追加・3つのボタン・? を1行に。4つのボタンは同じ形(上に印、下に小さく名前) */
+/* スマホ:アイコン・本を追加・3つのボタン・? を1行に。4つのボタンは同じ形(上に印、下に小さく名前) */
 @media(max-width:699px){
   .apb .in{flex-wrap:nowrap;gap:2px;padding:4px 6px}
   /* ? の枠:画面の端にくっつけず、左右に 8px 空けて、枠の線と角が見えるようにする */
   .apb .menu.help{left:8px;right:8px}
-  .apb .brand .bt{display:none}
-  .apb .brand img{width:34px;height:34px;border-radius:8px}
+  .apb .brand img{width:28px;height:28px;border-radius:7px}
   .apb .brand{margin-right:4px}
   .addw{flex:1 1 0;min-width:0}
   .apn{flex:4 4 0;min-width:0}
@@ -1055,3 +1054,21 @@ html[data-cs=l] #grid>.book{contain-intrinsic-size:auto 210px auto 360px}
 #tabset .tslist{flex:0 1 auto;min-height:150px;max-height:510px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #tabset .tslist .tshead{position:sticky;top:0;z-index:1;background:var(--panel)}
 @media(max-width:699px){#tabset .tslist{max-height:450px}}
+/* ===== 検索〜一手進む:ひとつの角丸の枠にまとめ、中のボタンは枠線なしの印にする =====
+   まとまりの間に細い縦線:検索・並べ替え・表示 | 重複・選択 | 戻る・進む。押している・開いているボタンだけ濃い色で塗る */
+#tools{width:fit-content;max-width:100%;margin-left:auto;padding:3px;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
+#tools .btn{border-color:transparent;background:transparent;min-height:36px;padding-top:5px;padding-bottom:5px;border-radius:9px}
+#tools .btn:hover:not(:disabled){background:var(--line)}
+#tools .btn[aria-pressed="true"],#tools .btn[aria-expanded="true"]{background:var(--k);border-color:var(--k);color:var(--accink)}
+#tools .btn:disabled{background:transparent;opacity:.35}
+#tools #q{height:36px;border-radius:9px;border-color:transparent;background:var(--bg)}
+#dupChk,#undoBtn{position:relative;margin-left:9px}
+#dupChk::before,#undoBtn::before{content:'';position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:var(--line);opacity:.6;pointer-events:none}
+/* 検索欄を開いたとき:枠の幅はそのまま(menus.js の qOpen)で、検索欄と ✕ だけにして、右のボタンをすべて覆う */
+#tools:not(.qon) #qX{display:none}
+#tools.qon>:not(#q):not(#qX){display:none}
+#tools.qon #q{flex:1 1 auto;max-width:none;min-width:0;margin-left:0}
+@media(max-width:699px){
+  #tools .btn.ico{width:36px;min-width:36px}
+  #tools #dupChk{padding-left:8px;padding-right:8px}
+}
