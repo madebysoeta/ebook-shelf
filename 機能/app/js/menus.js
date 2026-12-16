@@ -551,8 +551,10 @@ window.addEventListener('appinstalled',function(){window.__bip=null});
 // 検索〜タブ(#stick)は、いつもヘッダーの下の端に付けて止める(CSS の --hdrt:ヘッダーの位置、--hdr:ヘッダーの下の端)。ヘッダーのメニューを開いている間は隠さない
 (function(){
   var H=document.querySelector('.apb'),de=document.documentElement,last=Math.max(0,window.scrollY),off=0;
+  function hh(){return H.getBoundingClientRect().height}
   function apply(){
-    var h=H.offsetHeight;if(off<-h)off=-h;
+    // 高さは小数まで使う(offsetHeight は整数に丸めるので、ヘッダーが 55.8px のときに 0.2px のすき間ができ、本棚が細い線のように見えていた)
+    var h=hh();if(off<-h)off=-h;
     de.style.setProperty('--hdrt',off+'px');
     de.style.setProperty('--hdr',(h+off)+'px');
     H.classList.toggle('hid',off<=-h)
@@ -560,7 +562,7 @@ window.addEventListener('appinstalled',function(){window.__bip=null});
   window.addEventListener('scroll',function(){
     var y=Math.max(0,window.scrollY),d=y-last;last=y;
     if(y<=0)off=0;
-    else if(!(d>0&&H.querySelector('.menu:not([hidden])')))off=Math.min(0,Math.max(-H.offsetHeight,off-d));
+    else if(!(d>0&&H.querySelector('.menu:not([hidden])')))off=Math.min(0,Math.max(-hh(),off-d));
     apply()
   },{passive:true});
   // キーボードでヘッダーに移ったときは出す
