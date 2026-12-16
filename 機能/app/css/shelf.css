@@ -1068,6 +1068,12 @@ html[data-cs=l] #grid>.book{contain-intrinsic-size:auto 210px auto 360px}
 #tools:not(.qon) #qX{display:none}
 #tools.qon>:not(#q):not(#qX){display:none}
 #tools.qon #q{flex:1 1 auto;max-width:none;min-width:0;margin-left:0}
+/* 開いているときは、枠全体を1本の検索欄に見せる:検索欄の地と線をなくして枠と同じ色に、入力中は枠の線を濃くする(検索欄のフォーカスの線は枠からはみ出すので出さない)。
+   ✕ は虫眼鏡と同じ形のボタン(同じ場所・大きさ)。マウスを乗せたときの色は枠の内側(上下左右 3px あけた所)に収まる */
+#tools.qon #q{background:transparent;border-color:transparent;outline:none;padding-left:4px}
+#tools.qon:focus-within{border-color:var(--ctl)}
+#tools #q::-webkit-search-cancel-button{display:none}
+#tools #qX{flex:none;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:699px){
   #tools .btn.ico{width:36px;min-width:36px}
   #tools #dupChk{padding-left:8px;padding-right:8px}
