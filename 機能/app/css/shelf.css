@@ -941,7 +941,9 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 #tools{margin-bottom:8px}
 /* 検索〜タブ:下へスクロールしても画面の上に残す。上に少し余白を付ける(ふだんの位置は変えない)。
    中のメニュー(z-index:50)は、この枠ごと本棚より上に出る。スワイプのとなりの本棚の写し(5)より上、お知らせ(1000)より下 */
-.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-top:8px;margin-top:-8px;margin-bottom:16px}
+/* 上の余白(16px:ヘッダーやお知らせの欄との間)ごと、この欄の地にする。止まったときの欄の上の端がヘッダーの下の線になり、
+   止まる前と後で検索〜タブの位置(ヘッダーの下の線から 16px)が変わらない(8px だけだと、止まるときに一段ずれて見えた) */
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-top:16px;margin-top:-16px;margin-bottom:16px}
 /* フォルダを開いたときの色の枠(.fold)は本棚の幅より左右に 14px 広いので、上の欄の下に隠れた分が左右からはみ出して見えないよう、欄の地の色を左右にも広げる(影で塗るので並びは変わらない) */
 .stick{box-shadow:-16px 0 0 var(--bg),16px 0 0 var(--bg)}
 /* ヘッダーは画面の上に止めておき、下へスクロールした分だけ上に隠す。上へスクロールすると、その分だけ出てくる(menus.js が --hdrt・--hdr を決める)。
