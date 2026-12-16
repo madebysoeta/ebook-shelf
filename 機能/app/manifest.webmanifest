@@ -1,6 +1,6 @@
 {
-  "name": "電子本棚",
-  "short_name": "電子本棚",
+  "name": "eBookone",
+  "short_name": "eBookone",
   "description": "Kindle・楽天Kobo・DMMブックス・紙の本を1つの本棚にまとめるアプリ",
   "start_url": "../../",
   "scope": "../../",

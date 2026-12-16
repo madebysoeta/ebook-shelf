@@ -1,4 +1,4 @@
-// LINE マンガの本の詳細ページで、電子本棚から開いた本(#ebs-read=本のID)を、そのまま読む画面で開く。
+// LINE マンガの本の詳細ページで、eBookoneから開いた本(#ebs-read=本のID)を、そのまま読む画面で開く。
 // 本棚で表紙を押したときと同じく、/api/buy/reserve/post に本のIDを送って読む画面のURL(result.dl_link)を受け取る
 // (送るときは、クッキーの XSRF-TOKEN も付ける。ログインしていなければ開けない)。
 // 受け取るのは読む画面のURLだけで、購入の画面(payment_url)には進まない
@@ -26,15 +26,15 @@
     })
     .catch(function (e) {
       note(e && e.message === 'login'
-        ? 'LINE マンガにログインしてから、もう一度電子本棚から開いてください。'
-        : '本を開けませんでした。LINE マンガにログインしてから、もう一度電子本棚から開くか、このページの読むボタンから開いてください。');
+        ? 'LINE マンガにログインしてから、もう一度eBookoneから開いてください。'
+        : '本を開けませんでした。LINE マンガにログインしてから、もう一度eBookoneから開くか、このページの読むボタンから開いてください。');
     });
 
   // 画面の上に短いお知らせを出す
   function note(msg) {
     function show() {
       var d = document.createElement('div');
-      d.textContent = '電子本棚: ' + msg;
+      d.textContent = 'eBookone: ' + msg;
       d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#333;color:#fff;padding:10px 16px;border-radius:8px;font:14px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);max-width:90vw';
       document.documentElement.appendChild(d);
       setTimeout(function () { d.remove(); }, 10000);

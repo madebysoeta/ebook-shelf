@@ -1,7 +1,7 @@
-// 拡張機能「電子本棚 更新」とのやり取り(「ストアから本を読み込む」ボタン)
+// 拡張機能「eBookone 電子書籍取り込み」とのやり取り(「ストアから本を読み込む」ボタン)
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は index.html の <script> の順)
 
-// 拡張機能「電子本棚 更新」とのやり取り。拡張機能が入っていると「ストアから本を読み込む」ボタンが出る
+// 拡張機能「eBookone 電子書籍取り込み」とのやり取り。拡張機能が入っていると「ストアから本を読み込む」ボタンが出る
 // 自動で更新できるサービス(拡張機能 background.js の SITES と同じもの)。
 // サービスを増やすときは、ここと NAMES・LISTS(ログインや確認のために開くページ)、拡張機能の SITES・grab に足す
 var UPD=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi','ebookjapan'],UKEY='ebookshelf:upd',updBusy=false,updReq=[],usThen=false;
@@ -30,13 +30,13 @@ function extUpdShow(){
   try{if(sessionStorage.getItem('ebookshelf:extupd')===EXT_NEW)on=false}catch(e){}
   $('#extupd').hidden=!on;
   $('#extupd_go').textContent='更新のしかた';$('#extupd_go').dataset.m='';
-  if(on)$('#extupd_m').textContent='拡張機能 電子本棚 更新 の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。'+(EXT_STORE&&!extStore?'Chrome ウェブストアから入れ直すと、これからは自動で更新されます。':'');
+  if(on)$('#extupd_m').textContent='拡張機能 eBookone 電子書籍取り込み の新しい版('+EXT_NEW+')があります'+(extVer?'(今は '+extVer+')':'')+'。更新すると、不具合が直ったり、読み込めるストアが増えたりします。'+(EXT_STORE&&!extStore?'Chrome ウェブストアから入れ直すと、これからは自動で更新されます。':'');
 }
 // ストアから入れた拡張機能が、新しい版を確かめた結果。新しい版があれば、拡張機能が入れ替わるので、本棚を開き直してもらう。
 // 新しい版がまだ届かないとき(ストアでの公開待ち・確かめすぎ)は何も出さない(Chrome があとで自動で更新する)
 function extSelfGot(d){
   if(d.status!=='update_available')return;
-  $('#extupd_m').textContent='拡張機能 電子本棚 更新 を新しい版'+(d.version?'('+d.version+')':'')+'に自動で更新しました。本棚を再読み込みすると、新しい版で使えます。';
+  $('#extupd_m').textContent='拡張機能 eBookone 電子書籍取り込み を新しい版'+(d.version?'('+d.version+')':'')+'に自動で更新しました。本棚を再読み込みすると、新しい版で使えます。';
   $('#extupd_go').textContent='再読み込み';$('#extupd_go').dataset.m='reload';
   $('#extupd').hidden=false;
 }
@@ -180,7 +180,7 @@ function usSort(){
 function usSt(t,bad){note('#us_st',t,bad)}
 function usCheck(){
   if(usChk)return;
-  if(extCaps.indexOf('login')<0){usSt('入っている拡張機能が古いため使えません。chrome://extensions で 電子本棚 更新 の ↻ を押してから、このページを再読み込みしてください。',1);return}
+  if(extCaps.indexOf('login')<0){usSt('入っている拡張機能が古いため使えません。chrome://extensions で eBookone 電子書籍取り込み の ↻ を押してから、このページを再読み込みしてください。',1);return}
   usChk=true;$('#us_auto').disabled=true;
   usSt('ログインしているか確かめています…(小さいウィンドウで各サービスのページを開きます。20秒ほどかかります)');
   clearTimeout(usChkT);usChkT=setTimeout(function(){usGot({},'拡張機能から返事がありません')},90000);
@@ -292,7 +292,7 @@ function updFinish(cancelled,err){
   var a=updAcc||newAcc(),box=$('#updres');
   updBusy=false;$('#upd').disabled=false;$('#updSet').disabled=false;$('#updStop').hidden=true;
   if(err&&!Object.keys(a.done).length){
-    note('#updmsg','拡張機能との通信に失敗しました:'+err+'(chrome://extensions で 電子本棚 更新 の↻を押してから、このページを再読み込みしてください)',1);
+    note('#updmsg','拡張機能との通信に失敗しました:'+err+'(chrome://extensions で eBookone 電子書籍取り込み の↻を押してから、このページを再読み込みしてください)',1);
     box.hidden=true;
     updAcc=null;
     return
@@ -306,7 +306,7 @@ function updFinish(cancelled,err){
   // 止めていないのに結果が来なかったサービスは、入っている拡張機能が古くて対応していない(ジャンプ＋は 1.8.0、ピッコマは 1.9.0、LINE マンガは 1.10.0、BOOK☆WALKER・Reader Store・コミックシーモアは 1.12.0、小説家になろう・カクヨム・ハーメルン・pixiv は 1.13.0、ブックライブ・Google Play ブックス・dブック・漫画全巻ドットコム・DLsite は 1.14.0、pixivコミック・ヨドバシは 1.15.0、ebookjapan は 1.16.0 から)
   else rest.forEach(function(k){
     a.nFail++;
-    var row=el('div','','⚠ '+NAMES[k]+':入っている拡張機能が古いため読み込めませんでした。chrome://extensions で 電子本棚 更新 の ↻ を押してから、このページを再読み込みしてください');
+    var row=el('div','','⚠ '+NAMES[k]+':入っている拡張機能が古いため読み込めませんでした。chrome://extensions で eBookone 電子書籍取り込み の ↻ を押してから、このページを再読み込みしてください');
     row.style.cssText='font-size:14px;color:var(--ko)';
     box.appendChild(row)
   });
@@ -346,7 +346,7 @@ $('#extd_x').onclick=function(){$('#extd').close()};
 // 拡張機能の入れ方・更新のしかたの小窓(upd:更新のしかた)。ブラウザ(Chrome か Edge)と本棚の開き方(ファイルか GitHub Pages)に合わせて手順を書く
 function extGuide(upd){
   var edge=/Edg\//.test(navigator.userAgent);
-  $('#extd_h').textContent='拡張機能 電子本棚 更新 の'+(upd?'更新のしかた':'入れ方');
+  $('#extd_h').textContent='拡張機能 eBookone 電子書籍取り込み の'+(upd?'更新のしかた':'入れ方');
   $('#extd_s').textContent=upd?'新しい版('+EXT_NEW+')に入れ替えます。本棚のデータは消えません。':'最初に一度だけ。パソコンの Chrome・Edge で使えます。';
   var ol=$('#extd_steps'),file=location.protocol==='file:',mg=edge?'edge://extensions':'chrome://extensions';
   ol.replaceChildren();
@@ -357,7 +357,7 @@ function extGuide(upd){
   // ストアで公開されたら、ストアから入れる(これからは自動で更新される)
   if(EXT_STORE&&!file){
     $('#extd_s').textContent='最初に一度だけ。パソコンの Chrome・Edge で使えます。入れたあとは自動で更新されます。';
-    var sa=el('a','','Chrome ウェブストアの 電子本棚 更新 のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
+    var sa=el('a','','Chrome ウェブストアの eBookone 電子書籍取り込み のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
     li(sa,' を開きます。');
     li(edge?'ほかのストアからの拡張機能を許可 を押してから、Chrome に追加 を押します。':'Chrome に追加 を押し、確認が出たら 拡張機能を追加 を押します。');
     li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
@@ -371,7 +371,7 @@ function extGuide(upd){
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
   li(edge?'左のメニューの 開発者モード をオンにします。':'右上の デベロッパー モード をオンにします。');
   li(edge?'展開して読み込み ':'パッケージ化されていない拡張機能を読み込む ','を押して、extension フォルダを選びます。');
-  if(file)li('電子本棚 更新 の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
+  if(file)li('eBookone 電子書籍取り込み の 詳細 を開き、ファイルの URL へのアクセスを許可する をオンにします。');
   li('この本棚を再読み込みすると、↻ ストアから本を読み込む ボタンが出ます。');
   $('#extd').showModal()
 }
@@ -381,19 +381,19 @@ function extGuideUpd(ol,li,file,mg,edge,cp){
   if(EXT_STORE&&!file){
     $('#extd_s').textContent='Chrome ウェブストアから入れ直すと、これからは自動で更新されます。本棚のデータは消えません。';
     li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
-    li('前に入れた 電子本棚 更新 の 削除 を押します(前に入れた extension フォルダも、もう使いません)。');
-    var sa=el('a','','Chrome ウェブストアの 電子本棚 更新 のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
+    li('前に入れた eBookone 電子書籍取り込み の 削除 を押します(前に入れた extension フォルダも、もう使いません)。');
+    var sa=el('a','','Chrome ウェブストアの eBookone 電子書籍取り込み のページ');sa.href=EXT_STORE;sa.target='_blank';sa.rel='noopener';
     li(sa,' を開き、Chrome に追加 を押します。');
     li('この本棚を再読み込みすると、新しい版になります。');
     return $('#extd').showModal();
   }
   li('新しいタブのアドレス欄に ',el('b','',mg),' と入れて開きます(このページからは直接開けません)。',cp);
   if(!file){
-    li('電子本棚 更新 のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');
+    li('eBookone 電子書籍取り込み のところに、前に入れた extension フォルダの場所が書いてあるので、確かめます。');
     var a=el('a','','ここから ZIP をダウンロード');a.href='https://github.com/madebysoeta/ebookone/archive/refs/heads/main.zip';a.rel='noopener';
     li(a,'して展開し、中の 機能 フォルダにある extension フォルダの中身を、前に入れた extension フォルダに上書きでコピーします(フォルダの場所は変えないでください)。');
   }
-  li('電子本棚 更新 の ',el('b','',edge?'再読み込み':'↻'),' ボタンを押します。');
+  li('eBookone 電子書籍取り込み の ',el('b','',edge?'再読み込み':'↻'),' ボタンを押します。');
   li('この本棚を再読み込みすると、新しい版になります。');
   $('#extd').showModal()
 }

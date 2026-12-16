@@ -231,7 +231,7 @@ $('#saStop').onclick=function(){
   (function idle(){return saBusy&&waited++<100?new Promise(function(ok){setTimeout(ok,100)}).then(idle):Promise.resolve()})()
   .then(function(){return saDelOld()}).then(function(r){
     if(r==='old')saMsg('この端末の同期をやめました。サーバーが古いため、ほかの端末の同期は続いています(Cloudflare の Worker を入れ直すと、ほかの端末も止まるようになります)。',1);
-    else if(r==='fail')saMsg('この端末の同期をやめました。通信できなかったため、ほかの端末の同期は、次にこの電子本棚を開いて通信できたときに終わります。',1);
+    else if(r==='fail')saMsg('この端末の同期をやめました。通信できなかったため、ほかの端末の同期は、次にこのeBookoneを開いて通信できたときに終わります。',1);
     else saMsg('同期をやめました。この端末の本棚はそのまま残ります。ほかの端末も、次に開いたとき(開いていれば数分以内)に同期が終わります。');
   });
 };

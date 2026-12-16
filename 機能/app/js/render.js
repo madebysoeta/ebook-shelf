@@ -29,7 +29,7 @@ function firstGuide(){
   var syncing=false;try{syncing=!!localStorage.getItem('ebookshelf:sync')}catch(e){}
   var syncBox=function(top){
     if(syncing)return;
-    w.appendChild(el('p','',(navigator.standalone?'ホーム画面から開いた電子本棚は、ブラウザで開いたときとは本棚が別になります。':'')+'ほかの端末(パソコン・スマホなど)でも電子本棚を使っているなら、そちらで出した合言葉を同期の欄に入れると、同じ本棚になり、これからもずっとそろいます。'));
+    w.appendChild(el('p','',(navigator.standalone?'ホーム画面から開いたeBookoneは、ブラウザで開いたときとは本棚が別になります。':'')+'ほかの端末(パソコン・スマホなど)でもeBookoneを使っているなら、そちらで出した合言葉を同期の欄に入れると、同じ本棚になり、これからもずっとそろいます。'));
     var bs=el('button',top?'btn':'btn ghost','ほかの本棚と同期する');bs.type='button';bs.style.marginBottom='16px';
     bs.onclick=function(e){e.stopPropagation();openBak('#saIn')};w.appendChild(bs);
   };
@@ -65,7 +65,7 @@ function firstGuide(){
       w.appendChild(el('p','','買った本は、各ストアの購入済み一覧から取り込めます。紙の本は、下の ＋ 紙書籍 で追加できます。'));
       var b2=el('button','btn','ストアから本を取り込む');b2.type='button';
       b2.onclick=function(e){e.stopPropagation();$('#bmOpen').click()};w.appendChild(b2);
-      w.appendChild(el('p','a','拡張機能 電子本棚 更新 を入れると、ボタン1つでまとめて読み込めるようになります(入れ方は README を見てください)。'));
+      w.appendChild(el('p','a','拡張機能 eBookone 電子書籍取り込み を入れると、ボタン1つでまとめて読み込めるようになります(入れ方は README を見てください)。'));
     }
   }
   if(!MOBILE){

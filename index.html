@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>電子本棚</title>
+<title>eBookone</title>
 <meta name="app" content="ebook-shelf">
 <!-- ホーム画面に追加したとき、アプリのように全画面で開く(アイコン・名前) -->
 <link rel="manifest" href="機能/app/manifest.webmanifest">
 <meta name="theme-color" content="#14343b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="電子本棚">
+<meta name="apple-mobile-web-app-title" content="eBookone">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216r">
-<script src="機能/app/js/head.js?v=20261216r"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261216s">
+<script src="機能/app/js/head.js?v=20261216s"></script>
 </head>
 <body>
 <!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
      スマホでは、1段目に名前と ?、2段目に 本を追加 と3つのボタンを並べる -->
 <header class="apb">
   <div class="in">
-    <!-- 名前の文字(.bt)は画面には出さず、読み上げだけに残す。アイコンを押すと、電子本棚をアプリとしてデスクトップ・ホーム画面に置く(機能/app/js/menus.js の instApp) -->
-    <h1 class="brand"><button class="inst" id="instBtn" type="button" title="アプリとして置く(デスクトップ・ホーム画面)" aria-label="電子本棚をアプリとしてデスクトップ・ホーム画面に置く"><img src="機能/app/icon-192.png" alt="" width="30" height="30"></button><span class="bt vh">電子本棚</span></h1>
+    <!-- 名前の文字(.bt)は画面には出さず、読み上げだけに残す。アイコンを押すと、eBookoneをアプリとしてデスクトップ・ホーム画面に置く(機能/app/js/menus.js の instApp) -->
+    <h1 class="brand"><button class="inst" id="instBtn" type="button" title="アプリとして置く(デスクトップ・ホーム画面)" aria-label="eBookoneをアプリとしてデスクトップ・ホーム画面に置く"><img src="機能/app/icon-192.png" alt="" width="30" height="30"></button><span class="bt vh">eBookone</span></h1>
     <!-- 本を追加:ストアから本を読み込む(拡張機能)・購入済み一覧から取り込む・1冊ずつ追加 をまとめたメニュー(中身は開くたびに作る) -->
     <div class="mw addw"><button class="addb" id="addBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>本を追加</button><div class="menu left addm" id="addMenu" role="menu" aria-label="本を追加" hidden></div></div>
     <nav class="apn" aria-label="機能">
@@ -75,7 +75,7 @@
   </div>
   <!-- パソコンの Chrome・Edge で拡張機能が入っていないとき、入れるようすすめる(機能/app/js/extension.js。「表示しない」で出さなくなる) -->
   <div class="bar extnag" id="extnag" hidden>
-    <span class="a">拡張機能 電子本棚 更新 を入れると、ボタン1回で Kindle・楽天Kobo など22のサービスの本を読み込めます。</span>
+    <span class="a">拡張機能 eBookone 電子書籍取り込み を入れると、ボタン1回で Kindle・楽天Kobo など22のサービスの本を読み込めます。</span>
     <button class="btn ghost" id="extnag_go" type="button">入れ方を見る</button>
     <button class="btn ghost" id="extnag_x" type="button">表示しない</button>
   </div>
@@ -120,9 +120,9 @@
           <div class="row" style="margin-top:6px"><a class="btn" id="bmd_drag" href="#">ブックマークで取り込む</a><button class="btn ghost" id="bmd_cp" type="button">コードをコピー</button></div>
           <p class="a" style="margin:14px 0 4px"><b>② ストアの購入済み一覧を開いて、ブックマークを押す</b></p>
           <div id="bmd_ls" class="svcl"></div>
-          <p class="a" style="margin:8px 0 0">ブックマークを押すと全ページ分を読み取り、電子本棚が開いて、まだない本が追加されます(ストアにログインしている必要があります)。</p>
+          <p class="a" style="margin:8px 0 0">ブックマークを押すと全ページ分を読み取り、eBookoneが開いて、まだない本が追加されます(ストアにログインしている必要があります)。</p>
           <p class="a" style="margin:14px 0 4px"><b>③ 下の枠にコピーした内容を貼り付ける</b></p>
-          <p class="a" style="margin:0">電子本棚が開かずに 候補をコピーしました と出たときは、コピーした内容をいちばん下の枠に貼り付けると、取り込む本の候補が出ます。</p>
+          <p class="a" style="margin:0">eBookoneが開かずに 候補をコピーしました と出たときは、コピーした内容をいちばん下の枠に貼り付けると、取り込む本の候補が出ます。</p>
         </div>
       <!-- ブックマークのコードの欄とコピーのボタンは なくした(コードは ① のボタンで作る) -->
       <p class="a">登録済みの本(同じサービスで同じタイトルの本も含む)は自動で除かれ、著者・表紙が空の本には補われます。</p>
@@ -189,8 +189,8 @@
     </section>
 
     <section class="mp" data-p="svc" hidden>
-    <!-- 対応サービス:電子本棚が対応しているサービスをジャンルごとに。ログイン ↗ でそのサービスの本棚のページ(ログインしていなければログイン画面)を開く(機能/app/js/menus.js の drawSvc) -->
-    <p class="a">電子本棚が対応しているサービスです。ログイン ↗ で、そのサービスの本棚のページを開きます(ログインしていなければログイン画面になります)。</p>
+    <!-- 対応サービス:eBookoneが対応しているサービスをジャンルごとに。ログイン ↗ でそのサービスの本棚のページ(ログインしていなければログイン画面)を開く(機能/app/js/menus.js の drawSvc) -->
+    <p class="a">eBookoneが対応しているサービスです。ログイン ↗ で、そのサービスの本棚のページを開きます(ログインしていなければログイン画面になります)。</p>
     <div id="svcl" class="svcl"></div>
     </section>
 
@@ -336,7 +336,7 @@
 <!-- いちばん下:アプリ名と、使い方・拡張機能の入れ方・GitHub・支援(Ko-fi) -->
 <footer class="apf">
   <button class="tl totop" type="button" id="ft_top">↑ ページトップ</button>
-  <p class="brand"><img src="機能/app/icon-192.png" alt="" width="24" height="24">電子本棚<small>ebookone</small></p>
+  <p class="brand"><img src="機能/app/icon-192.png" alt="" width="24" height="24">eBookone</p>
   <nav aria-label="案内"><button class="tl" type="button" id="ft_help">使い方</button><button class="tl" type="button" id="ft_ext">拡張機能の入れ方</button><a href="https://github.com/madebysoeta/ebookone" target="_blank" rel="noopener">GitHub</a><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></nav>
   <a class="btn kofi" href="https://ko-fi.com/madebysoeta" target="_blank" rel="noopener">開発を支援する(Ko-fi)</a>
   <p>本のデータは、この端末のブラウザの中だけに保存されます。</p>
@@ -417,14 +417,14 @@
 <!-- ストアから本を取り込む(ブックマーク)の使い方 -->
 <!-- 拡張機能の入れ方(機能/app/js/extension.js が、ブラウザと本棚の開き方に合わせて手順を書く) -->
 <dialog id="extd" aria-labelledby="extd_h">
-  <p class="t" id="extd_h" style="margin:0 0 6px">拡張機能 電子本棚 更新 の入れ方</p>
+  <p class="t" id="extd_h" style="margin:0 0 6px">拡張機能 eBookone 電子書籍取り込み の入れ方</p>
   <p class="a" id="extd_s" style="margin:0 0 4px">最初に一度だけ。パソコンの Chrome・Edge で使えます。</p>
   <ol id="extd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
   <div class="row"><button class="btn ghost" id="extd_x" type="button">閉じる</button></div>
 </dialog>
 <!-- アプリとして置く手順(ブラウザが自動で置けないとき。機能/app/js/menus.js の instApp が端末に合わせて書く) -->
 <dialog id="insd" aria-labelledby="insd_h">
-  <p class="t" id="insd_h" style="margin:0 0 6px">電子本棚をアプリとして置く</p>
+  <p class="t" id="insd_h" style="margin:0 0 6px">eBookoneをアプリとして置く</p>
   <p class="a" id="insd_s" style="margin:0 0 4px"></p>
   <ol id="insd_steps" class="a" style="margin:0 0 8px;padding-left:20px;line-height:1.7"></ol>
   <p class="a" id="insd_n" style="margin:0 0 8px"></p>
@@ -480,18 +480,18 @@
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261216r"></script>
-<script src="機能/app/js/render.js?v=20261216r"></script>
-<script src="機能/app/js/tabs.js?v=20261216r"></script>
-<script src="機能/app/js/news.js?v=20261216r"></script>
-<script src="機能/app/js/menus.js?v=20261216r"></script>
-<script src="機能/app/js/dnd.js?v=20261216r"></script>
-<script src="機能/app/js/dialogs.js?v=20261216r"></script>
-<script src="機能/app/js/import.js?v=20261216r"></script>
-<script src="機能/app/js/copy.js?v=20261216r"></script>
-<script src="機能/app/js/sync.js?v=20261216r"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261216r"></script>
-<script src="機能/app/js/extension.js?v=20261216r"></script>
-<script src="機能/app/js/main.js?v=20261216r"></script>
+<script src="機能/app/js/core.js?v=20261216s"></script>
+<script src="機能/app/js/render.js?v=20261216s"></script>
+<script src="機能/app/js/tabs.js?v=20261216s"></script>
+<script src="機能/app/js/news.js?v=20261216s"></script>
+<script src="機能/app/js/menus.js?v=20261216s"></script>
+<script src="機能/app/js/dnd.js?v=20261216s"></script>
+<script src="機能/app/js/dialogs.js?v=20261216s"></script>
+<script src="機能/app/js/import.js?v=20261216s"></script>
+<script src="機能/app/js/copy.js?v=20261216s"></script>
+<script src="機能/app/js/sync.js?v=20261216s"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261216s"></script>
+<script src="機能/app/js/extension.js?v=20261216s"></script>
+<script src="機能/app/js/main.js?v=20261216s"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* 電子本棚の見た目。色は :root の変数で決める(ライトのみ) */
+/* eBookoneの見た目。色は :root の変数で決める(ライトのみ) */
 :root{
   --bg:#e8edeb;
   --fold:#bec7c4;
@@ -886,7 +886,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   #selbar .brk{display:block;flex-basis:100%;height:0}
   #selbar #sn{flex-basis:100%}
 }
-/* 見出し「電子本棚」と、使い方の ? ボタン(見出しの右)。
+/* 見出し「eBookone」と、使い方の ? ボタン(見出しの右)。
    見出しの下の間をなくし、ボタンと上下の真ん中をそろえる */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;position:relative}
 .hd h1{margin:0 auto 0 0}

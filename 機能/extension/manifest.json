@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "電子本棚 更新",
-  "version": "1.20.0",
-  "description": "電子本棚の ストアから本を読み込む で、Kindle・楽天Kobo など各ストアの購入済みの本を、まとめて本棚に取り込みます。",
+  "name": "eBookone 電子書籍取り込み",
+  "version": "1.20.1",
+  "description": "eBookoneの ストアから本を読み込む で、Kindle・楽天Kobo など各ストアの購入済みの本を、まとめて本棚に取り込みます。",
   "permissions": ["scripting", "storage"],
   "host_permissions": [
     "https://www.amazon.co.jp/*",
@@ -30,7 +30,7 @@
     "https://ebookjapan.yahoo.co.jp/*"
   ],
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
-  "action": { "default_title": "電子本棚を開く", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
+  "action": { "default_title": "eBookoneを開く", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     { "matches": ["file:///*", "https://madebysoeta.github.io/ebookone/*"], "js": ["content.js"], "run_at": "document_idle" },

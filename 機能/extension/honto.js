@@ -1,4 +1,4 @@
-// honto の作品ページで、電子本棚から開いた本(#ebs-read=商品ID)を、そのまま「ブラウザで読む」の画面で開く。
+// honto の作品ページで、eBookoneから開いた本(#ebs-read=商品ID)を、そのまま「ブラウザで読む」の画面で開く。
 // 「ブラウザで読む」は押すたびに読む画面のURLを受け取る仕組みなので、シリーズの本棚と同じ方法でURLを受け取る
 // (/view_interface.php に browserViewer=1・商品ID を送ると {url} が返る。ログインしていなければ開けない)
 (function () {
@@ -27,14 +27,14 @@
       throw new Error('no url');
     })
     .catch(function () {
-      note('本を開けませんでした。honto にログインしてから、もう一度電子本棚から開くか、このページの読むボタンから開いてください。');
+      note('本を開けませんでした。honto にログインしてから、もう一度eBookoneから開くか、このページの読むボタンから開いてください。');
     });
 
   // 画面の上に短いお知らせを出す
   function note(msg) {
     function show() {
       var d = document.createElement('div');
-      d.textContent = '電子本棚: ' + msg;
+      d.textContent = 'eBookone: ' + msg;
       d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#333;color:#fff;padding:10px 16px;border-radius:8px;font:14px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);max-width:90vw';
       document.documentElement.appendChild(d);
       setTimeout(function () { d.remove(); }, 10000);

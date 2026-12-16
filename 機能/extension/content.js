@@ -1,4 +1,4 @@
-// 電子本棚のページ(index.html)と拡張機能の橋渡し。
+// eBookoneのページ(index.html)と拡張機能の橋渡し。
 // ページからの「更新して」を拡張機能に伝え、結果をページに返す。
 (function () {
   if (!document.querySelector('meta[name="app"][content="ebook-shelf"]')) return;

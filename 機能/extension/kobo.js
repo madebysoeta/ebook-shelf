@@ -1,4 +1,4 @@
-// 楽天Kobo マイライブラリで、電子本棚から開いた本(#ebs-read=商品ID)を、そのまま「ブラウザで読む」の画面で開く。
+// 楽天Kobo マイライブラリで、eBookoneから開いた本(#ebs-read=商品ID)を、そのまま「ブラウザで読む」の画面で開く。
 // 「ブラウザで読む」は押すたびに使い捨てのURLを受け取る仕組みなので、ここでライブラリと同じ方法でURLを受け取る。
 (function () {
   var KEY = 'ebsKoboPending';
@@ -17,7 +17,7 @@
   chrome.storage.local.get(KEY, function (st) {
     var p = st && st[KEY];
     chrome.storage.local.remove(KEY);
-    // ログイン画面を通ると目印が消えるので、電子本棚で押したときに覚えておいた本を使う(5分以内)
+    // ログイン画面を通ると目印が消えるので、eBookoneで押したときに覚えておいた本を使う(5分以内)
     var fresh = p && Date.now() - p.t < 5 * 60 * 1000;
     var id = m ? m[1] : (fresh ? p.id : '');
     if (id) read(id, m ? 0 : p.n || 0);
@@ -48,7 +48,7 @@
   function note(msg) {
     function show() {
       var d = document.createElement('div');
-      d.textContent = '電子本棚: ' + msg;
+      d.textContent = 'eBookone: ' + msg;
       d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#333;color:#fff;padding:10px 16px;border-radius:8px;font:14px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
       document.documentElement.appendChild(d);
       setTimeout(function () { d.remove(); }, 8000);

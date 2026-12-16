@@ -534,7 +534,7 @@ var MKEY='ebookshelf:mopen';
 function mOpen(){try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return {}}}
 // PC でアプリで開けるのは、PC 版のアプリがあるサービスだけ(PCAPPS)。初めはブラウザで読む。
 // href:起動のリンク(Kindle for PC は kindle:。本を直接開くリンクは効かない)。ないものは、タイトルをコピーしてアプリで開くよう知らせる。dl:アプリを入れるページ。
-// Doly(Windows 版)は起動のリンクを登録しないので、電子本棚の登録ファイル(setup。doly: で Doly を起動する。最初に1回開く)で登録して doly: で起動する
+// Doly(Windows 版)は起動のリンクを登録しないので、eBookoneの登録ファイル(setup。doly: で Doly を起動する。最初に1回開く)で登録して doly: で起動する
 var KPC='kindle://home/?action=refresh',
   PCAPPS={kindle:{name:'Kindle for PC',href:KPC},yodobashi:{name:'Doly',href:'doly:',dl:'https://doly.jp/',setup:'機能/doly/doly-link.reg'}};
 // 起動したときのお知らせ(c:タイトルをコピーしたときの一言)。登録が要るアプリは、起動しないときのために登録ファイルのボタンを付ける

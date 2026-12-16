@@ -224,7 +224,7 @@ $('#expF').onclick=function(){
   var d=new Date(),ymd=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,books:books,folders:fdata,trash:trash,gone:gone})],{type:'application/json'}));
-  a.download='電子本棚-バックアップ-'+ymd+'.json';
+  a.download='eBookone-バックアップ-'+ymd+'.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
