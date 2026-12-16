@@ -542,7 +542,7 @@ function instApp(){
   if(app)s='今はアプリとして開いています。もう置いてあります。';
   else if(location.protocol==='file:'){
     s='パソコンのファイルとして開いた本棚は、アプリとして置けません。';
-    var a=el('a','','https://madebysoeta.github.io/ebookone/');a.href=a.textContent;a.rel='noopener';
+    var a=el('a','','https://ebookone.pages.dev/app/');a.href=a.textContent;a.rel='noopener';
     li(a,' を開いて、そこでもう一度アイコンを押してください。');
   }else if(ios){
     s='Safari(iPhone・iPad の Chrome も同じ)で、ホーム画面に置きます。';

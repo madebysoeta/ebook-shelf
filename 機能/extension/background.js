@@ -65,8 +65,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // 拡張機能のアイコンを押すと、eBookoneを開く(1.17.0 から)。
 // 本棚のページ(content.js)が開くたびに、そのタブとアドレスを覚えておき、まだ開いていればそのタブに移る。
-// 開いていなければ、最後に開いた本棚のアドレス(なければ GitHub Pages の本棚)を新しいタブで開く
-const SHELF_URL = 'https://madebysoeta.github.io/ebookone/';
+// 開いていなければ、最後に開いた本棚のアドレス(なければ ebookone.pages.dev の本棚)を新しいタブで開く
+const SHELF_URL = 'https://ebookone.pages.dev/app/';
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.type !== 'ebs-here' || !sender.tab) return;
   const url = String(sender.url || '').split('#')[0];

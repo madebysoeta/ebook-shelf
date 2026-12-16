@@ -9,7 +9,7 @@ var UPD=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','
 var extCaps=[],usChk=false,usChkT=0;
 // 拡張機能の新しい版(機能/extension/manifest.json の version と同じにする。拡張機能を更新したら、ここも上げる)。
 // 入っている版(ready で届く ver。1.18.0 より前の版は送らない)がこれより古ければ、更新をすすめる
-var EXT_NEW='1.20.0',extVer='';
+var EXT_NEW='1.20.2',extVer='';
 // Chrome ウェブストアの拡張機能のページ。入れると、入れ方・更新のしかたがストアからの手順になる
 var EXT_STORE='https://chromewebstore.google.com/detail/fonlfjigbhhaagnpaadmcliegidljieb';
 // extStore:Chrome ウェブストアから入れた拡張機能か(1.20.0 から ready で届く)。extSelf:この画面を開いてから、更新を頼んだか
