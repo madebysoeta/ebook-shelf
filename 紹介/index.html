@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eBookone - バラバラの電子書籍を、ひとつの本棚に</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#e8edeb;--panel:#f6f9f8;--ink:#14343b;--mute:#506569;--line:#cdd8d6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;line-height:1.8}
+a{color:inherit;text-underline-offset:4px}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:10px;height:64px}
+header img{width:32px;height:32px;border-radius:8px}
+header b{font-size:18px}
+header nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+header nav a{text-decoration:none}
+.hero{text-align:center;padding:64px 0 40px}
+h1{font-size:clamp(26px,5.5vw,44px);line-height:1.45;word-break:auto-phrase}
+.hero p{color:var(--mute);margin-top:16px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:12px 28px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600}
+.btn.main{background:var(--ink);color:#fff}
+.shot{position:relative;margin-top:44px;padding-bottom:30px}
+.shot img{display:block;border:1px solid var(--line);box-shadow:0 14px 40px rgba(20,52,59,.18)}
+.shot .pc{width:88%;border-radius:12px}
+.shot .sp{position:absolute;right:0;bottom:0;width:22%;border-radius:16px}
+section{padding:48px 0}
+h2{font-size:24px;text-align:center;margin-bottom:28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{font-size:14px;color:var(--mute)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;margin-bottom:10px}
+.stores{text-align:center;font-size:14px;color:var(--mute)}
+.center{text-align:center}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute);text-align:center}
+footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <img src="icon.png" alt=""><b>eBookone</b>
+  <nav><a href="#how">使い方</a><a href="#support">支援する</a></nav>
+</div></header>
+<main class="w">
+  <div class="hero">
+    <h1>バラバラの電子書籍を、<br>ひとつの本棚に。</h1>
+    <p>Kindle も楽天Kobo も、買った本をまとめて並べられる無料の本棚です。<br>アカウント登録はいりません。</p>
+    <div class="btns">
+      <a class="btn main" href="app/">本棚を開く</a>
+      <a class="btn" href="https://chromewebstore.google.com/detail/fonlfjigbhhaagnpaadmcliegidljieb">拡張機能を入れる</a>
+    </div>
+    <div class="shot">
+      <img class="pc" src="pc.png" alt="パソコンの本棚の画面">
+      <img class="sp" src="sp.png" alt="スマホの本棚の画面">
+    </div>
+  </div>
+
+  <section>
+    <h2>できること</h2>
+    <div class="cards">
+      <div class="card"><h3>まとめて取り込む</h3><p>パソコンの拡張機能で、22のストアの購入済みの本をボタンひとつで読み込めます。</p></div>
+      <div class="card"><h3>ひと目で整理</h3><p>フォルダ、タブ、並べ替え、検索。別のストアでの二重購入も調べられます。</p></div>
+      <div class="card"><h3>どの端末でも</h3><p>合言葉で、パソコン・スマホ・タブレットの本棚をそろえられます。</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>使い方</h2>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h3>拡張機能を入れる</h3><p>パソコンの Chrome か Edge に入れます。</p></div>
+      <div class="card"><span class="num">2</span><h3>本を読み込む</h3><p>本を追加 から ストアから本を読み込む を押します。</p></div>
+      <div class="card"><span class="num">3</span><h3>スマホにそろえる</h3><p>同期ボタンで合言葉を決めると、同じ本棚になります。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>まとめて取り込めるストア</h2>
+    <p class="stores">Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / ブックライブ / BOOK☆WALKER / honto / Reader Store / Google Play ブックス / LINEマンガ / ピッコマ / dブック / 少年ジャンプ＋ / 小説家になろう / カクヨム / ハーメルン / pixiv / pixivコミック / 漫画全巻ドットコム / DLsite / ヨドバシ</p>
+  </section>
+
+  <section>
+    <h2>安心して使えるように</h2>
+    <div class="cards">
+      <div class="card"><h3>データは自分の端末に</h3><p>本の一覧はブラウザの中に保存します。同期を使うときは、暗号化してから送ります。</p></div>
+      <div class="card"><h3>本の中身には触れません</h3><p>コピーや変換の機能はありません。本は、買ったストアのアプリやサイトで開きます。</p></div>
+    </div>
+  </section>
+
+  <section class="center">
+    <h2>作っている人</h2>
+    <p>Made by Soeta です。eBookone を個人で作っています。<br>うまく取り込めないストアや、ほしい機能があれば、<a href="https://github.com/madebysoeta/ebookone/issues">こちら</a>から教えてください。</p>
+  </section>
+
+  <section id="support" class="center">
+    <h2>支援する</h2>
+    <p>各ストアで取り込みが正しく動くかは、実際に本を買わないと確かめられません。<br>いただいた支援は、開発と動作確認用の本の購入にあてます。</p>
+    <div class="btns"><a class="btn main" href="https://ko-fi.com/madebysoeta">Ko-fi で支援する</a></div>
+  </section>
+</main>
+<footer><div class="w">
+  <p><a href="app/privacy.html">プライバシーポリシー</a><a href="https://github.com/madebysoeta/ebookone/issues">不具合の報告・要望</a></p>
+  <p>各ストアとは関係のない個人の制作物です。ストア名・サービス名は各社の商標です。</p>
+</div></footer>
+</body>
+</html>
