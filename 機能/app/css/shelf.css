@@ -710,8 +710,6 @@ html.swp main{overflow-x:clip}
 html.swp body{overflow-x:clip}
 /* スワイプ中に横から見えてくる、となりのタブの本棚の写し(押せない) */
 .swpeek{overflow:hidden;pointer-events:none;z-index:5;background:var(--bg)}
-/* スワイプ中は、本棚の下の注意書きを隠す(動かない文字が、ずらした本棚のうしろに見えないように) */
-html.swp main>.note{visibility:hidden}
 /* スワイプ中は、選んでいるタブの下線の代わりに、指の動きに合わせてとなりのタブへ動く線を出す */
 html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .tabind{position:absolute;bottom:0;height:3px;background:var(--acc);pointer-events:none}
