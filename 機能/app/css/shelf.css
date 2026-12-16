@@ -707,6 +707,7 @@ html.touch .tabarr{display:none!important}
 }
 /* 横にスワイプしてタブを切り替えている間(app/js/menus.js)、横にずらした本棚で画面の幅が広がらないようにする */
 html.swp main{overflow-x:clip}
+html.swp body{overflow-x:clip}
 /* スワイプ中に横から見えてくる、となりのタブの本棚の写し(押せない) */
 .swpeek{overflow:hidden;pointer-events:none;z-index:5;background:var(--bg)}
 /* スワイプ中は、本棚の下の注意書きを隠す(動かない文字が、ずらした本棚のうしろに見えないように) */
