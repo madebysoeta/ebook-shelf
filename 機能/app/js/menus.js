@@ -547,29 +547,24 @@ $('#instBtn').onclick=instApp;
 $('#insd_x').onclick=function(){$('#insd').close()};
 // 置き終わったら、ボタンを押したときの確認画面はもう出さない
 window.addEventListener('appinstalled',function(){window.__bip=null});
-// ヘッダー:下へスクロールすると上に隠れ、上へスクロールすると出る(いちばん上の近くでは、いつも出す)。
-// 出ている間は、検索〜タブ(#stick)をヘッダーのすぐ下に止める(CSS の --hdr・--hdrt。2つを同じ動きにして、すき間を出さない)。ヘッダーのメニューを開いている間は隠さない
+// ヘッダー:下へスクロールすると、スクロールした分だけ上に隠れ、上へスクロールすると、その分だけ出てくる(スクロールと同じ動き。途中で止まったり、あとからすべったりしない)。
+// 検索〜タブ(#stick)は、いつもヘッダーの下の端に付けて止める(CSS の --hdrt:ヘッダーの位置、--hdr:ヘッダーの下の端)。ヘッダーのメニューを開いている間は隠さない
 (function(){
-  var H=document.querySelector('.apb'),de=document.documentElement,last=window.scrollY,acc=0;
-  function hh(){return H.offsetHeight}
-  function set(show){
-    if(H.classList.contains('hid')!==show)return;
-    H.classList.toggle('hid',!show);
-    var h=hh();
-    de.style.setProperty('--hdrt',show?'0px':-h+'px');
-    de.style.setProperty('--hdr',show?h+'px':'0px')
+  var H=document.querySelector('.apb'),de=document.documentElement,last=Math.max(0,window.scrollY),off=0;
+  function apply(){
+    var h=H.offsetHeight;if(off<-h)off=-h;
+    de.style.setProperty('--hdrt',off+'px');
+    de.style.setProperty('--hdr',(h+off)+'px');
+    H.classList.toggle('hid',off<=-h)
   }
   window.addEventListener('scroll',function(){
     var y=Math.max(0,window.scrollY),d=y-last;last=y;
-    if(y<=hh()){acc=0;set(true);return}
-    // 少しの揺れでは切り替えない(同じ向きに 8px 以上動いたら)
-    if((d>0)!==(acc>0))acc=0;
-    acc+=d;
-    if(acc>8&&!H.querySelector('.menu:not([hidden])'))set(false);
-    else if(acc<-8)set(true)
+    if(y<=0)off=0;
+    else if(!(d>0&&H.querySelector('.menu:not([hidden])')))off=Math.min(0,Math.max(-H.offsetHeight,off-d));
+    apply()
   },{passive:true});
   // キーボードでヘッダーに移ったときは出す
-  H.addEventListener('focusin',function(){set(true)});
-  window.addEventListener('resize',function(){if(!H.classList.contains('hid'))de.style.setProperty('--hdr',hh()+'px')});
-  de.style.setProperty('--hdr',hh()+'px')
+  H.addEventListener('focusin',function(){off=0;apply()});
+  window.addEventListener('resize',apply);
+  apply()
 })();
