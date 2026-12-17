@@ -371,6 +371,8 @@ if(MOBILE)(function(){
   function toTop(){var t=V.getBoundingClientRect().top,m=topMin();if(t<m)window.scrollTo(0,window.scrollY+t-m)}
   // となりのタブ n の本棚の写し(画面に固定した枠の中。本棚と同じ幅・位置)
   function mkPeek(n){
+    // 位置は、ずらす前の本棚ではかる
+    txV(0);
     var v0=view,f0=folder,y0=window.scrollY,x0=BAR.scrollLeft;
     // 先に上へ戻してからタブを描く(下まで読んでいるときに、となりのタブの本をたくさん並べないように)
     toTop();
@@ -423,13 +425,20 @@ if(MOBILE)(function(){
     txV(0);H.classList.remove('swp');busy=false
   }
   // 本棚を dx だけずらした見た目にする(となりの写し・タブの下の線・タブの列のスクロールも合わせる)
-  function paint(s,dx){
+  // lazy:となりの本棚をまだ作っていなければ、この動きでは本棚だけ動かし、作るのは次の画面の更新のあとにする
+  // (作るのに時間がかかるので、指を動かし始めたときに本棚がついてこなかった)
+  function paint(s,dx,lazy){
     var k=dx<0?1:-1,n=dx?nextTab(k):null,c=s.cur;
     [1,-1].forEach(function(j){var p=s.pk[j];if(p)p.el.hidden=!(n&&j===k)});
     if(!n){
       txV(dx*.25);
       if(c&&s.ind){s.ind.style.left=c.offsetLeft+'px';s.ind.style.width=c.offsetWidth+'px'}
       BAR.scrollLeft=s.sc0;return
+    }
+    if(!s.pk[k]&&lazy){
+      txV(dx);
+      if(!s.wait){s.wait=1;requestAnimationFrame(function(){requestAnimationFrame(function(){s.wait=0;if(s.ind)paint(s,s.dx)})})}
+      return
     }
     if(!s.pk[k])s.pk[k]=mkPeek(n);
     var p=s.pk[k],q=Math.min(1,Math.abs(dx)/(s.w+G));
@@ -495,7 +504,7 @@ if(MOBILE)(function(){
     // はらう速さ(px/ミリ秒)。直前の動きを重めに見る
     var dt=e.timeStamp-s.pt;if(dt>0)s.v=s.v*.3+(dx-s.px)/dt*.7;
     s.px=dx;s.pt=e.timeStamp;s.dx=dx;
-    if(!still())paint(s,dx);
+    if(!still())paint(s,dx,true);
   }
   function end(e){
     var s=st;if(!s||e.touches.length)return;
@@ -593,13 +602,15 @@ window.addEventListener('appinstalled',function(){window.__bip=null});
 // ヘッダー:下へスクロールすると、スクロールした分だけ上に隠れ、上へスクロールすると、その分だけ出てくる(スクロールと同じ動き。途中で止まったり、あとからすべったりしない)。
 // 検索〜タブ(#stick)は、いつもヘッダーの下の端に付けて止める(CSS の --hdrt:ヘッダーの位置、--hdr:ヘッダーの下の端)。ヘッダーのメニューを開いている間は隠さない
 (function(){
-  var H=document.querySelector('.apb'),de=document.documentElement,last=Math.max(0,window.scrollY),off=0;
+  var H=document.querySelector('.apb'),SK=$('#stick'),last=Math.max(0,window.scrollY),off=0;
   function hh(){return H.getBoundingClientRect().height}
   function apply(){
     // 高さは小数まで使う(offsetHeight は整数に丸めるので、ヘッダーが 55.8px のときに 0.2px のすき間ができ、本棚が細い線のように見えていた)
     var h=hh();if(off<-h)off=-h;
-    de.style.setProperty('--hdrt',off+'px');
-    de.style.setProperty('--hdr',(h+off)+'px');
+    // 値は、使うヘッダーと検索〜タブにだけ置く(<html> に置くと、スクロールのたびに本棚のすべての本の見た目を
+    // 計算し直すことになり、本が多いと画面が止まって、がくっと動いていた)
+    H.style.setProperty('--hdrt',off+'px');
+    SK.style.setProperty('--hdr',(h+off)+'px');
     H.classList.toggle('hid',off<=-h)
   }
   window.addEventListener('scroll',function(){
