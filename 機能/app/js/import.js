@@ -32,7 +32,7 @@ function volOf(t){
 }
 function serKey(t){return (t||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'')}
 // 同じシリーズの本が2冊以上あれば、シリーズ名のフォルダ(なければ作る)にまとめる。
-// ストアの購入一覧でシリーズ・雑誌として1つにまとまっていた本(smap にある本)は、1冊だけでもまとめる。
+// ストアの購入一覧でシリーズ・雑誌として1つにまとまっていた本(smap にある本)も、2冊以上のときだけまとめる。
 // 入れるのは、どのフォルダにも入っていない本だけ(一度まとめた本 grp は、自分でフォルダから出したら戻さない)。
 // フォルダの表紙は、購入一覧のシリーズの表紙(simg)か、一番大きい巻の表紙。自分で選んだ画像は変えない。
 // smap:{本のID:シリーズ名}。タイトルに巻数がない本(ジャンプ＋の雑誌の号など)は、読み取ったときのシリーズ名(雑誌名)でまとめる
@@ -45,7 +45,7 @@ function groupSeries(simg,smap){
     if(smap[b.id])x.ex=true;
   });
   Object.keys(g).forEach(function(k){
-    var x=g[k];if(x.list.length<2&&!x.ex)return;
+    var x=g[k];if(x.list.length<2)return;
     var fid=Object.keys(fdata).filter(function(i){return serKey(fdata[i].name)===k})[0];
     var todo=x.list.filter(function(e){return !e.b.grp&&!e.b.fids.length});
     if(!fid&&!todo.length)return;

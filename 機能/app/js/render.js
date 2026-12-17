@@ -535,6 +535,33 @@ function renderIn(){
     curTiles=nh.t;curItems=nh.i;curSeq=nh.s;
     return
   }
+  // 並べるもの(フォルダ・本)とその順番は gridSeq で決める
+  var R=gridSeq(ct,ctf),tiles=R.tiles,items=R.items,showNew=R.showNew,newKinds=R.newKinds;
+  curTiles=tiles;curItems=items.map(function(b){return b.id});
+  if(!tiles.length&&!items.length){
+    g.className='';
+    if(showNew){g.className=layout;g.appendChild(newTile(newKinds))}
+    var msg;
+    if(view==='read')msg=books.some(function(b){return b.lastRead})?'条件に合う本がありません。':'まだ読んだ本はありません。本の表紙を押して開くと、新しい順にここに並びます。';
+    else if(view==='unfiled')msg=books.some(function(b){return !b.fids.length})?'条件に合う本がありません。':'フォルダに入っていない本はありません。';
+    else if(ct&&!ctf)msg='このタブの条件('+ctabDesc(ct)+')に合う本がありません。'+(ct.type==='kind'?'本の種類は、本の ✎ か 選択 → まとめて編集 で付けられます。':'');
+    else if(view==='fav')msg=(books.some(function(b){return b.fav})||Object.keys(fdata).some(function(i){return fdata[i].fav}))?'条件に合うブックマークがありません。':'ブックマークはまだありません。本やフォルダの表紙の左下のしおりの印を押すと、ここに入ります。';
+    else if(view==='all'&&!folder)msg=(books.length||Object.keys(fdata).length)?'ここに表示できるものがありません。フォルダの中の本は、フォルダを開くと見られます。':'まだ本がありません。購入済み一覧から取り込む か 本を追加 で、最初の本を登録しましょう。';
+    else if(folder)msg='このフォルダは空です。左上の ＋ 空フォルダ でフォルダを作れます。本は、本の ✎ や選択ボタンから入れられます。';
+    else msg=Object.keys(fdata).length?'条件に合うフォルダがありません。':'まだフォルダがありません。左上の ＋ 空フォルダ で作れます。';
+    var em=el('div','empty',msg);em.style.gridColumn='1/-1';
+    // 本棚がまっさらなときは、最初にやることを案内する
+    if(view==='all'&&!folder&&!books.length&&!Object.keys(fdata).length){g.insertBefore(firstGuide(),g.firstChild);return}
+    g.appendChild(em);
+    return;
+  }
+  g.className=layout;
+  curSeq=R.seq;
+  gridPut(g,R.list);
+}
+// いまの view・folder・q で並べるもの(tiles:フォルダ、items:本)と順番(seq)。list は、表紙のカードを作る関数の並び
+// (カードは並べるときに作る)。本棚には描かないので、スワイプでとなりのタブの中身を先に用意するのにも使う(menus.js)
+function gridSeq(ct,ctf){
   var all=sorted(books.filter(visible)),tiles=[],items=[],ctCnt=null;
   var hit=function(i){return !q||fdata[i].name.toLowerCase().indexOf(q)>-1},
     byName=function(a,b){return fdata[a].name.localeCompare(fdata[b].name,'ja')};
@@ -569,29 +596,10 @@ function renderIn(){
     tiles=(q?Object.keys(fdata).filter(hit):fkids('')).sort(byName);
     if(view==='all')items=q?all:all.filter(function(b){return !b.fids.length});
   }
-  curTiles=tiles;curItems=items.map(function(b){return b.id});
   // 左上に「＋ 空フォルダ」「＋ 紙書籍」の枠を出す(フォルダなしタブは紙書籍だけ)
   var showNew=(view==='all'||ctf||view==='fav'||view==='unfiled')&&!selMode,
     newKinds=view==='unfiled'?['paper']:ctf&&!folder?['folder']:['folder','paper'];
-  if(!tiles.length&&!items.length){
-    g.className='';
-    if(showNew){g.className=layout;g.appendChild(newTile(newKinds))}
-    var msg;
-    if(view==='read')msg=books.some(function(b){return b.lastRead})?'条件に合う本がありません。':'まだ読んだ本はありません。本の表紙を押して開くと、新しい順にここに並びます。';
-    else if(view==='unfiled')msg=books.some(function(b){return !b.fids.length})?'条件に合う本がありません。':'フォルダに入っていない本はありません。';
-    else if(ct&&!ctf)msg='このタブの条件('+ctabDesc(ct)+')に合う本がありません。'+(ct.type==='kind'?'本の種類は、本の ✎ か 選択 → まとめて編集 で付けられます。':'');
-    else if(view==='fav')msg=(books.some(function(b){return b.fav})||Object.keys(fdata).some(function(i){return fdata[i].fav}))?'条件に合うブックマークがありません。':'ブックマークはまだありません。本やフォルダの表紙の左下のしおりの印を押すと、ここに入ります。';
-    else if(view==='all'&&!folder)msg=(books.length||Object.keys(fdata).length)?'ここに表示できるものがありません。フォルダの中の本は、フォルダを開くと見られます。':'まだ本がありません。購入済み一覧から取り込む か 本を追加 で、最初の本を登録しましょう。';
-    else if(folder)msg='このフォルダは空です。左上の ＋ 空フォルダ でフォルダを作れます。本は、本の ✎ や選択ボタンから入れられます。';
-    else msg=Object.keys(fdata).length?'条件に合うフォルダがありません。':'まだフォルダがありません。左上の ＋ 空フォルダ で作れます。';
-    var em=el('div','empty',msg);em.style.gridColumn='1/-1';
-    // 本棚がまっさらなときは、最初にやることを案内する
-    if(view==='all'&&!folder&&!books.length&&!Object.keys(fdata).length){g.insertBefore(firstGuide(),g.firstChild);return}
-    g.appendChild(em);
-    return;
-  }
-  g.className=layout;
-  if(showNew)g.appendChild(newTile(newKinds));
+  if(!tiles.length&&!items.length)return {tiles:tiles,items:items,showNew:showNew,newKinds:newKinds,seq:[],list:[]};
   // フォルダの中(直下)の本:フォルダごとに本棚全体を数え直すと、フォルダが多いときに重いので、1回まとめて分ける
   var fbm=null;
   function fBooks(id){
@@ -633,6 +641,7 @@ function renderIn(){
   // 表示する順番。ふだんはフォルダが先、自由な並びでは本とフォルダを ord の順に混ぜる
   var seq=tiles.map(function(id){return {t:'f',id:id}}).concat(items.map(function(b){return {t:'b',id:b.id,b:b}}));
   if(sort==='manual')seq=seq.map(function(x,i){return [x,i]}).sort(function(x,y){return cmpManual(itemObj(x[0]),itemObj(y[0]))||x[1]-y[1]}).map(function(x){return x[0]});
-  curSeq=seq;
-  gridPut(g,seq.map(function(x){return function(){return x.t==='f'?folderCard(x.id):bookCard(x.b)}}));
+  var list=seq.map(function(x){return function(){return x.t==='f'?folderCard(x.id):bookCard(x.b)}});
+  if(showNew)list.unshift(function(){return newTile(newKinds)});
+  return {tiles:tiles,items:items,showNew:showNew,newKinds:newKinds,seq:seq,list:list}
 }

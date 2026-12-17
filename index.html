@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="機能/app/icon-180.png">
 <link rel="icon" href="機能/app/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261217f">
-<script src="機能/app/js/head.js?v=20261217f"></script>
+<link rel="stylesheet" href="機能/app/css/shelf.css?v=20261217g">
+<script src="機能/app/js/head.js?v=20261217g"></script>
 </head>
 <body>
 <!-- ヘッダー:アプリ名・アイコンと、本を追加・本の開き方・同期・対応サービス・使い方(?)。押すと、下の欄(#manage)に中身を出す(機能/app/js/menus.js)。
@@ -345,7 +345,8 @@
 
 <datalist id="al"></datalist>
 <dialog id="ed" aria-labelledby="e_h">
-  <p class="t" id="e_h" style="margin:0 0 10px">本の編集</p>
+  <!-- 見出しの右に、ゴミ箱へ(ゴミ箱の印) -->
+  <div class="dh"><p class="t" id="e_h">本の編集</p><button class="btn ghost dtr" id="e_del" type="button" title="ゴミ箱へ" aria-label="ゴミ箱へ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button></div>
   <label for="e_t">タイトル</label><input type="text" id="e_t">
   <label for="e_a">著者</label><input type="text" id="e_a" list="al">
   <label>フォルダ(複数に入れられます)</label>
@@ -363,12 +364,11 @@
   <p class="err" id="e_err" role="alert"></p>
   <div class="row">
     <button class="btn" id="e_ok" type="button">保存</button>
-    <button class="btn ghost" id="e_x" type="button">キャンセル</button>
-    <button class="btn ghost trbtn" id="e_del" type="button">ゴミ箱へ</button>
+    <button class="btn ghost" id="e_x" type="button">閉じる</button>
   </div>
 </dialog>
 <dialog id="fd" aria-label="フォルダの編集">
-  <p class="t" id="fd_title" style="margin:0 0 10px"></p>
+  <div class="dh"><p class="t" id="fd_title"></p><button class="btn ghost dtr" id="f_del" type="button" title="フォルダをゴミ箱へ" aria-label="フォルダをゴミ箱へ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button></div>
   <label for="f_n">フォルダ名</label><input type="text" id="f_n">
   <label for="f_p">親フォルダ(この中に入れる)</label><select id="f_p"></select>
   <label for="f_i">表紙画像(選ぶと差し替え)</label>
@@ -382,8 +382,7 @@
   <p class="err" id="f_err" role="alert"></p>
   <div class="row">
     <button class="btn" id="f_ok" type="button">保存</button>
-    <button class="btn ghost" id="f_x" type="button">キャンセル</button>
-    <button class="btn ghost trbtn" id="f_del" type="button">フォルダをゴミ箱へ</button>
+    <button class="btn ghost" id="f_x" type="button">閉じる</button>
   </div>
 </dialog>
 
@@ -475,23 +474,23 @@
   <p class="err" id="b_err" role="alert"></p>
   <div class="row">
     <button class="btn" id="b_ok" type="button">適用</button>
-    <button class="btn ghost" id="b_x" type="button">キャンセル</button>
+    <button class="btn ghost" id="b_x" type="button">閉じる</button>
   </div>
 </dialog>
 
 <!-- 本棚の動き。上のファイルで作った関数・変数を下のファイルで使うので、この順番で読み込む -->
-<script src="機能/app/js/core.js?v=20261217f"></script>
-<script src="機能/app/js/render.js?v=20261217f"></script>
-<script src="機能/app/js/tabs.js?v=20261217f"></script>
-<script src="機能/app/js/news.js?v=20261217f"></script>
-<script src="機能/app/js/menus.js?v=20261217f"></script>
-<script src="機能/app/js/dnd.js?v=20261217f"></script>
-<script src="機能/app/js/dialogs.js?v=20261217f"></script>
-<script src="機能/app/js/import.js?v=20261217f"></script>
-<script src="機能/app/js/copy.js?v=20261217f"></script>
-<script src="機能/app/js/sync.js?v=20261217f"></script>
-<script src="機能/app/js/bookmarklet.js?v=20261217f"></script>
-<script src="機能/app/js/extension.js?v=20261217f"></script>
-<script src="機能/app/js/main.js?v=20261217f"></script>
+<script src="機能/app/js/core.js?v=20261217g"></script>
+<script src="機能/app/js/render.js?v=20261217g"></script>
+<script src="機能/app/js/tabs.js?v=20261217g"></script>
+<script src="機能/app/js/news.js?v=20261217g"></script>
+<script src="機能/app/js/menus.js?v=20261217g"></script>
+<script src="機能/app/js/dnd.js?v=20261217g"></script>
+<script src="機能/app/js/dialogs.js?v=20261217g"></script>
+<script src="機能/app/js/import.js?v=20261217g"></script>
+<script src="機能/app/js/copy.js?v=20261217g"></script>
+<script src="機能/app/js/sync.js?v=20261217g"></script>
+<script src="機能/app/js/bookmarklet.js?v=20261217g"></script>
+<script src="機能/app/js/extension.js?v=20261217g"></script>
+<script src="機能/app/js/main.js?v=20261217g"></script>
 </body>
 </html>

@@ -841,6 +841,22 @@ function dropEmptyDupFolders(){
   });
   return n;
 }
+// 取り込みのシリーズのまとめで、1冊だけで作られたフォルダをなくす(本はフォルダの外に出す)。
+// 対象:中に本が1冊だけ・中のフォルダなし・ブックマークしていない、本は取り込みでまとめた本(grp)でこのフォルダだけに入っていて、
+// タイトルにフォルダの名前が入っている(自分で作ったフォルダは、ほぼ当てはまらない)
+function dropOneBookSeries(){
+  var n=0,cnt={},one={};
+  books.forEach(function(b){b.fids.forEach(function(f){cnt[f]=(cnt[f]||0)+1;one[f]=b})});
+  Object.keys(fdata).forEach(function(id){
+    var d=fdata[id],b=one[id];
+    if(cnt[id]!==1||d.fav||!b.grp||b.fids.length!==1)return;
+    if(Object.keys(fdata).some(function(k){return fdata[k].parent===id}))return;
+    var nk=function(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'')};
+    if(!nk(d.name)||nk(b.title).indexOf(nk(d.name))<0)return;
+    b.fids=[];delete b.grp;delete fdata[id];n++
+  });
+  return n;
+}
 function migrate(){
   var old={},ch=false;try{old=JSON.parse(localStorage.getItem(OLDF)||'{}')||{}}catch(e){}
   books.forEach(function(b){
@@ -856,5 +872,6 @@ function migrate(){
   Object.keys(fdata).forEach(function(i){if(fdata[i].hid){delete fdata[i].hid;ch=true}});
   try{localStorage.removeItem('ebookshelf:hidetile')}catch(e){}
   if(dropEmptyDupFolders())ch=true;
+  if(dropOneBookSeries())ch=true;
   if(ch)save();
 }

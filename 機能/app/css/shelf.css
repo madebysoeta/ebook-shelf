@@ -884,9 +884,8 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   /* フォルダを開いたときの「← 上へ」「フォルダを編集」「フォルダを解除」を小さく */
   #crumb{gap:6px}
   #crumb .btn{padding:3px 8px;font-size:12px;border-radius:6px}
-  #selbar{gap:6px}
-  #selbar .btn{padding:4px 8px;font-size:12px;border-radius:6px;white-space:nowrap}
-  #selbar .brk{display:block;flex-basis:100%;height:0}
+  #selbar{gap:5px}
+  #selbar .btn{padding:4px 7px;font-size:12px;border-radius:6px;white-space:nowrap}
   #selbar #sn{flex-basis:100%}
 }
 /* 見出し「eBookone」と、使い方の ? ボタン(見出しの右)。
@@ -965,6 +964,14 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 }
 /* 本・フォルダの編集の 保存・キャンセル は、高さはそのままで横に広げる(残りの幅を2つで分ける。ゴミ箱へ はそのまま) */
 #ed .row .btn:not(.trbtn),#fd .row .btn:not(.trbtn){flex:1 1 0}
+/* 編集の画面の見出しの行:右端にゴミ箱へ(ゴミ箱の印) */
+dialog .dh{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+dialog .dh .t{margin:0;flex:1 1 auto;min-width:0}
+dialog .dh .dtr{flex:none;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--ko,#b3261e)}
+/* ボタン・タブ・見出しの文字は、入りきるときは1行のまま。はみ出すときだけ折り返す
+   (keep-all:日本語の途中では折り返さない。break-word:はみ出すときだけ折る。max-width:画面より広くしない) */
+button,.btn,summary,.tab,dialog .t,.menu>*{word-break:keep-all;overflow-wrap:break-word}
+.btn{max-width:100%}
 /* ===== ヘッダー:アプリ名・本を追加・本の開き方・同期・対応サービス・? ===== */
 main{padding-top:16px}
 .apb{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}

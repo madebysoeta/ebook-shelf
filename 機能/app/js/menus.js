@@ -373,21 +373,43 @@ if(MOBILE)(function(){
   function mkPeek(n){
     // 位置は、ずらす前の本棚ではかる
     txV(0);
-    var v0=view,f0=folder,y0=window.scrollY,x0=BAR.scrollLeft;
-    // 先に上へ戻してからタブを描く(下まで読んでいるときに、となりのタブの本をたくさん並べないように)
-    toTop();
-    n.click();
-    // 切り替えたあとと同じ位置までスクロールしてから、本棚・注意書き・フッターの位置をはかって写しをとる
-    toTop();
+    var v0=view,f0=folder,y0=window.scrollY,x0=BAR.scrollLeft,
+        // fk:となりのタブの中身がしまってあれば、その名前(render.js の NAV)。そのときはタブを描き直さずに、しまった本で写しを作る
+        // (描き直しは本が多いと重く、指を動かしている途中で引っかかるため)。フォルダの中や重複の一覧からは、ふつうに描く
+        nv=TABVIEW[n.id]||(n.id.indexOf('tc_')===0?'c:'+n.id.slice(3):''),
+        fk=nv&&!folder&&view!=='dups'?[nv,'',q,sort,layout].join('\u0001'):'';
+    // しまっていなければ、本棚に描かずに、並べるものだけ決めてしまう(カードは写しに入れる分だけ作る)。
+    // ゴミ箱・なくなった自分のタブ、本のないタブは、ふつうに描く
+    if(fk&&!NAV[fk]&&nv!=='trash'&&(nv.indexOf('c:')<0||ctab('tc_'+nv.slice(2)))){
+      var sv=view,sf=folder,R=null;
+      view=nv;folder='';
+      try{var ct=curCtab();R=gridSeq(ct,!!ct&&ct.type==='folder')}finally{view=sv;folder=sf}
+      if(R&&R.list.length){
+        NAV[fk]={n:R.list,c:layout,t:R.tiles,i:R.items.map(function(b){return b.id}),s:R.seq};
+        NAVO=NAVO.filter(function(k){return k!==fk});NAVO.push(fk);
+        while(NAVO.length>8)delete NAV[NAVO.shift()]
+      }
+    }
+    if(!NAV[fk])fk='';
+    if(!fk){
+      // 先に上へ戻してからタブを描く(下まで読んでいるときに、となりのタブの本をたくさん並べないように)
+      toTop();
+      n.click();
+      // 切り替えたあとと同じ位置までスクロールしてから、本棚・注意書き・フッターの位置をはかって写しをとる
+      toTop();
+    }
     // kN:n のタブの中身をしまう名前(render.js の NAV)。しまえるタブでは、本は写さず、あとで本物を入れる
     // (写した表紙は画像の読み込み直しになり、すべり込むあいだに表紙がぽつぽつ出てくるため)
-    var G0=$('#grid'),kN=gridKey,vr=V.getBoundingClientRect(),top=vr.top,nr=N.getBoundingClientRect(),gy=G0.getBoundingClientRect().top-top,
+    var G0=$('#grid'),kN=fk||gridKey,vr=V.getBoundingClientRect(),top=fk?Math.max(vr.top,topMin()):vr.top,nr=N.getBoundingClientRect(),gy=G0.getBoundingClientRect().top-vr.top,
         c=V.cloneNode(false),cg=null,m=N.cloneNode(true),f=F.cloneNode(true);
     [].forEach.call(V.childNodes,function(x){var y=x.cloneNode(x!==G0||!kN);if(x===G0)cg=y;c.appendChild(y)});
+    if(fk)cg.className=NAV[fk].c;
     m.style.margin=(nr.top-vr.bottom)+'px 0 0';
     f.style.cssText='margin:'+(F.getBoundingClientRect().top-nr.bottom)+'px 0 0;max-width:none;padding-left:0;padding-right:0';
-    navGo(function(){view=v0;folder=f0});
-    gridNeed(y0);window.scrollTo(0,y0);BAR.scrollLeft=x0;
+    if(!fk){
+      navGo(function(){view=v0;folder=f0});
+      gridNeed(y0);window.scrollTo(0,y0);BAR.scrollLeft=x0;
+    }
     // しまった本物の本のうち、画面に入る分だけを写しの枠に入れる。タブを切り替えるときは、render.js がそのまま本棚に戻す
     var h=kN&&NAV[kN],real=null;
     // まだ作っていないカード(関数)は、ここで作る

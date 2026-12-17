@@ -31,12 +31,17 @@ $('#p_ok').onclick=function(){
   function fin(img){b.img=img||'';books.push(b);save();pd.close();render();toast('紙書籍を追加しました:'+b.title)}
   var f=$('#p_i').files[0];if(f)fit(f,fin);else fin('');
 };
+// 名前を入れずに作ったフォルダの名前(ほかのフォルダと重ならない、いちばん小さい番号)
+function newFolderName(){
+  var u={};Object.keys(fdata).forEach(function(i){u[fdata[i].name]=1});
+  for(var n=1;;n++)if(!u['フォルダ'+n])return 'フォルダ'+n
+}
 function openFd(id,parent,fav){
   fdId=id||'';fdRm=false;fdPick='';
   // ブックマーク:作るときは、ブックマークタブで作ったらはじめから入れておく
   $('#f_fav').checked=id?!!fdata[id].fav:!!fav;
   $('#fd_title').textContent=id?'フォルダの編集':'空のフォルダを作成';
-  $('#f_n').value=id?fdata[id].name:'';
+  $('#f_n').value=id?fdata[id].name:'';$('#f_n').placeholder=id?'':newFolderName()+'(空欄のときの名前)';
   var sl=$('#f_p');sl.replaceChildren();addOpt(sl,'','(なし:一番上)');
   var ex=id?descendants(id):{};if(id)ex[id]=1;
   allFolders().forEach(function(p){if(!ex[p[0]])addOpt(sl,p[0],fpath(p[0]))});
@@ -79,7 +84,10 @@ $('#f_rm').onclick=function(){fdRm=true;fdPick='';this.hidden=true;[].forEach.ca
 // ファイルを選んだら、中の本の表紙の選択は外す
 $('#f_i').addEventListener('change',function(){if(this.files[0]){fdPick='';[].forEach.call($('#f_pk').children,function(x){x.setAttribute('aria-checked','false')})}});
 $('#f_ok').onclick=function(){
-  var nv=$('#f_n').value.trim();if(!nv){$('#f_err').textContent='フォルダ名を入力してください。';return}
+  var nv=$('#f_n').value.trim();
+  // 新しく作るときに名前が空なら、フォルダ1・フォルダ2…のうち、まだ使っていない名前にする
+  if(!nv&&!fdId)nv=newFolderName();
+  if(!nv){$('#f_err').textContent='フォルダ名を入力してください。';return}
   var f=$('#f_i').files[0],par=$('#f_p').value;
   function fin(img){
     var fv=$('#f_fav').checked;
