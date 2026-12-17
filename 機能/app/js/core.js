@@ -613,6 +613,17 @@ function link(b){
   return null;
 }
 var toastT;
+// スマホでアプリを起動したあとのお知らせ:1.5秒たっても画面が見えたまま(アプリが開かなかった)ときだけ出す。
+// アプリが開けばブラウザは裏に回るので、何も出さない(開いたあとに出しても、だれも見ないため)
+function appToast(msg,act){
+  var gone=false;
+  function h(){if(document.hidden)gone=true}
+  document.addEventListener('visibilitychange',h);window.addEventListener('pagehide',h);
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',h);window.removeEventListener('pagehide',h);
+    if(!gone&&!document.hidden)toast(msg,null,act)
+  },1500)
+}
 // u:元に戻す用(snap()。関数なら、それを呼んで戻す)。act:[ボタンの文字, 開くURL] を渡すと、そのリンクのボタンを付ける
 function toast(msg,u,act){
   var t=$('#toast');

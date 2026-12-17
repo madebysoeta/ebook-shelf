@@ -132,8 +132,8 @@ var ml=$('#mobl'),drawMob,moGo;
     if(MOBILE&&mMode(k)==='app'&&APPS[k]){
       var al=appLink(k),an=APPS[k].name,sn=ANDROID?'Google Play':'App Store';
       if(/^https?:/i.test(al.href))window.open(al.href,'_blank','noopener');else location.href=al.href;
-      if(al.direct)toast(an+'アプリを起動します。開かないときは、アプリを '+sn+' から入れてください。',null,[sn,al.store]);
-      else toast(an+'アプリの '+sn+' のページを開きます。開く を押すとアプリが起動します。');
+      if(al.direct)appToast(an+'アプリが開かないときは、アプリを '+sn+' から入れてください。',[sn,al.store]);
+      else appToast(an+'アプリの '+sn+' のページを開きます。開く を押すとアプリが起動します。');
       return
     }
     var u=myShelf(k);
