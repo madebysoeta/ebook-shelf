@@ -780,7 +780,8 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   cursor:pointer;
   color:var(--mute);
   border-bottom:3px solid transparent;
-  font-weight:600;
+  /* タブの文字は細め(400)。選んでいるタブだけ少し太く(500)し、色と下線でも分かるようにする */
+  font-weight:400;
   white-space:nowrap;
   flex:none;
   -webkit-user-select:none;
@@ -803,6 +804,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 }
 .tab[aria-selected="true"]{
   color:var(--ink);
+  font-weight:500;
   border-bottom-color:var(--acc)
 }
 @media(max-width:560px){form{grid-template-columns:1fr}.bar input{max-width:none}}
