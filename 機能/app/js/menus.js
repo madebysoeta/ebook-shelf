@@ -358,6 +358,8 @@ if(MOBILE)(function(){
     return i<0?null:tabs[i+dir]||null
   }
   function tx(e,x){e.style.transform=x?'translateX('+x+'px)':''}
+  // スワイプの間に動かすもの:いまの本棚の写し(なければ本物の本棚)
+  function txS(s,x){if(s.me)tx(s.me,x);else txV(x)}
   // 本棚・注意書き・フッターは一緒に動かす
   function txV(x){tx(V,x);tx(N,x);tx(F,x)}
   // タブ t が真ん中に来るときの、タブの列の横スクロールの位置
@@ -438,8 +440,40 @@ if(MOBILE)(function(){
   }
   // pkv を外す
   function unPkv(a){if(a)a.forEach(function(x){if(x.classList)x.classList.remove('pkv')})}
-  // 動かし始め:タブの下の線の代わりに動く線を出す
+  // いまの本棚のうち、画面に見えている部分の写し(画面に固定した枠。本・注意書き・フッターを、見えている位置にそのまま置く)。
+  // スワイプの間は、本物の本棚の代わりにこの写しを動かす(本物の本棚は動かさない)。
+  // 本が多いと、本物の本棚を動かすたびに描き直しになり、スマホでは動きがゆっくりになっていたため。
+  // 枠は左右に画面1つ分ずつ広げて、背景で本物の本棚を覆う(本物を隠すと、本棚全体の描き直しになり、動かし始めが重いため)
+  function mkSelf(){
+    var g=$('#grid'),vr=V.getBoundingClientRect(),T=Math.max(vr.top,$('#stick').getBoundingClientRect().bottom),W=innerWidth,
+        p=document.createElement('div'),c=V.cloneNode(false),cg=g.cloneNode(false);
+    p.className='swpeek';p.setAttribute('aria-hidden','true');p.setAttribute('inert','');
+    p.style.cssText='position:fixed;left:'+(-W)+'px;top:'+T+'px;width:'+(3*W)+'px;height:'+Math.max(0,innerHeight-T)+'px';
+    c.removeAttribute('id');c.removeAttribute('role');cg.removeAttribute('id');
+    c.style.cssText='position:absolute;left:0;top:0;width:0;height:0;margin:0;padding:0';
+    cg.style.cssText='display:block;margin:0;padding:0';
+    c.appendChild(cg);p.appendChild(c);
+    // x を、いま見えている位置・大きさのまま、写しに置く(見えていなければ置かない)
+    function put(x,host){
+      var b=x.getBoundingClientRect();
+      if(!b.height||b.bottom<=T||b.top>=innerHeight)return;
+      var y=x.cloneNode(true);y.removeAttribute('id');
+      [].forEach.call(y.querySelectorAll('[id]'),function(z){z.removeAttribute('id')});
+      // 表紙は、見えていた画像をそのまま出す(読み込み直しで、一瞬白くならないように)
+      [].forEach.call(y.querySelectorAll('img'),function(im){im.loading='eager'});
+      y.style.position='absolute';y.style.margin='0';y.style.boxSizing='border-box';y.style.maxWidth='none';
+      y.style.left=(b.left+W)+'px';y.style.top=(b.top-T)+'px';y.style.width=b.width+'px';y.style.height=b.height+'px';
+      host.appendChild(y)
+    }
+    for(var k=g.firstElementChild;k;k=k.nextElementSibling){if(k.getBoundingClientRect().top>=innerHeight)break;put(k,cg)}
+    [].forEach.call(V.children,function(x){if(x!==g&&!x.hidden)put(x,c)});
+    put(N,p);put(F,p);
+    document.body.appendChild(p);
+    return p
+  }
+  // 動かし始め:いまの本棚の写しを作り、タブの下の線の代わりに動く線を出す
   function begin(s){
+    s.me=mkSelf();
     H.classList.add('swp');
     s.cur=curTab();s.sc0=BAR.scrollLeft;s.w=V.getBoundingClientRect().width;
     var i=document.createElement('i');i.className='tabind';i.setAttribute('aria-hidden','true');
@@ -447,6 +481,7 @@ if(MOBILE)(function(){
     if(s.cur){i.style.left=s.cur.offsetLeft+'px';i.style.width=s.cur.offsetWidth+'px'}
   }
   function done(s){
+    if(s&&s.me){s.me.remove();s.me=null}
     if(s){[1,-1].forEach(function(k){var p=s.pk[k];if(p){p.el.remove();if(!p.keep)unPkv(p.real)}});s.pk={};if(s.ind)s.ind.remove();s.ind=null}
     txV(0);H.classList.remove('swp');busy=false
   }
@@ -455,13 +490,13 @@ if(MOBILE)(function(){
     var k=dx<0?1:-1,n=dx?nextTab(k):null,c=s.cur;
     [1,-1].forEach(function(j){var p=s.pk[j];if(p)p.el.hidden=!(n&&j===k)});
     if(!n){
-      txV(dx*.25);
+      txS(s,dx*.25);
       if(c&&s.ind){s.ind.style.left=c.offsetLeft+'px';s.ind.style.width=c.offsetWidth+'px'}
       BAR.scrollLeft=s.sc0;return
     }
     if(!s.pk[k])s.pk[k]=mkPeek(n);
     var p=s.pk[k],q=Math.min(1,Math.abs(dx)/(s.w+G));
-    txV(dx);tx(p.el,dx+k*(s.w+G));
+    txS(s,dx);tx(p.el,dx+k*(s.w+G));
     if(c&&s.ind){s.ind.style.left=lerp(c.offsetLeft,n.offsetLeft,q)+'px';s.ind.style.width=lerp(c.offsetWidth,n.offsetWidth,q)+'px'}
     BAR.scrollLeft=lerp(s.sc0,center(n),q);
   }

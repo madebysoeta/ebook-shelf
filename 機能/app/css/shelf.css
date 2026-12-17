@@ -709,9 +709,10 @@ html.touch .tabarr{display:none!important}
   scrollbar-width:none;
   position:relative
 }
-/* 横にスワイプしてタブを切り替えている間(app/js/menus.js)、横にずらした本棚で画面の幅が広がらないようにする */
-html.swp main{overflow-x:clip}
-html.swp body{overflow-x:clip}
+/* スワイプで動かしている間は、本物の本棚・注意書き・フッターは動かさず、上にかぶせた写し(.swpeek。menus.js)を動かす。
+   写しは別の層にして、動かすたびに描き直さないようにする(本が多いと、描き直しでスマホの動きがゆっくりになっていた)。
+   写しは画面に固定した枠なので、横にずらしても画面の幅は広がらない */
+.swpeek{will-change:transform}
 /* スワイプ中に横から見えてくる、となりのタブの本棚の写し(押せない) */
 .swpeek{overflow:hidden;pointer-events:none;z-index:5;background:var(--bg)}
 /* スワイプ中は、選んでいるタブの下線の代わりに、指の動きに合わせてとなりのタブへ動く線を出す */
