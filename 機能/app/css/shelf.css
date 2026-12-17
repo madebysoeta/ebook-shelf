@@ -28,6 +28,8 @@
   padding-bottom:env(safe-area-inset-bottom,0px)
 }
 *{box-sizing:border-box}
+/* 字体(Noto Sans JP)は少し細めに使う:ふつう 350・中くらい 450・太字 600。<b> などのブラウザの太字も 600 にそろえる */
+b,strong,th{font-weight:600}
 [hidden]{display:none!important}
 /* 読み上げだけに使う文字(画面には出さない) */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -36,11 +38,11 @@ body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font:400 15px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif
+  font:350 15px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif
 }
 /* 画面が広いとき(全画面表示など)は、本棚も画面に合わせて広くする(表紙の列が増える)。普通の幅では 1040px */
 main{max-width:max(1040px,90vw);margin:0 auto;padding:28px 18px 60px}
-h1{font:700 32px/1.2 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;margin:0 0 4px;letter-spacing:.04em}
+h1{font:600 32px/1.2 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;margin:0 0 4px;letter-spacing:.04em}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 input[type=search],input[type=text],textarea,select{
@@ -90,7 +92,7 @@ input[type=search],input[type=text],textarea,select{
 .menu.help>*{flex-shrink:0}
 .menu.help{max-height:calc(100dvh - 72px);overflow:auto}
 .menu.help ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
-.menu.help .hh{margin:10px 0 2px;font-weight:700;font-size:12px;color:var(--mute)}
+.menu.help .hh{margin:10px 0 2px;font-weight:600;font-size:12px;color:var(--mute)}
 .menu button{
   background:none;
   border:0;
@@ -115,7 +117,7 @@ input[type=search],input[type=text],textarea,select{
 dialog#us{width:min(960px,94vw)}
 /* サービスの一覧:ジャンルごとに分け、決まった高さにして、残りはスクロールで見る。ジャンルの見出しは上に残す */
 #us_l{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;max-height:min(520px,60vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:0 10px 10px}
-.usgh{position:sticky;top:0;z-index:1;margin:0 0 6px;padding:8px 0 4px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.usgh{position:sticky;top:0;z-index:1;margin:0 0 6px;padding:8px 0 4px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute)}
 .usgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px 28px}
 /* いちばん上の 選択中(オンにしたサービス) */
 .uson .usgh{color:var(--ink)}
@@ -124,8 +126,8 @@ dialog#us{width:min(960px,94vw)}
 #us_st{margin:6px 0 0;font-size:13px}
 #us_st:empty{display:none}
 .usst{font-size:12px;color:var(--mute)}
-.usst.on{color:var(--ink);font-weight:700}
-.menu button[aria-checked="true"]{font-weight:700}
+.usst.on{color:var(--ink);font-weight:600}
+.menu button[aria-checked="true"]{font-weight:600}
 .menu button[aria-checked="true"]::before{content:"✓";position:absolute;left:10px}
 /* リスト表示:表紙を小さくして縦一列に並べ、横にタイトル・著者などを出す */
 .list{display:flex;flex-direction:column;margin-top:6px;border-top:1px solid var(--line)}
@@ -174,11 +176,11 @@ dialog#us{width:min(960px,94vw)}
 .newfb+.newfb{border-top:2px dashed var(--line);border-radius:0 0 6px 6px}
 .newfb:focus-visible{color:var(--ink);background:rgba(127,127,127,.12)}
 @media(hover:hover){.newfb:hover{color:var(--ink);background:rgba(127,127,127,.12)}}
-.newfb b{font-size:30px;line-height:1;font-weight:400}
+.newfb b{font-size:30px;line-height:1;font-weight:350}
 .cover .newfb span{
   font-family:inherit;
   font-size:13px;
-  font-weight:700;
+  font-weight:600;
   line-height:1.4;
   -webkit-line-clamp:unset;
   display:block;
@@ -218,7 +220,7 @@ dialog#us{width:min(960px,94vw)}
 .gonenm small{display:block;color:var(--mute);font-size:12px}
 /* ログインしていないサービスを、ログインして読み込むか飛ばすか(読み込みの結果の下) */
 .updlogin{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ko);border-radius:10px;padding:10px 14px}
-.updlogin .t3{margin:0;font-weight:700;font-size:14px}
+.updlogin .t3{margin:0;font-weight:600;font-size:14px}
 .updlogin .a{margin:4px 0 0}
 .updlogin .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .updlogin .row .btn{padding:6px 14px;font-size:13px}
@@ -238,7 +240,7 @@ dialog#us{width:min(960px,94vw)}
   border-radius:8px;
   padding:8px 16px;
   cursor:pointer;
-  font-weight:500;
+  font-weight:450;
   text-decoration:none;
   display:inline-block;
   text-align:center
@@ -248,7 +250,7 @@ dialog#us{width:min(960px,94vw)}
 .touch button,.touch .btn,.touch .qb,.touch summary,.touch #tools,.touch .apb,.touch .tabrow,.touch .menu,.touch .apf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn[aria-pressed="true"]{background:var(--k);border-color:var(--k);color:var(--accink)}
 details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px}
-summary{cursor:pointer;font-weight:700}
+summary{cursor:pointer;font-weight:600}
 /* 同期・追加・取り込みの切り替え */
 .seg{
   display:flex;
@@ -269,7 +271,7 @@ summary{cursor:pointer;font-weight:700}
   cursor:pointer;
   color:var(--mute);
   font:inherit;
-  font-weight:700
+  font-weight:600
 }
 .seg button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
@@ -330,7 +332,7 @@ a.cover{text-decoration:none}
   height:24px;
   text-align:center;
   line-height:24px;
-  font-weight:700
+  font-weight:600
 }
 /* 表紙の画像は切らずに全体を入れる。本棚(グリッド)では表紙の形を画像の縦横の比に合わせて余白を出さない(極端に細長い・横長の画像だけ少し切る) */
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -372,14 +374,14 @@ a.cover{text-decoration:none}
   background:none;
   color:#8fd3ff;
   font:inherit;
-  font-weight:700;
+  font-weight:600;
   cursor:pointer;
   padding:2px 4px;
   border-radius:4px
 }
 @media(hover:hover){#toast .undo:hover{text-decoration:underline}}
 .bk{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
-.bk summary{font-weight:700;font-size:14px;color:var(--mute)}
+.bk summary{font-weight:600;font-size:14px;color:var(--mute)}
 .bk[open] summary{margin-bottom:8px}
 /* 取り込みの「くわしく」:枠なしで小さく */
 .bk.more{margin:6px 0 8px;padding:0;border:0;background:none}
@@ -400,7 +402,7 @@ a.cover{text-decoration:none}
     padding-right:8px
   }
 }
-.sync .t2{margin:16px 0 4px;font-weight:700;font-size:14px;color:var(--ink)}
+.sync .t2{margin:16px 0 4px;font-weight:600;font-size:14px;color:var(--ink)}
 #sa .t2{margin-top:2px}
 /* メニューや ▶ の欄を開いている間は、それ以外を押せない・反応しないようにする(外を押すと閉じるだけ。main.js) */
 html.popopen body *{pointer-events:none}
@@ -408,7 +410,7 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 /* 本の開き方:サービス名と、2つから選ぶボタン(中身はラジオボタン。選んだほうを塗る)。
    名前の幅は一番長い「少年ジャンプ＋」(7文字)に合わせ、ボタンの位置をそろえる。412px 幅のスマホでも名前とボタンが1行に入る大きさにする */
 .mohelpd{background:none;border:0;border-radius:0;padding:0;margin:2px 0 0}
-.mohelpd summary{font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;padding:4px 0;width:max-content}
+.mohelpd summary{font-size:13px;font-weight:450;color:var(--mute);cursor:pointer;padding:4px 0;width:max-content}
 .mohelpd[open] summary{margin-bottom:4px}
 .mohelp{margin:0;padding-left:1.2em}
 .mohelp li{margin:2px 0}
@@ -421,7 +423,7 @@ html.popopen .popact,html.popopen .popact *,html.popopen #toast,html.popopen #to
 /* 対応サービスの一覧(.lsg)と同じく、広い画面では枠の幅に合わせて2〜3列に並べる(スマホは1列) */
 .mog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 28px}
 .mog .mogh{grid-column:1/-1}
-.mogh{position:sticky;top:0;z-index:1;margin:0;padding:4px 0;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.mogh{position:sticky;top:0;z-index:1;margin:0;padding:4px 0;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute)}
 /* 枠の中をスクロールするとき(capScroll)は、右端に出るスクロールバーがボタンに重ならないよう、右に余白をあける */
 .mobl.scr{padding-right:14px}
 /* 7つより多いときの枠の中のスクロール(capScroll)が、端まで来ても画面全体をスクロールしないように */
@@ -439,11 +441,11 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
 .mopt{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--bg);border-radius:10px}
 .mopt label{position:relative;display:block;cursor:pointer}
 .mopt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.mopt span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:32px;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;color:var(--mute)}
+.mopt span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:32px;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .mopt input:checked+span{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mopt input:focus-visible+span{outline:2px solid var(--k);outline-offset:1px}
 /* アプリがないサービスの「アプリなし」(押せない) */
-.mopt input:disabled+span{opacity:.55;font-weight:400}
+.mopt input:disabled+span{opacity:.55;font-weight:350}
 .mopt label:has(input:disabled){cursor:default}
 /* スマホ:枠の中のスクロールにしたぶん狭くなるので、サービス名(コミックシーモアなど)が1行に収まるよう、右の余白とボタンの左右を詰める */
 @media (max-width:600px){
@@ -453,9 +455,9 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
   .morow .mopt span{padding:4px 5px}
 }
 /* 同期の欄:小見出し(コピーの「送る」「置き換える」)・入力欄の下の補足・「同期中」の印 */
-.sync .t3{margin:10px 0 4px;font-weight:700;font-size:13px;color:var(--ink)}
+.sync .t3{margin:10px 0 4px;font-weight:600;font-size:13px;color:var(--ink)}
 .sync .hint{margin:6px 0 0}
-.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;vertical-align:1px;background:var(--k);color:var(--accink)}
+.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;vertical-align:1px;background:var(--k);color:var(--accink)}
 .tag{
   position:absolute;
   top:6px;
@@ -467,7 +469,7 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
   color:#fff
 }
 .t{
-  font-weight:700;
+  font-weight:600;
   line-height:1.35;
   margin:4px 0 0;
   word-break:break-all;
@@ -489,7 +491,7 @@ button.mon{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-siz
 }
 .empty{border:1px dashed var(--line);border-radius:12px;padding:36px 20px;text-align:center;color:var(--mute)}
 .guide{color:var(--ink)}
-.guide .gt{font-size:18px;font-weight:700;margin:0 0 8px}
+.guide .gt{font-size:18px;font-weight:600;margin:0 0 8px}
 .guide p{margin:0 0 14px;line-height:1.7}
 .guide p.a{margin:14px 0 0;color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin-top:34px}
@@ -568,7 +570,7 @@ dialog .row .btn{padding:6px 12px;font-size:13px}
 #crumb #fclose{position:absolute;top:0;right:0;font-size:15px;padding:3px 10px;line-height:1.4}
 /* 選択モードのボタンも小さめに。今の状態(N冊選択中)を先頭に出す。スマホでは状態を1行目、最初の3つのボタンを2行目、残りを3行目に */
 #selbar{gap:8px}
-#selbar #sn{color:var(--ink);font-weight:700;font-size:14px}
+#selbar #sn{color:var(--ink);font-weight:600;font-size:14px}
 #selbar .btn{padding:5px 11px;font-size:13px;border-radius:7px}
 .brk{display:none}
 dialog input,dialog select{margin-bottom:10px}
@@ -737,7 +739,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
 .tsrow .chk input{width:18px;height:18px}
 .tsrow .unh{min-height:32px;padding:4px 0;width:100%}
 .tsname{min-width:0}
-.tsn{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.tsn{font-weight:600;font-size:14px;overflow-wrap:anywhere}
 .tsname small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 /* 「タブを追加する」は、上のタブの一覧と線で分ける */
 .tabset h3.tsadd{border-top:1px solid var(--ctl);padding-top:14px;margin-top:6px}
@@ -778,7 +780,7 @@ html.swp .tabs .tab[aria-selected="true"]{border-bottom-color:transparent}
   cursor:pointer;
   color:var(--mute);
   border-bottom:3px solid transparent;
-  font-weight:700;
+  font-weight:600;
   white-space:nowrap;
   flex:none;
   -webkit-user-select:none;
@@ -922,13 +924,13 @@ a.qb{text-decoration:none}
   .qb{flex:1 1 0;min-width:0}
   .ql{font-size:11px}
 }
-.qb[aria-expanded="true"] .ql{font-weight:700}
+.qb[aria-expanded="true"] .ql{font-weight:600}
 .qb:focus-visible{outline:none}
 .qb:focus-visible .qi{outline:2px solid var(--k);outline-offset:2px}
 /* 丸いボタンで開く欄(見出しと ✕) */
 .manp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .manh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.manh .t2{margin:0;font-weight:700;font-size:15px}
+.manh .t2{margin:0;font-weight:600;font-size:15px}
 .manh .mx{min-height:32px;padding:2px 10px;font-size:15px;line-height:1.6}
 /* PC だけ・スマホとタブレットだけの説明 */
 html.touch .pconly,html:not(.touch) .mobonly{display:none}
@@ -977,7 +979,7 @@ button,.btn,summary,.tab,dialog .t,.menu>*{word-break:keep-all;overflow-wrap:bre
 main{padding-top:16px}
 .apb{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .apb .in{max-width:max(1040px,90vw);margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:14px;box-sizing:border-box;position:relative}
-.apb .brand{display:flex;align-items:center;gap:8px;margin:0;flex:none;font:700 19px/1 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.04em}
+.apb .brand{display:flex;align-items:center;gap:8px;margin:0;flex:none;font:600 19px/1 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.04em}
 .apb .brand img{width:30px;height:30px;border-radius:7px}
 .apn{min-width:0;flex:1 1 auto}
 .apb .qa{margin:0;gap:2px;padding:0}
@@ -991,13 +993,13 @@ main{padding-top:16px}
 .brk{display:none}
 /* 本を追加(塗りのボタン)と、そのメニュー(項目の名前と説明の2行) */
 .addw{flex:none}
-.addb{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--k);background:var(--k);color:var(--accink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.addb{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--k);background:var(--k);color:var(--accink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .addb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .addb.on{background:var(--panel);color:var(--k)}
 .addm{min-width:300px;padding:6px}
 .addm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal}
 .addm button b{font-size:14px}
-.addm button span{font-size:12px;color:var(--mute);font-weight:400}
+.addm button span{font-size:12px;color:var(--mute);font-weight:350}
 .addm .sub{padding-left:28px}
 .addm hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 /* ストアから本を読み込む・⚙ は 本を追加 のメニューから押す。この行には、読み込み中の様子と結果だけを出す */
@@ -1019,12 +1021,12 @@ main{padding-top:16px}
   .apb .qa{gap:2px}
   .apb .qb,.addb{flex:1 1 0;width:100%;min-width:0;flex-direction:column;gap:3px;padding:5px 0;border-radius:8px}
   .apb .qi{height:28px;font-size:20px}
-  .apb .ql,.addb{font-size:10px;font-weight:500}
+  .apb .ql,.addb{font-size:10px;font-weight:450}
   .addb{background:none;border:0;color:var(--ink)}
   .addb svg{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--k);color:var(--accink);box-sizing:border-box}
   .apb .qb[aria-expanded="true"],.addb.on,.addb[aria-expanded="true"]{background:var(--line);color:var(--ink)}
   .apb .qb[aria-expanded="true"] .qi{color:var(--ink)}
-  .apb .qb[aria-expanded="true"] .ql,.addb.on,.addb[aria-expanded="true"]{font-weight:700}
+  .apb .qb[aria-expanded="true"] .ql,.addb.on,.addb[aria-expanded="true"]{font-weight:600}
   /* スマホでは、ヘッダーのボタンはマークだけにする(名前は画面に出さず、読み上げにだけ残す) */
   .apb .ql{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .addb{font-size:0;gap:0}
@@ -1038,9 +1040,9 @@ main{padding-top:16px}
 }
 /* ===== いちばん下(アプリ名・案内・支援) ===== */
 .apf{max-width:max(1040px,90vw);margin:0 auto;padding:20px 18px calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:13px;box-sizing:border-box}
-.apf .brand{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-weight:700;font-size:16px}
+.apf .brand{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-weight:600;font-size:16px}
 .apf .brand img{border-radius:6px}
-.apf .brand small{font-size:12px;font-weight:400;color:var(--mute)}
+.apf .brand small{font-size:12px;font-weight:350;color:var(--mute)}
 .apf nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0}
 /* ページトップ:フッターの右上(下線なし) */
 .apf .totop{float:right;margin-left:12px;text-decoration:none}
