@@ -44,6 +44,10 @@ Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / 
 
 ブラウザ右上の拡張機能のアイコンを押すと、本棚が開きます。新しい版には自動で更新されます。
 
+## 不具合の報告・要望
+
+本棚のフッターの **不具合の報告・要望** ([このページ](https://ebookone.pages.dev/app/feedback.html))から送れます。アカウントはいりません。GitHub の Issues でも受け付けています。
+
 ## 支援
 
 開発や、各ストアで動作を確かめるための本の購入にあてます。
@@ -62,6 +66,7 @@ Kindle / 楽天Kobo / DMMブックス / ebookjapan / コミックシーモア / 
 | 場所 | 中身 |
 |---|---|
 | `index.html` | 本棚のページ(入口) |
+| `feedback.html` | 不具合の報告・要望を送るページ(送った内容は `functions/api/feedback.js` が GitHub の issue にする。Cloudflare Pages で動く) |
 | `news.html` | お知らせ(追加した機能の一覧。中身は `機能/app/js/news.js`) |
 | `機能/app/` | 見た目(css)と動き(js)、アイコン |
 | `機能/extension/` | 拡張機能 |

@@ -38,10 +38,11 @@
   });
   // 見たので、本棚のボタンの赤い印を消す
   try{localStorage.setItem(NEWSKEY,NEWS[0][0])}catch(e){}
-  // 本棚から来たときは、ブラウザの戻ると同じに戻る(本棚のスクロールの位置などがそのまま残る)
-  var here=location.href.split('#')[0].replace(/news\.html.*$/,''),from=(document.referrer||'').split('#')[0].replace(/index\.html$/,'');
+  // 本棚から来たときは、ブラウザの戻ると同じに戻る(本棚のスクロールの位置などがそのまま残る)。
+  // Cloudflare では news.html が /app/news になるので、比べるのはフォルダの部分だけ(feedback.html と同じ)
+  var dir=function(u){return u.split(/[?#]/)[0].replace(/[^\/]*$/,'')},from=(document.referrer||'').split(/[?#]/)[0];
   document.getElementById('back').onclick=function(e){
-    if(from===here&&history.length>1){e.preventDefault();history.back()}
+    if(from&&dir(from)===dir(location.href)&&/\/(index(\.html)?)?$/.test(from)&&history.length>1){e.preventDefault();history.back()}
   };
 })();
 </script>
