@@ -36,11 +36,11 @@ body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font:400 15px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif
+  font:400 15px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif
 }
 /* 画面が広いとき(全画面表示など)は、本棚も画面に合わせて広くする(表紙の列が増える)。普通の幅では 1040px */
 main{max-width:max(1040px,90vw);margin:0 auto;padding:28px 18px 60px}
-h1{font:700 32px/1.2 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;margin:0 0 4px;letter-spacing:.04em}
+h1{font:700 32px/1.2 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;margin:0 0 4px;letter-spacing:.04em}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 input[type=search],input[type=text],textarea,select{
@@ -50,8 +50,6 @@ input[type=search],input[type=text],textarea,select{
   padding:8px 10px;
   width:100%
 }
-/* 検索欄に入れた文字は、端末のふつうのゴシック体で出す(本棚の字体 Zen Kaku Gothic New は使わない) */
-input[type=search]{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif}
 .bar input{width:auto;flex:1 1 180px;max-width:280px}
 .bar #q{flex:0 1 160px;max-width:180px}
 /* アイコンだけのボタン(並べ替え・表示の切り替え) */
@@ -979,7 +977,7 @@ button,.btn,summary,.tab,dialog .t,.menu>*{word-break:keep-all;overflow-wrap:bre
 main{padding-top:16px}
 .apb{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .apb .in{max-width:max(1040px,90vw);margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:14px;box-sizing:border-box;position:relative}
-.apb .brand{display:flex;align-items:center;gap:8px;margin:0;flex:none;font:700 19px/1 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.04em}
+.apb .brand{display:flex;align-items:center;gap:8px;margin:0;flex:none;font:700 19px/1 "Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.04em}
 .apb .brand img{width:30px;height:30px;border-radius:7px}
 .apn{min-width:0;flex:1 1 auto}
 .apb .qa{margin:0;gap:2px;padding:0}

@@ -678,23 +678,3 @@ window.addEventListener('appinstalled',function(){window.__bip=null});
   window.addEventListener('resize',apply);
   apply()
 })();
-// 調べる用(アドレスの後ろに ?dbg を付けて開いたときだけ):画面の大きさ・スクロールの位置・ヘッダーとタブの位置を左下に出す。
-// iPad の Chrome(縦)で、スクロールするとタブが上のバーの下に隠れる件を、実機の数字で調べるため
-if(/[?&]dbg\b/.test(location.search))(function(){
-  var b=document.createElement('pre'),A=document.querySelector('.apb');
-  b.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;margin:0;padding:6px 8px;max-width:92vw;background:rgba(0,0,0,.82);color:#fff;font:11px/1.4 ui-monospace,monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap;word-break:break-all';
-  document.body.appendChild(b);
-  function r(x){return Math.round(x*10)/10}
-  function u(){
-    var v=window.visualViewport,H=A.getBoundingClientRect(),S=$('#stick').getBoundingClientRect(),T=$('#stick').querySelector('.tabrow');T=T&&T.getBoundingClientRect();
-    b.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight,
-      'screen '+screen.width+'x'+screen.height+'  '+(matchMedia('(orientation: portrait)').matches?'portrait':'landscape')+(matchMedia('(display-mode: standalone)').matches?' standalone':''),
-      'vv top '+(v?r(v.offsetTop)+' page '+r(v.pageTop)+' h '+r(v.height)+' scale '+r(v.scale):'-'),
-      'scrollY '+r(scrollY)+'  safe '+getComputedStyle(A).paddingTop,
-      'head '+r(H.top)+'..'+r(H.bottom)+'  stick '+r(S.top)+'  tab '+(T?r(T.top)+'..'+r(T.bottom):'-'),
-      navigator.userAgent.replace(/^Mozilla\/5\.0 /,'')].join('\n')
-  }
-  addEventListener('scroll',u,{passive:true});addEventListener('resize',u);
-  if(window.visualViewport){visualViewport.addEventListener('resize',u);visualViewport.addEventListener('scroll',u)}
-  u()
-})();
