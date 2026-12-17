@@ -967,7 +967,7 @@ html.touch .pconly,html:not(.touch) .mobonly{display:none}
 /* 編集の画面の見出しの行:右端にゴミ箱へ(ゴミ箱の印) */
 dialog .dh{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 dialog .dh .t{margin:0;flex:1 1 auto;min-width:0}
-dialog .dh .dtr{flex:none;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--ko,#b3261e)}
+dialog .dh .dtr{flex:none;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--ctl)}
 /* ボタン・タブ・見出しの文字は、入りきるときは1行のまま。はみ出すときだけ折り返す
    (keep-all:日本語の途中では折り返さない。break-word:はみ出すときだけ折る。max-width:画面より広くしない) */
 button,.btn,summary,.tab,dialog .t,.menu>*{word-break:keep-all;overflow-wrap:break-word}

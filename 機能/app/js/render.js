@@ -395,34 +395,28 @@ function placeScroll(y0){
 // フォルダやタブを行き来するだけのときは、前に作った本棚の中身をそのまま使い回す(本棚を描き直さない)。
 // 本のデータや表示の設定が変わったら(save()・ふつうの render())、使い回しの分は捨てる
 var NAV={},NAVO=[],navOn=false,gridKey=null;
-// 本の多いタブやフォルダへ移るときは、画面の分(GCHUNK 個)だけ先に並べ、残りは少しずつ足す(移る動きが重くならないように)。
+// 本の多いタブやフォルダへ移るときは、画面の分(GCHUNK 個)だけ先に並べ、残りは下へスクロールして近づいたときに足す
+// (移る動きが重くならないように。裏で少しずつ足し続けると、本が多いときにスマホでしばらく動きが重くなっていた)。
 // GPEND:まだ並べていない分。q の中身は、できているカードか、カードを作る関数
-var GPEND=null,GCHUNK=120,GSTEP=40;
+var GPEND=null,GCHUNK=120;
 function gridCard(x){return typeof x==='function'?x():x}
 function gridPut(g,list){
   var n=navOn?Math.min(GCHUNK,list.length):list.length,f=document.createDocumentFragment();
   for(var i=0;i<n;i++)f.appendChild(gridCard(list[i]));
   g.appendChild(f);
-  GPEND=n<list.length?{g:g,q:list,i:n}:null;
-  if(GPEND)gridPump(GPEND)
+  GPEND=n<list.length?{g:g,q:list,i:n}:null
 }
 function gridMore(){
   var p=GPEND;if(!p)return;
-  var f=document.createDocumentFragment(),n=Math.min(p.i+(p.st||GCHUNK),p.q.length);
+  var f=document.createDocumentFragment(),n=Math.min(p.i+GCHUNK,p.q.length);
   while(p.i<n)f.appendChild(gridCard(p.q[p.i++]));
   p.g.appendChild(f);
   if(p.i>=p.q.length)GPEND=null
 }
-// 少し間をあけて足していく(スワイプで動かしている間は休む)
-function gridPump(p){
-  setTimeout(function(){
-    if(GPEND!==p)return;
-    if(!document.documentElement.classList.contains('swp')){p.st=GSTEP;gridMore();p.st=0}
-    if(GPEND===p)gridPump(p)
-  },30)
-}
-// 画面を y の位置までスクロールできるだけの本を、先に並べる
-function gridNeed(y){while(GPEND&&y+innerHeight>document.documentElement.scrollHeight)gridMore()}
+// 画面を y の位置までスクロールしても、その先に画面3つ分の本があるように並べる
+function gridNeed(y){while(GPEND&&y+innerHeight*4>document.documentElement.scrollHeight)gridMore()}
+window.addEventListener('scroll',function(){if(GPEND&&!document.documentElement.classList.contains('swp'))gridNeed(window.scrollY)},{passive:true});
+window.addEventListener('resize',function(){if(GPEND)gridNeed(window.scrollY)});
 function navKey(){return [view,folder,q,sort,layout].join('\u0001')}
 function navDrop(){NAV={};NAVO=[]}
 // fn で開く場所(フォルダ・タブ)を変えてから描く。今の中身は覚えておく

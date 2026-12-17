@@ -365,8 +365,14 @@ if(MOBILE)(function(){
   function lerp(a,b,p){return a+(b-a)*p}
   // タブ n を切り替えたあと、本棚の上の端が画面のどこに来るか。下まで読んでいて、本棚の上の端が画面の上に残した
   // 検索〜タブ(#stick)の下に隠れているときは、そのすぐ下(ふだんと同じ 16px あけた位置)まで戻すため
-  // となりの本棚に入れる本の数(画面1つ分より多め)
-  var PEEKN=120;
+  // となりの本棚に入れる本の数:画面に入る分(いまの本棚の1段の冊数 × 画面に入る段数 + 1段)。
+  // 多く入れると、すべり始めに表紙をたくさん描くことになり、指の動きが引っかかる
+  function peekN(g){
+    var k=g.firstElementChild,cols=0,t0=k?k.offsetTop:0,rh=0;
+    for(;k;k=k.nextElementSibling){if(k.offsetTop!==t0){rh=k.offsetTop-t0;break}cols++}
+    if(!cols||!rh)return 40;
+    return Math.min(200,cols*(Math.ceil(innerHeight/rh)+1))
+  }
   function topMin(){return $('#stick').getBoundingClientRect().bottom+16}
   function toTop(){var t=V.getBoundingClientRect().top,m=topMin();if(t<m)window.scrollTo(0,window.scrollY+t-m)}
   // となりのタブ n の本棚の写し(画面に固定した枠の中。本棚と同じ幅・位置)
@@ -413,14 +419,12 @@ if(MOBILE)(function(){
     // しまった本物の本のうち、画面に入る分だけを写しの枠に入れる。タブを切り替えるときは、render.js がそのまま本棚に戻す
     var h=kN&&NAV[kN],real=null;
     // まだ作っていないカード(関数)は、ここで作る
-    if(h){for(var j=0;j<Math.min(PEEKN,h.n.length);j++)h.n[j]=gridCard(h.n[j]);real=h.n.slice(0,PEEKN)}
+    if(h){var pn=peekN(G0);for(var j=0;j<Math.min(pn,h.n.length);j++)h.n[j]=gridCard(h.n[j]);real=h.n.slice(0,pn)}
     if(h){
       var fr=document.createDocumentFragment();
       // pkv:本棚に戻した最初の1コマから、仮の高さではなく本当の高さで並べる(shelf.css。少しあとで外す)
       real.forEach(function(x){if(x.classList)x.classList.add('pkv');fr.appendChild(x)});
       cg.appendChild(fr);
-      // まだ読み込んでいない表紙は、すべり込む前から読み込む
-      [].forEach.call(cg.querySelectorAll('img[loading="lazy"]'),function(im){im.loading='eager'});
     }
     c.removeAttribute('id');c.removeAttribute('role');
     [c,f].forEach(function(e){[].forEach.call(e.querySelectorAll('[id]'),function(x){x.removeAttribute('id')})});
@@ -447,20 +451,13 @@ if(MOBILE)(function(){
     txV(0);H.classList.remove('swp');busy=false
   }
   // 本棚を dx だけずらした見た目にする(となりの写し・タブの下の線・タブの列のスクロールも合わせる)
-  // lazy:となりの本棚をまだ作っていなければ、この動きでは本棚だけ動かし、作るのは次の画面の更新のあとにする
-  // (作るのに時間がかかるので、指を動かし始めたときに本棚がついてこなかった)
-  function paint(s,dx,lazy){
+  function paint(s,dx){
     var k=dx<0?1:-1,n=dx?nextTab(k):null,c=s.cur;
     [1,-1].forEach(function(j){var p=s.pk[j];if(p)p.el.hidden=!(n&&j===k)});
     if(!n){
       txV(dx*.25);
       if(c&&s.ind){s.ind.style.left=c.offsetLeft+'px';s.ind.style.width=c.offsetWidth+'px'}
       BAR.scrollLeft=s.sc0;return
-    }
-    if(!s.pk[k]&&lazy){
-      txV(dx);
-      if(!s.wait){s.wait=1;requestAnimationFrame(function(){requestAnimationFrame(function(){s.wait=0;if(s.ind)paint(s,s.dx)})})}
-      return
     }
     if(!s.pk[k])s.pk[k]=mkPeek(n);
     var p=s.pk[k],q=Math.min(1,Math.abs(dx)/(s.w+G));
@@ -526,7 +523,7 @@ if(MOBILE)(function(){
     // はらう速さ(px/ミリ秒)。直前の動きを重めに見る
     var dt=e.timeStamp-s.pt;if(dt>0)s.v=s.v*.3+(dx-s.px)/dt*.7;
     s.px=dx;s.pt=e.timeStamp;s.dx=dx;
-    if(!still())paint(s,dx,true);
+    if(!still())paint(s,dx);
   }
   function end(e){
     var s=st;if(!s||e.touches.length)return;
