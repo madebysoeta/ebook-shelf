@@ -175,7 +175,7 @@ function bookCard(b){
   }
   // ブックマークのしおりの印 は表紙の左下、編集ボタンは表紙の右下(表紙の下の行の両端)
   meta.insertBefore(favBtn(!!b.fav,b.title,function(){if(b.fav)delete b.fav;else b.fav=true;return books.indexOf(b)>-1?!!b.fav:null}),meta.firstChild);
-  var e=el('button','ed','✎');
+  var e=el('button','ed');e.innerHTML=EDICO;
   e.type='button';
   e.title='編集';
   e.setAttribute('aria-label',b.title+' を編集');
@@ -235,6 +235,8 @@ function listName(k,x){return /ブラウザ版/.test(x[0])?x[0].replace('のラ�
 var BM_FULL=['kindle','kobo','dmm','honto','bookwalker','reader','cmoa','jumpplus','piccoma','linemanga','narou','kakuyomu','hameln','pixiv','booklive','gplay','dbook','mangazenkan','dlsite','pixivcomic','yodobashi','ebookjapan'];
 // ゴミ箱タブ:いちばん上(タブのすぐ下)に「完全に削除した本」(読み込んだときの扱いを本ごとに選ぶ)、
 // その下にゴミ箱の本・フォルダ(新しく捨てた順)。UIの決まりは ドキュメント/UIガイドライン.md
+// 本・フォルダの右下の編集の印(文字の ✎ は端末で見た目が変わるので、絵にしてそろえる)
+var EDICO='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M22 5 19 2l-2 2 3 3zM19 8l-3-3L5.5 15.5l3 3zM5 16l-2.8 5.8L8 19z"/></svg>';
 var goneOpen=false;
 // ゴミ箱タブの選択(選択モードで選んだもの。キーは trKey)と、いま並んでいるもののキー(「表示中をすべて選択」用)
 var selT={},curTrash=[];
@@ -381,7 +383,7 @@ function placeScroll(y0){
   var pk=view+'|'+folder;
   if(rPlace!==null&&pk!==rPlace&&view===rView&&!selMode){
     SCRY[rPlace]=y0;
-    if(upOf(folder,rFolder)){if(SCRY[pk]!=null)window.scrollTo(0,SCRY[pk])}
+    if(upOf(folder,rFolder)){if(SCRY[pk]!=null){gridNeed(SCRY[pk]);window.scrollTo(0,SCRY[pk])}}
     else{
       var st=$('#stick'),v=$('#crumb').hidden?$('#view'):$('#crumb'),
         t=v.getBoundingClientRect().top+window.scrollY-(st?st.offsetHeight:0)-8;
@@ -393,13 +395,41 @@ function placeScroll(y0){
 // フォルダやタブを行き来するだけのときは、前に作った本棚の中身をそのまま使い回す(本棚を描き直さない)。
 // 本のデータや表示の設定が変わったら(save()・ふつうの render())、使い回しの分は捨てる
 var NAV={},NAVO=[],navOn=false,gridKey=null;
+// 本の多いタブやフォルダへ移るときは、画面の分(GCHUNK 個)だけ先に並べ、残りは少しずつ足す(移る動きが重くならないように)。
+// GPEND:まだ並べていない分。q の中身は、できているカードか、カードを作る関数
+var GPEND=null,GCHUNK=120,GSTEP=40;
+function gridCard(x){return typeof x==='function'?x():x}
+function gridPut(g,list){
+  var n=navOn?Math.min(GCHUNK,list.length):list.length,f=document.createDocumentFragment();
+  for(var i=0;i<n;i++)f.appendChild(gridCard(list[i]));
+  g.appendChild(f);
+  GPEND=n<list.length?{g:g,q:list,i:n}:null;
+  if(GPEND)gridPump(GPEND)
+}
+function gridMore(){
+  var p=GPEND;if(!p)return;
+  var f=document.createDocumentFragment(),n=Math.min(p.i+(p.st||GCHUNK),p.q.length);
+  while(p.i<n)f.appendChild(gridCard(p.q[p.i++]));
+  p.g.appendChild(f);
+  if(p.i>=p.q.length)GPEND=null
+}
+// 少し間をあけて足していく(スワイプで動かしている間は休む)
+function gridPump(p){
+  setTimeout(function(){
+    if(GPEND!==p)return;
+    if(!document.documentElement.classList.contains('swp')){p.st=GSTEP;gridMore();p.st=0}
+    if(GPEND===p)gridPump(p)
+  },30)
+}
+// 画面を y の位置までスクロールできるだけの本を、先に並べる
+function gridNeed(y){while(GPEND&&y+innerHeight>document.documentElement.scrollHeight)gridMore()}
 function navKey(){return [view,folder,q,sort,layout].join('\u0001')}
 function navDrop(){NAV={};NAVO=[]}
 // fn で開く場所(フォルダ・タブ)を変えてから描く。今の中身は覚えておく
 function navGo(fn){
   if(gridKey&&!selMode){
     var g=$('#grid');
-    NAV[gridKey]={n:[].slice.call(g.childNodes),c:g.className,t:curTiles,i:curItems,s:curSeq};
+    NAV[gridKey]={n:[].slice.call(g.childNodes).concat(GPEND?GPEND.q.slice(GPEND.i):[]),c:g.className,t:curTiles,i:curItems,s:curSeq};
     NAVO=NAVO.filter(function(k){return k!==gridKey});NAVO.push(gridKey);
     while(NAVO.length>8)delete NAV[NAVO.shift()]
   }
@@ -411,6 +441,7 @@ function render(){
   if(!navOn)navDrop();
   var y0=window.scrollY;
   renderIn();
+  if(navOn)gridNeed(y0);
   placeScroll(y0)
 }
 // 選択中の冊数の表示(本やフォルダを1つ選ぶたびに本棚全体を描き直すと重いので、ここだけ直す)
@@ -477,7 +508,7 @@ function renderIn(){
     books.forEach(function(b){if(b.author)au[b.author]=1});
     Object.keys(au).sort().forEach(function(n){addOpt(al,n,'')});
   }
-  var g=$('#grid');g.replaceChildren();gridKey=null;
+  var g=$('#grid');g.replaceChildren();gridKey=null;GPEND=null;
   DUPS=view==='dups'?dupGroups():{};
   var dn=Object.keys(DUPS).length;
   if(view==='dups'&&!dn)view='all';
@@ -500,9 +531,7 @@ function renderIn(){
   var nh=navOn&&gridKey&&NAV[gridKey];
   if(nh){
     delete NAV[gridKey];NAVO=NAVO.filter(function(k){return k!==gridKey});
-    var fr=document.createDocumentFragment();
-    nh.n.forEach(function(x){fr.appendChild(x)});
-    g.className=nh.c;g.appendChild(fr);
+    g.className=nh.c;gridPut(g,nh.n);
     curTiles=nh.t;curItems=nh.i;curSeq=nh.s;
     return
   }
@@ -592,7 +621,7 @@ function renderIn(){
     if(dn){var rd=el('span','a rd','✓');rd.appendChild(el('span','rdt',' 読了'));rd.appendChild(document.createTextNode(' '+dn+'/'+inb.length));rd.title='読了 '+dn+'/'+inb.length;meta.appendChild(rd)}
     if(!selMode)meta.insertBefore(favBtn(!!d.fav,'フォルダ '+d.name,function(){if(d.fav)delete d.fav;else d.fav=true;return fdata[id]===d?!!d.fav:null}),meta.firstChild);
     if(!selMode){
-      var fe=el('button','ed','✎');
+      var fe=el('button','ed');fe.innerHTML=EDICO;
       fe.type='button';
       fe.title='編集';
       fe.setAttribute('aria-label','フォルダ '+d.name+' を編集');
@@ -605,5 +634,5 @@ function renderIn(){
   var seq=tiles.map(function(id){return {t:'f',id:id}}).concat(items.map(function(b){return {t:'b',id:b.id,b:b}}));
   if(sort==='manual')seq=seq.map(function(x,i){return [x,i]}).sort(function(x,y){return cmpManual(itemObj(x[0]),itemObj(y[0]))||x[1]-y[1]}).map(function(x){return x[0]});
   curSeq=seq;
-  seq.forEach(function(x){g.appendChild(x.t==='f'?folderCard(x.id):bookCard(x.b))});
+  gridPut(g,seq.map(function(x){return function(){return x.t==='f'?folderCard(x.id):bookCard(x.b)}}));
 }

@@ -1050,6 +1050,7 @@ a,.tl,button.mon,.del{text-decoration-thickness:1px;text-decoration-color:rgba(2
 
 /* 本が多いときに軽くする:画面の外の本・フォルダは、描くのを後回しにする(見える位置に近づいたら描く)。
    大きさは、一度描いたあとはその大きさを覚える(auto)。それまでの仮の大きさは、表紙の大きさに合わせる */
+html.touch dialog:focus{outline:none}
 #grid>.book{content-visibility:auto;contain-intrinsic-size:auto 150px auto 270px}
 html[data-cs=s] #grid>.book{contain-intrinsic-size:auto 108px auto 200px}
 html[data-cs=l] #grid>.book{contain-intrinsic-size:auto 210px auto 360px}

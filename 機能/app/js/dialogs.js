@@ -1,5 +1,7 @@
 // 編集画面など:フォルダ・紙書籍・本の編集、選んだものをまとめて編集・ゴミ箱に入れる、本の手動追加、表紙画像
 // (ほかのファイルと同じ場所(グローバル)に関数・変数を作る。読み込む順番は index.html の <script> の順)
+// 編集の画面を開く。スマホ・タブレットでは、開いただけでキーボードが出ないように、入力欄ではなく画面の枠に合わせる
+function showEdit(d){d.showModal();if(MOBILE){d.tabIndex=-1;d.focus({preventScroll:true})}}
 
 var fd=$('#fd'),fdId='',fdRm=false,fdPick='';
 // 紙書籍の追加:サービスは「紙書籍」(リンクなし)。開いているフォルダの中に入れ、ブックマークタブならブックマークする
@@ -42,7 +44,7 @@ function openFd(id,parent,fav){
   $('#f_i').value='';$('#f_err').textContent='';$('#f_rm').hidden=!(id&&fdata[id].img);
   $('#f_del').hidden=!id;
   drawPick();
-  fd.showModal();
+  showEdit(fd);
 }
 // フォルダをゴミ箱に入れる:1回押すと、中のフォルダ・本ごとゴミ箱へ(お知らせの「元に戻す」で戻せる)
 $('#f_del').onclick=function(){
@@ -196,7 +198,7 @@ $('#sEdit').onclick=function(){
   }
   $('#b_err').textContent='';
   $('#b_n').textContent=(nB?nB+'冊':'')+(nB&&nF?'と':'')+(nF?nF+'フォルダ':'')+'をまとめて編集します。';
-  $('#sEdit').setAttribute('aria-pressed','true');bd.showModal();
+  $('#sEdit').setAttribute('aria-pressed','true');showEdit(bd);
 };
 bd.addEventListener('close',function(){$('#sEdit').setAttribute('aria-pressed','false')});
 $('#b_x').onclick=function(){bd.close()};
@@ -259,7 +261,7 @@ function openEd(b){
   // 取り込んだ本・紙書籍は、リンクを変えられないので欄を出さない
   $('#e_lw').hidden=lockLink(b);
   var kl=$('#e_k');kl.replaceChildren();kindOpts(kl,b);kl.value=KINDS.indexOf(b.kind)>-1?b.kind:'';
-  $('#e_i').value='';rmImg=false;$('#e_rm').hidden=!b.img;ed.showModal();
+  $('#e_i').value='';rmImg=false;$('#e_rm').hidden=!b.img;showEdit(ed);
 }
 function collectFids(){
   var ids=[];$('#e_fl').querySelectorAll('input:checked').forEach(function(c){ids.push(c.value)});

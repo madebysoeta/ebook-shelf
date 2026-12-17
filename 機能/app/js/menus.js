@@ -372,6 +372,8 @@ if(MOBILE)(function(){
   // となりのタブ n の本棚の写し(画面に固定した枠の中。本棚と同じ幅・位置)
   function mkPeek(n){
     var v0=view,f0=folder,y0=window.scrollY,x0=BAR.scrollLeft;
+    // 先に上へ戻してからタブを描く(下まで読んでいるときに、となりのタブの本をたくさん並べないように)
+    toTop();
     n.click();
     // 切り替えたあとと同じ位置までスクロールしてから、本棚・注意書き・フッターの位置をはかって写しをとる
     toTop();
@@ -383,9 +385,11 @@ if(MOBILE)(function(){
     m.style.margin=(nr.top-vr.bottom)+'px 0 0';
     f.style.cssText='margin:'+(F.getBoundingClientRect().top-nr.bottom)+'px 0 0;max-width:none;padding-left:0;padding-right:0';
     navGo(function(){view=v0;folder=f0});
-    window.scrollTo(0,y0);BAR.scrollLeft=x0;
+    gridNeed(y0);window.scrollTo(0,y0);BAR.scrollLeft=x0;
     // しまった本物の本のうち、画面に入る分だけを写しの枠に入れる。タブを切り替えるときは、render.js がそのまま本棚に戻す
-    var h=kN&&NAV[kN],real=h?h.n.slice(0,PEEKN):null;
+    var h=kN&&NAV[kN],real=null;
+    // まだ作っていないカード(関数)は、ここで作る
+    if(h){for(var j=0;j<Math.min(PEEKN,h.n.length);j++)h.n[j]=gridCard(h.n[j]);real=h.n.slice(0,PEEKN)}
     if(h){
       var fr=document.createDocumentFragment();
       // pkv:本棚に戻した最初の1コマから、仮の高さではなく本当の高さで並べる(shelf.css。少しあとで外す)
@@ -448,6 +452,7 @@ if(MOBILE)(function(){
   function back(s){anim(s,0,220,function(){done(s)})}
   // タブを切り替える。移ったタブが見えるよう、タブの列を横にスクロールする。下まで読んでいたら、本棚の上の端まで戻す
   function go(n){
+    toTop();
     n.click();
     BAR.scrollLeft=center(n);
     toTop();
