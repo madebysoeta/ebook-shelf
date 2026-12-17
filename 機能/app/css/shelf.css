@@ -50,6 +50,8 @@ input[type=search],input[type=text],textarea,select{
   padding:8px 10px;
   width:100%
 }
+/* 検索欄に入れた文字は、端末のふつうのゴシック体で出す(本棚の字体 Zen Kaku Gothic New は使わない) */
+input[type=search]{font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif}
 .bar input{width:auto;flex:1 1 180px;max-width:280px}
 .bar #q{flex:0 1 160px;max-width:180px}
 /* アイコンだけのボタン(並べ替え・表示の切り替え) */
