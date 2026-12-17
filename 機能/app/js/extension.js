@@ -337,7 +337,6 @@ function updDone(res,err){
   $('#extnag_x').onclick=function(){
     $('#extnag').hidden=true;
     try{localStorage.setItem(KEY,'off')}catch(e){}
-    toast('拡張機能のお知らせを出さないようにしました。入れ方は GitHub の README に書いてあります。')
   };
   $('#extnag_go').onclick=function(){extGuide(false)};
 })();

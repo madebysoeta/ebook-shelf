@@ -28,7 +28,7 @@ $('#p_ok').onclick=function(){
     added:Date.now()
   };
   if($('#p_done').checked)b.done=true;if(pdFav)b.fav=true;
-  function fin(img){b.img=img||'';books.push(b);save();pd.close();render();toast('紙書籍を追加しました:'+b.title)}
+  function fin(img){b.img=img||'';books.push(b);save();pd.close();render()}
   var f=$('#p_i').files[0];if(f)fit(f,fin);else fin('');
 };
 // 名前を入れずに作ったフォルダの名前(ほかのフォルダと重ならない、いちばん小さい番号)

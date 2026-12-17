@@ -281,7 +281,7 @@ function stepBack(){
   closeMenus();
   if(!HIST.length){toast('戻せる操作はありません。');return}
   if(hCur)FUT.push(hCur);
-  restore(HIST.pop());toast('一手戻しました。'+(HIST.length?'(あと'+HIST.length+'回戻せます)':''))
+  restore(HIST.pop())
 }
 // 一手進む:戻した変更をやり直す
 function stepFwd(){
@@ -289,8 +289,7 @@ function stepFwd(){
   if(!FUT.length){toast('進める操作はありません。');return}
   if(hCur){HIST.push(hCur);if(HIST.length>HMAX)HIST.shift()}
   var f=FUT.pop(),k=FUT;FUT=[];
-  restore(f);FUT=k;histUi();
-  toast('一手進めました。'+(FUT.length?'(あと'+FUT.length+'回進めます)':''))
+  restore(f);FUT=k;histUi()
 }
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -678,7 +677,7 @@ function snap(){
 function undo(u){
   var t=HIST[HIST.length-1];
   if(t&&t.b===u.b&&t.f===u.f&&(!u.tr||t.tr===u.tr))HIST.pop();
-  restore(u);toast('元に戻しました。');
+  restore(u);
 }
 // 本をゴミ箱へ(ids:本のIDの一覧)
 function trashBooks(ids){

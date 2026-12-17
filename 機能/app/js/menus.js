@@ -115,8 +115,7 @@ var ml=$('#mobl'),drawMob,moGo;
           var lb=el('label',''),r=document.createElement('input');
           r.type='radio';r.name='mo_'+k;r.value=o[0];r.checked=mMode(k)===o[0];
           r.onchange=function(){
-            var old=this.value==='web'?'app':'web';setMo(this.value);
-            toast(NAMES[k]+'の本を'+(this.value==='web'?'ブラウザで読む':'アプリを起動する')+'ようにしました。',function(){setMo(old)})
+            setMo(this.value)
           };
           lb.appendChild(r);lb.appendChild(el('span','',o[1]));g.appendChild(lb)
         });

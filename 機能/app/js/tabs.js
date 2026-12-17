@@ -169,7 +169,7 @@ function drawTabset(){
     var st=el('label','chk tsstart'),sr=document.createElement('input');sr.type='radio';sr.name='ts_start';
     sr.checked=(tcfg.start||'tabAll')===tid;sr.disabled=tcfg.hide.indexOf(tid)>-1;
     sr.setAttribute('aria-label',nm+' を最初に開く');
-    sr.onchange=function(){if(sr.checked){tcfg.start=tid;tcSave();toast('本棚を開いたとき、'+tabName(tid)+' タブを最初に出します。')}};
+    sr.onchange=function(){if(sr.checked){tcfg.start=tid;tcSave()}};
     st.appendChild(sr);
     li.appendChild(st);
     // 「すべて」以外のタブは消せる(お知らせの「元に戻す」で戻せる。もとからあるタブは「タブを追加する」からも戻せる)
@@ -234,7 +234,6 @@ $('#ts_add').onclick=function(){
     tcfg.del=tcfg.del.filter(function(x){return x!==t});
     tcSave();err.textContent='';
     goView(TABVIEW[t]);drawTabset();
-    toast(tabName(t)+' タブを戻しました。');
     return
   }
   if(k==='store'||k==='kind'||k==='recent'){v=$('#ts_vs').value;if(!v){err.textContent='サービスを選んでください。';return}}
@@ -245,6 +244,5 @@ $('#ts_add').onclick=function(){
   tcfg.custom.push(c);tcSave();
   document.querySelector('.tabs').appendChild(mkCtab(c));
   $('#ts_vi').value='';err.textContent='';
-  openCtab(c);drawTabset();
-  toast(c.name+' タブを作りました。タブをドラッグすると、並びを変えられます。')
+  openCtab(c);drawTabset()
 };

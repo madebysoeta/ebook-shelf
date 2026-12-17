@@ -349,11 +349,10 @@ function goneBox(){
   function check(g,v){[].forEach.call(g.querySelectorAll('input'),function(r){r.checked=r.value===v})}
   // 本がすべて同じ扱いならその扱い(違うものがあれば null。フォルダの行は、そのときどれも選んでいない形にする)
   function modeOf(l){var m=l.length?l[0].mode:null;return l.every(function(x){return x.mode===m})?m:null}
-  // 選んだら保存するだけで、画面は作り直さない(選ぶ欄からフォーカスが外れないように)。「元に戻す」で戻せる
-  function setMode(list,m,msg){
-    var u=snap();list.forEach(function(x){x.mode=m});save();
-    grps.forEach(function(p){check(p[0],modeOf(p[1]))});
-    toast(msg,u)
+  // 選んだら保存するだけで、画面は作り直さない(選ぶ欄からフォーカスが外れないように)。↶ で戻せる
+  function setMode(list,m){
+    snap();list.forEach(function(x){x.mode=m});save();
+    grps.forEach(function(p){check(p[0],modeOf(p[1]))})
   }
   // 1行ずつ(フォルダの行は、中の本で一番新しく削除した日時で並べる)
   var ul=el('ul','gonelist'),last=function(g){return Math.max.apply(null,g.list.map(function(x){return x.at||0}))};
@@ -363,7 +362,7 @@ function goneBox(){
     if(sub)nmw.appendChild(el('small','',sub));
     li.appendChild(nmw);
     var ps=pick(modeOf(gr.list),nm+(gr.name?'('+n+'冊)':'')+' を読み込んだときの扱い',function(m){
-      setMode(gr.list,m,nm+(gr.name?' の'+n+'冊':'')+' を '+GMODE[m]+' にしました。')
+      setMode(gr.list,m)
     });
     grps.push([ps,gr.list]);li.appendChild(ps);
     ul.appendChild(li)
